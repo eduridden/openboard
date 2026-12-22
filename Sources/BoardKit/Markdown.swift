@@ -60,8 +60,8 @@ public enum Markdown {
             let line = lines[index]
             if line.allSatisfy(\.isWhitespace) {
                 index += 1
-            } else if let fence = line.firstMatch(of: /^\s*(`{3,}|~{3,})[^`]*$/) {
-                let mark = String(fence.1), indent = indentation(line)
+            } else if let mark = fenceMark(line) {
+                let indent = indentation(line)
                 var code: [String] = []
                 index += 1
                 while index < lines.count, !isFenceEnd(lines[index], mark) {
@@ -70,8 +70,8 @@ public enum Markdown {
                 }
                 index += 1
                 result.append(.code(code.joined(separator: "\n"), indent: indent == 0 ? 0 : levels.count))
-            } else if let heading = line.firstMatch(of: /^ {0,3}(#{1,6})(?:\s+(.*?))?(?:\s+#+)?\s*$/) {
-                result.append(.heading(level: heading.1.count, text: String(heading.2 ?? "")))
+            } else if let (level, rest) = headingStart(line) {
+                result.append(.heading(level: level, text: headingText(rest)))
                 (levels, index) = ([], index + 1)
             } else if isRule(line) {
                 result.append(.rule)
@@ -124,8 +124,36 @@ public enum Markdown {
     /// Whether the line ends the paragraph or list item before it.
     private static func startsBlock(_ lines: [String], _ index: Int) -> Bool {
         let line = lines[index]
-        return line.allSatisfy(\.isWhitespace) || line.contains(/^\s*(`{3,}|~{3,})[^`]*$/) || line.contains(/^ {0,3}#{1,6}(\s|$)/)
+        return line.allSatisfy(\.isWhitespace) || fenceMark(line) != nil || headingStart(line) != nil
             || isRule(line) || isQuote(line) || listMarker(line, at: 0) != nil || isTableStart(lines, index)
+    }
+
+    // A pattern matches only the start of a line. One that reads on to the end can take minutes on a long line.
+
+    /// The run of ` or ~ that opens a code block. No ` may follow it.
+    private static func fenceMark(_ line: String) -> String? {
+        guard let found = line.prefixMatch(of: /\s*(`{3,}|~{3,})/),
+              !line[found.range.upperBound...].contains(where: { $0 == "`" }) else { return nil }
+        return String(found.1)
+    }
+
+    /// The level of a `#` heading, and what follows the marks.
+    private static func headingStart(_ line: String) -> (level: Int, rest: Substring)? {
+        guard let found = line.prefixMatch(of: /^ {0,3}(#{1,6})/) else { return nil }
+        let rest = line[found.range.upperBound...]
+        return rest.first?.isWhitespace ?? true ? (found.1.count, rest) : nil
+    }
+
+    /// The text of a heading, without the space around it or a closing run of `#`.
+    private static func headingText(_ rest: Substring) -> String {
+        let text = dropping(rest.drop(while: \.isWhitespace), fromEndWhile: \.isWhitespace)
+        let open = dropping(text, fromEndWhile: { $0 == "#" })
+        // The run closes the heading only after a space. `C#` keeps its mark, and so does a text that is all `#`.
+        return String(open.last?.isWhitespace == true ? dropping(open, fromEndWhile: \.isWhitespace) : text)
+    }
+
+    private static func dropping(_ text: Substring, fromEndWhile matches: (Character) -> Bool) -> Substring {
+        text[..<(text.lastIndex { !matches($0) }.map { text.index(after: $0) } ?? text.startIndex)]
     }
 
     private static func isRule(_ line: String) -> Bool {
