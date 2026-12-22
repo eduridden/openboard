@@ -13,10 +13,7 @@ Answers as relayed by the lead.
 
 ## Needs Julian
 
-Neither blocks the build.
-
-1. **A Put back button, not only a list.** The question he answered asked whether he needs to see the records. The button that changes the board is the lead's reading of it, to meet "see and reverse". **Default:** build it.
-2. **The north star still says this phase adds no new feature.** Its own rule is that a disagreement is fixed or you change the file, and a decision record is neither. **Default:** builder D's record holds a dated exception, and the [north star](../00-project/north-star.md) is not touched unless you approve new wording.
+Nothing. Both points were answered by Julian on 2026-12-22: each record gets a **Put back** button, and the [north star](../00-project/north-star.md) now names the Agent Changes window as the one new feature of this phase.
 
 ## Goal
 
@@ -69,7 +66,7 @@ No file is in two rows. **The plan expected `Tools.swift` and `Models.swift` for
 
 ## Order
 
-Two steps. Step 1: A, B and C share no file and run at once. Step 2: D starts from the wave branch after A is merged, because it uses A's types. B keeps the signature of `Store.export`, because `AttachmentTests.swift` (A's file) calls it. A keeps the signature of `Library.data(only:version:images:)`, because `Store.export` (in B's file) calls it. Merge A, B and C, then D, running `swift test` after each.
+Three steps. Step 1: A1, B and C share no file and run at once. A is split in two: **A1** does records, format 16, merge and import rules, item history and `ActingTests.swift` (AC-1, 5 to 11, 20, 27, 28, 31, 32, 34 to 37). Step 2: **A2**, a fresh builder from A1's branch, does `putBack`, `summary` and `removes` (AC-2 to 4, 21, 22, 26, 29, 30, 33, 38 to 40). Step 3: D starts from the wave branch after A2 is merged, because it uses A's types. B keeps the signature of `Store.export`, because `AttachmentTests.swift` (A's file) calls it. A keeps the signature of `Library.data(only:version:images:)`, because `Store.export` (in B's file) calls it. Merge A, B and C, then D, running `swift test` after each.
 
 ## Builder A: OBD-2
 
@@ -90,7 +87,7 @@ Lanes are compared by meaning, as an ordered list of id, name and status, not by
 
 - `deleteProject` (the user's delete) removes that project's records. `repair` drops records of missing projects.
 - After `acting(as:)` the list is exactly `before`'s records, with identical content, plus those `acting` computed, whatever the change did, even replacing the whole library. It is set after `archiveMissing`'s restores and before any `repair`. Records are computed on its early return too, when nothing is missing.
-- `merge` keeps both sides' records, once per id; the existing record wins, also over duplicates inside one file. An import never removes or rewrites one. The incoming file's records of projects it does not hold are dropped before the merge.
+- `merge` keeps the existing records. It takes incoming records only for projects that were not on the board before the merge (AC-36), once per id, also over duplicates inside one file. An import never removes or rewrites one. The incoming file's records of projects it does not hold are dropped before the merge.
 - A record with an unknown kind or status, or a missing required field or list, refuses the whole file. No missing list counts as empty.
 - `data(only:)` writes the records of the exported projects.
 
@@ -141,6 +138,15 @@ No agent tool can edit or delete a label or a module; those records come from an
 - **AC-33** A removed label and a removed module each get a record with the old value, and `putBack` restores the same id.
 - **AC-34** A record holds only items whose values changed, with no title or notes. A rename-only `set_lanes` lists none.
 - **AC-35** A one-project export holds no other project's records, and no tool answer returns `board_history`.
+
+**From the second threat check (builder A1 unless marked):**
+
+- **AC-32 also:** the name is normalised once at the start of `acting(as:)`, so item history entries from the same call carry `unnamed agent` too, not only the board records.
+- **AC-36** `merge` drops incoming records for any project already on the board before the merge; existing records stay. So a file cannot plant records on your projects. (Default taken by the lead from the security ruling.)
+- **AC-37** Two libraries that differ only in `boardHistory` are unequal (undo and the save check depend on it).
+- **AC-38** (A2) AC-26 covers labels and modules too: `putBack` refuses when the old and new ids differ, when either belongs to another project, or the id is used elsewhere; it refuses to restore a label whose name is now taken; a lanes record's item values name only lanes in its own old list; completion dates it writes are clamped or refused.
+- **AC-39** (A2) `putBack` looks the record up by id in the loaded library and refuses one that is gone or different.
+- **AC-40** (A2 for `summary`, D for the view) Record text is drawn verbatim, line breaks and invisible or direction-changing characters are collapsed, and the "by" name has its own place.
 
 The decision record for the format also says: a wave 1 build that imports a wave 2 export drops the records silently, and `Before format 16.json` is written once only.
 
