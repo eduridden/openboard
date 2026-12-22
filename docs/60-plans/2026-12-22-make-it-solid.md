@@ -1,10 +1,10 @@
 # Make it solid: clear the backlog in waves
 
-2026-12-22 · Status: proposed
+2026-12-22 · Status: accepted 2026-12-22 (Julian, with the lead's picks for D3, D6 and D7)
 
 ## Goal
 
-Close all 19 items in the board module "Make it solid (scan 2026-12-22)" (OBD-1 to OBD-19) in five waves, with no new feature.
+Close all 19 items in the board module "Make it solid (scan 2026-12-22)" (OBD-1 to OBD-19) in five waves, with no new feature. OBD-19 is split into OBD-20 to OBD-24 and closes when they close.
 
 ## Why
 
@@ -16,13 +16,13 @@ Only wave 4 waits on these. Waves 1 to 3 can start without them, except where a 
 
 | No. | Question | Options | Lead's pick | Blocks |
 |---|---|---|---|---|
-| D1 | The size limits: an agent's input, notes, an import file, the cap on an item's history, and the number of daily backups kept (14 today). | Julian sets each number. No agent invents one. | The lead can first measure, on sample data, the sizes at which the board slows, so the numbers rest on a measurement. | OBD-8, OBD-19d |
+| D1 | The size limits: an agent's input, notes, an import file, the cap on an item's history, and the number of daily backups kept (14 today). | Julian sets each number. No agent invents one. | The lead can first measure, on sample data, the sizes at which the board slows, so the numbers rest on a measurement. | OBD-8, OBD-23 |
 | D2 | OBD-17: what tools tell an agent's app about themselves. | (a) Leave the hints as they are. (b) Mark the tools that rewrite or replace as destructive. | (a). The north star says smooth agents win, and being able to reverse the change carries the safety. OBD-2 and OBD-18 make that true first. | OBD-17 |
-| D3 | OBD-3: an agent that sends no name. | (a) Record it under a clear stand-in name. (b) Refuse the change. | (a). It keeps agents smooth and the history true. **Default: if Julian has not answered when wave 1 starts, the build takes (a) and writes a decision record.** | Nothing |
+| D3 (decided: a) | OBD-3: an agent that sends no name. | (a) Record it under a clear stand-in name. (b) Refuse the change. | (a). It keeps agents smooth and the history true. **Default: if Julian has not answered when wave 1 starts, the build takes (a) and writes a decision record.** | Nothing |
 | D4 | OBD-16: the secret scan's misses. The script is the standard template's, kept outside this repository. | (a) Fix the template first, then copy it here. (b) Accept the gap and keep the check by eye. | (a). Also install the Git hook in this clone with `node scripts/install-hooks.mjs`, which is Julian's step. | OBD-16 |
-| D5 | README wording for OBD-12 (the build runs the tests) and OBD-19e (the line about overwriting). | The lead drafts each line. Julian approves the wording before it is committed. | As stated. | The README lines only |
-| D6 | OBD-19 holds ten fixes in about eight files. | (a) Split it into five board items, OBD-19a to 19e below. (b) Keep it as one. | (a). One item per builder, and each can be tested and closed alone. | Nothing |
-| D7 | When the new build replaces the live `dist/OpenBoard.app`. | (a) After each wave. (b) Once, at the end. | (a). The data-loss fixes reach the real board sooner, and each step is small to reverse. The cost is four restarts of the app and the three agent apps. | Nothing |
+| D5 | README wording for OBD-12 (the build runs the tests) and OBD-24 (the line about overwriting). | The lead drafts each line. Julian approves the wording before it is committed. | As stated. | The README lines only |
+| D6 (decided: a) | OBD-19 holds ten fixes in about eight files. | (a) Split it into five board items, OBD-20 to OBD-24 below. (b) Keep it as one. | (a). One item per builder, and each can be tested and closed alone. | Nothing |
+| D7 (decided: a) | When the new build replaces the live `dist/OpenBoard.app`. | (a) After each wave. (b) Once, at the end. | (a). The data-loss fixes reach the real board sooner, and each step is small to reverse. The cost is four restarts of the app and the three agent apps. | Nothing |
 
 ## Approach
 
@@ -67,30 +67,30 @@ Only wave 4 waits on these. Waves 1 to 3 can start without them, except where a 
 
 | id | task | wave | files | deps | status | commit |
 |---|---|---|---|---|---|---|
-| OBD-12 | Run the tests inside `build.sh` | 1 | `build.sh`, `docs/00-project/conventions.md` | D5 for the README line | proposed | |
-| OBD-13 | Test that fails when a tool skips `Library.acting(as:)` | 1 | new test file. Same builder as OBD-3, so a seam in `Tools.swift` has one owner | | proposed | |
-| OBD-1 | A file-read error is not an empty board | 1 | `Store.swift`, new test file | | proposed | |
-| OBD-3 | An agent with no name | 1 | `Server.swift`, `Tools.swift`, new test file. Same builder as OBD-13 | D3 (has a default) | proposed | |
-| OBD-6 | Right advice for a newer file | 1 | `RootView.swift`, `BoardFile.swift` | | proposed | |
-| OBD-7 | Slow Markdown heading pattern | 1 | `Markdown.swift`, `MarkdownTests.swift` | | proposed | |
-| OBD-11 | Ask before every permanent delete | 1 | `ItemSheets.swift`, `AttachmentViews.swift`, `ProjectSheets.swift`, one user test script | | proposed | |
-| OBD-4 | Keep typed notes when a save fails | 1 | `InspectorView.swift`, `Agents.swift`, new BoardKit file, new test file | | proposed | |
-| OBD-2 | Lane, label and module changes in the history | 2 | `Library.swift`, `Models.swift`, `Tools.swift`, `BoardFile.swift`, `Agents.swift`, the format number in `AttachmentTests.swift`, new test file | OBD-6, OBD-13, OBD-4 | proposed | |
-| OBD-10 | Say so when an export leaves out an image | 2 | `Attachments.swift`, `AppModel.swift`, new test file | | proposed | |
-| OBD-15 (write) | Write the two hand-check scripts | 2 | two files in `docs/75-usertests/` | | proposed | |
-| OBD-5 | Warn before an import replaces newer work | 3 | `BoardFile.swift`, `AppModel.swift`, new test file | OBD-2, OBD-10 | proposed | |
-| OBD-9 | Refuse or clamp out-of-range times | 3 | `Models.swift` only: the fix is where the file is read, not at the crash line in `Library.swift`. New test file | OBD-2 | proposed | |
-| OBD-14 | The missing data-safety tests | 3 | new test files, `AttachmentTests.swift`, `Store.swift` only if a test needs a seam | OBD-1, OBD-2 | proposed | |
-| OBD-18 | Show an agent's link edit can be put back | 3 | new test file | OBD-2 | proposed | |
-| OBD-19a | `Library.update` and `add` check link schemes and image ids; the comment says format 15 | 3 | `Library.swift`, new test file | OBD-2 | proposed | |
-| OBD-19b | Archived items refuse `edit_link`, `rename_image` and `attach_image`; refusals quote board names | 3 | `Tools.swift`, `Names.swift`, new test file | OBD-2 | proposed | |
-| OBD-19c | Settings sheets do not save an old copy; notes typed just before quitting are saved | 3 | `ProjectSheets.swift`, `InspectorView.swift`, `OpenBoardApp.swift` | OBD-4, OBD-11 | proposed | |
-| OBD-8 | Limit agent input and cap the history | 4 | `Tools.swift`, `Library.swift`, new test file | D1, OBD-19a, OBD-19b | proposed | |
-| OBD-19d | Import size limit and a notice for dropped items; image clean-up under the lock | 4 | `BoardFile.swift`, `Attachments.swift`, `Store.swift`, new test file | D1, OBD-5 | proposed | |
-| OBD-19e | The version number in one place; the README line about overwriting | 4 | `Resources/Info.plist`, `build.sh`, `Server.swift`, `README.md` | D5 | proposed | |
-| OBD-17 | How tools describe themselves | 4 | a decision record; `Tools.swift` only if D2 is (b), done by the OBD-8 builder | D2, OBD-8 | proposed | |
-| OBD-16 | The secret scan's misses | 4 | `scripts/check-secrets.mjs`, `scripts/install-hooks.mjs` | D4 | proposed | |
-| OBD-15 (run) | Julian runs both hand-check scripts on the final build | 5 | result tables in the two scripts | all | proposed | |
+| OBD-12 | Run the tests inside `build.sh` | 1 | `build.sh`, `docs/00-project/conventions.md` | D5 for the README line | accepted | |
+| OBD-13 | Test that fails when a tool skips `Library.acting(as:)` | 1 | new test file. Same builder as OBD-3, so a seam in `Tools.swift` has one owner | | accepted | |
+| OBD-1 | A file-read error is not an empty board | 1 | `Store.swift`, new test file | | accepted | |
+| OBD-3 | An agent with no name | 1 | `Server.swift`, `Tools.swift`, new test file. Same builder as OBD-13 | D3 (has a default) | accepted | |
+| OBD-6 | Right advice for a newer file | 1 | `RootView.swift`, `BoardFile.swift` | | accepted | |
+| OBD-7 | Slow Markdown heading pattern | 1 | `Markdown.swift`, `MarkdownTests.swift` | | accepted | |
+| OBD-11 | Ask before every permanent delete | 1 | `ItemSheets.swift`, `AttachmentViews.swift`, `ProjectSheets.swift`, one user test script | | accepted | |
+| OBD-4 | Keep typed notes when a save fails | 1 | `InspectorView.swift`, `Agents.swift`, new BoardKit file, new test file | | accepted | |
+| OBD-2 | Lane, label and module changes in the history | 2 | `Library.swift`, `Models.swift`, `Tools.swift`, `BoardFile.swift`, `Agents.swift`, the format number in `AttachmentTests.swift`, new test file | OBD-6, OBD-13, OBD-4 | accepted | |
+| OBD-10 | Say so when an export leaves out an image | 2 | `Attachments.swift`, `AppModel.swift`, new test file | | accepted | |
+| OBD-15 (write) | Write the two hand-check scripts | 2 | two files in `docs/75-usertests/` | | accepted | |
+| OBD-5 | Warn before an import replaces newer work | 3 | `BoardFile.swift`, `AppModel.swift`, new test file | OBD-2, OBD-10 | accepted | |
+| OBD-9 | Refuse or clamp out-of-range times | 3 | `Models.swift` only: the fix is where the file is read, not at the crash line in `Library.swift`. New test file | OBD-2 | accepted | |
+| OBD-14 | The missing data-safety tests | 3 | new test files, `AttachmentTests.swift`, `Store.swift` only if a test needs a seam | OBD-1, OBD-2 | accepted | |
+| OBD-18 | Show an agent's link edit can be put back | 3 | new test file | OBD-2 | accepted | |
+| OBD-20 | `Library.update` and `add` check link schemes and image ids; the comment says format 15 | 3 | `Library.swift`, new test file | OBD-2 | accepted | |
+| OBD-21 | Archived items refuse `edit_link`, `rename_image` and `attach_image`; refusals quote board names | 3 | `Tools.swift`, `Names.swift`, new test file | OBD-2 | accepted | |
+| OBD-22 | Settings sheets do not save an old copy; notes typed just before quitting are saved | 3 | `ProjectSheets.swift`, `InspectorView.swift`, `OpenBoardApp.swift` | OBD-4, OBD-11 | accepted | |
+| OBD-8 | Limit agent input and cap the history | 4 | `Tools.swift`, `Library.swift`, new test file | D1, OBD-20, OBD-21 | accepted | |
+| OBD-23 | Import size limit and a notice for dropped items; image clean-up under the lock | 4 | `BoardFile.swift`, `Attachments.swift`, `Store.swift`, new test file | D1, OBD-5 | accepted | |
+| OBD-24 | The version number in one place; the README line about overwriting | 4 | `Resources/Info.plist`, `build.sh`, `Server.swift`, `README.md` | D5 | accepted | |
+| OBD-17 | How tools describe themselves | 4 | a decision record; `Tools.swift` only if D2 is (b), done by the OBD-8 builder | D2, OBD-8 | accepted | |
+| OBD-16 | The secret scan's misses | 4 | `scripts/check-secrets.mjs`, `scripts/install-hooks.mjs` | D4 | accepted | |
+| OBD-15 (run) | Julian runs both hand-check scripts on the final build | 5 | result tables in the two scripts | all | accepted | |
 
 Wave 5 also holds the last full check on the final commit and the last install.
 
