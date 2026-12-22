@@ -1,6 +1,6 @@
 # OpenBoard — cybersecurity overview
 
-*For Julian's own use: OpenBoard is a personal tool and needs no outside review (Julian, 2026-12-22). Status: short form, filled from the code on 2026-12-22, and updated for wave 1 as built (not yet merged or checked by hand).*
+*For Julian's own use: OpenBoard is a personal tool and needs no outside review (Julian, 2026-12-22). Status: short form, filled from the code on 2026-12-22, and updated for wave 1 as built (merged (69883c3), not yet checked by hand).*
 
 **Kept current:** every change to a security boundary (the MCP tools, what agents may do, the data file and its lock, links, images, import and export, secrets) updates this file and [cybersecurity-controls.md](cybersecurity-controls.md) in the same commit.
 
@@ -88,10 +88,10 @@ Not applicable in the usual sense: there is no go-live. Tests and live checks us
 | W4 | The data files are not encrypted by OpenBoard. | Low | Open. Relies on the Mac's disk encryption. |
 | W5 | A thing the user deletes cannot be brought back once an agent saves (scan H1). | High | Accepted by Julian, 2026-12-22: the user's delete is final. |
 | W6 | `set_lanes` can change the status of every item in a project with no history entry (scan M2). | Medium | Open. |
-| W7 | The agent's name is whatever the agent's app sends (scan M3). Empty, blank, zero-width, no-letter-or-digit and "the user" names are no longer used, so they cannot record a change as the user's. Names are still unverified and have no length cap. Look-alike names are accepted. | Medium | Partly closed (wave 1, not yet merged). |
+| W7 | The agent's name is whatever the agent's app sends (scan M3). Empty, blank, zero-width, no-letter-or-digit and "the user" names are no longer used, so they cannot record a change as the user's. Names are still unverified and have no length cap. Look-alike names are accepted. | Medium | Partly closed (wave 1, 69883c3). |
 | W8 | Every tool is marked as not destructive, so an agent's app may not ask the user first (scan M4). | Medium | Open. |
 | W9 | `edit_link` can point a link at a new address and keep its title (scan M5). | Medium | Open. |
-| W10 | An agent's input has no size limit (scan M10, M11). A long heading or fence line no longer slows the reading of notes. | Medium | Partly closed (wave 1, not yet merged). The size limits wait for Julian's numbers. |
+| W10 | An agent's input has no size limit (scan M10, M11). A long heading or fence line no longer slows the reading of notes. | Medium | Partly closed (wave 1, 69883c3). The size limits wait for Julian's numbers. |
 | W11 | A hostile import file can crash the app later, and import replaces newer work without a preview (scan M8, M12). | Medium | Open. |
 | W12 | The secret scan's Git hook is not installed in the working clone, and the scan can miss some secrets (scan M15). | Medium | Open. The check by eye before each commit is the control. |
 

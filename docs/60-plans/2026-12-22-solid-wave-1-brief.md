@@ -1,6 +1,6 @@
 # Make it solid, wave 1: scope brief
 
-2026-12-22 · Status: proposed (scope brief for wave 1 of the [accepted plan](2026-12-22-make-it-solid.md); the wave 1 threat model's requirements are folded in). Built on `fix/solid-wave-1`, not yet merged and not yet checked by hand: see [As built](#as-built)
+2026-12-22 · Status: proposed (scope brief for wave 1 of the [accepted plan](2026-12-22-make-it-solid.md); the wave 1 threat model's requirements are folded in). Built on `fix/solid-wave-1`, merged (69883c3) but not yet checked by hand: see [As built](#as-built)
 
 ## Needs Julian
 
@@ -241,11 +241,11 @@ Rules for `commit`: nothing to do when `typed == base`. On success, `typed` and 
 
 ## Tasks
 
-One task per row of the file-ownership table, all in wave 1, with no dependency between them. Status: built, not merged. The plan's task table carries the commits.
+One task per row of the file-ownership table, all in wave 1, with no dependency between them. Status: merged (69883c3). The plan's task table carries the commits.
 
 ## As built
 
-Built on `fix/solid-wave-1`. Not merged. None of the three hand scripts has been run. The text above is the brief as written.
+Built on `fix/solid-wave-1`. Merged into main as 69883c3. None of the three hand scripts has been run. The text above is the brief as written.
 
 | Builder | Branch tip | Files changed |
 |---|---|---|
