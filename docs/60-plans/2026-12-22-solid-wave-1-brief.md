@@ -21,6 +21,8 @@ These are the data-loss and who-did-it gaps from the [codebase scan](../10-resea
 
 **High.** The wave touches who an agent is recorded as, deletion in the app, reading and saving the one data file, and the build gate in front of the real board. The full High set of checks applies: threat model (done), builders, test engineer, security assessor, docs engineer, independent reviewer, then the full check on the final commit.
 
+**Data and security impact.** All data stays on the Mac. There are no roles, tenants, sign-in or AI calls. The boundaries touched are who an agent is recorded as, the user's deletes, the data file, and the build gate. The wave 1 threat model carries the rest.
+
 ## Rules for every builder
 
 - **No network API. No key, token or password.** No new dependency; `Package.swift` is not edited (new source and test files are found without it).
@@ -39,7 +41,7 @@ These are the data-loss and who-did-it gaps from the [codebase scan](../10-resea
 | A | OBD-12 | `build.sh`, `docs/00-project/conventions.md` | none |
 | B | OBD-13, OBD-3 | `Sources/openboard-mcp/Tools.swift`, `Sources/openboard-mcp/Server.swift` | `Tests/AgentTests/ActingTests.swift`, `Tests/AgentTests/AgentNameTests.swift`, `docs/50-decisions/2026-12-22-agent-with-no-name.md` |
 | C | OBD-1 | `Sources/BoardKit/Store.swift` | `Tests/BoardKitTests/StoreReadErrorTests.swift` |
-| D | OBD-6 | `Sources/OpenBoard/RootView.swift`, `Sources/BoardKit/BoardFile.swift`, `Sources/OpenBoard/AppModel.swift` (`loadFailure` and `refresh` only), `Sources/BoardKit/Library.swift` (the `BoardError` struct only) | `Tests/BoardKitTests/LoadFailureTests.swift`, `docs/75-usertests/2026-12-22-newer-file-message.md` |
+| D | OBD-6 | `Sources/OpenBoard/RootView.swift`, `Sources/BoardKit/BoardFile.swift`, `Sources/OpenBoard/AppModel.swift` (`loadFailure` and `refresh` only), `Sources/BoardKit/Library.swift` (the `BoardError` struct only) | `Tests/BoardKitTests/LoadFailureTests.swift`, `docs/75-usertests/2026-12-22-newer-file-message.md`, `docs/50-decisions/2026-12-22-load-failure-advice.md` (status proposed) |
 | E | OBD-7 | `Sources/BoardKit/Markdown.swift`, `Tests/BoardKitTests/MarkdownTests.swift` | none |
 | F | OBD-11 | `Sources/OpenBoard/ItemSheets.swift`, `Sources/OpenBoard/AttachmentViews.swift`, `Sources/OpenBoard/ProjectSheets.swift`, `Sources/OpenBoard/BoardView.swift` | `Sources/OpenBoard/DeleteConfirmation.swift`, `docs/75-usertests/2026-12-22-ask-before-delete.md` |
 | G | OBD-4 | `Sources/OpenBoard/InspectorView.swift`, `Sources/BoardKit/Agents.swift` (no edit expected) | `Sources/BoardKit/NotesDraft.swift`, `Sources/OpenBoard/NotesDrafts.swift`, `Tests/BoardKitTests/NotesDraftTests.swift`, `docs/75-usertests/2026-12-22-notes-failed-save.md` |
@@ -53,7 +55,7 @@ No file is in two rows. **Lead only, after the wave:** `docs/cybersecurity.md`, 
 - **`BoardView.swift` (new to the wave).** "Delete Lane" in the lane menu (about line 153) deletes with no question. The scan named only the settings sheet. **Resolved:** F owns it.
 - **`Agents.swift`.** G owns it and is expected not to edit it: `mergeText` stays where it is and the new type calls it. B must not touch it, so the name rule lives in `Tools.swift`.
 - **`Tests/AgentTests/ServerTests.swift`.** Its `Desk` helper is private. **Resolved:** B's new test files carry their own small helper. The file is not edited.
-- **Plan file lists to update (lead):** D gains `AppModel.swift`, `Library.swift`, a test file and a user test script; F gains `BoardView.swift` and `DeleteConfirmation.swift`; G gains `NotesDrafts.swift` and a user test script; B gains the decision record.
+- **Plan file lists to update (lead):** D gains `AppModel.swift`, `Library.swift`, a test file, a user test script and a decision record; F gains `BoardView.swift` and `DeleteConfirmation.swift`; G gains `NotesDrafts.swift` and a user test script; B gains the decision record.
 
 ## Builder A: OBD-12, the build runs the tests
 
@@ -87,7 +89,8 @@ No flag skips the tests. `--open` still works and still runs after the swap. Do 
   - The table's names must equal the names in `Tools.all`. A tool added without a row fails the test.
   - For a tool with `reads == false`: the bytes of `Library.json` must change (or the row proves nothing), and the counter must go up by exactly one.
   - For a tool with `reads == true`: the bytes must not change and the counter must not move.
-- **How it fails:** a tool that calls `store.edit` directly changes the bytes and leaves the counter alone. Known limit: a tool that both uses `write` and saves directly would pass; the review covers that.
+- **How it fails:** a tool that calls `store.edit` directly changes the bytes and leaves the counter alone.
+- **That `write` still acts:** for every tool that leaves item history, the new entries carry the agent's name. Known limits: label, module, lane and project tools leave no history, so they have no such proof until wave 2; and a tool that both uses `write` and saves directly would pass. The review covers both.
 - **Delete tests:** in the same file, `delete_item` and `delete_project` answer with a message that contains "archived", the thing is still on the board as archived, and a second call changes nothing.
 
 **OBD-3 design (`Tools.swift`; `Server.swift` only if needed).** A missing name already becomes the default at `Tools.swift:10`. The hole is a name that is sent but empty (`Server.swift:53` and `:57`): `acting(as: "")` records the change as the user's and lets it merge into the user's typing entry, and `claim_item` with an empty name releases the claim. Also, `get_item` shows an empty actor as "the user" (`Tools.swift:147`), so an agent named "the user" looks the same.
@@ -105,7 +108,7 @@ No flag skips the tests. `--open` still works and still runs after the swap. Do 
 - **AC-6** The acting test passes, and fails when a bypass is planted (a tool that calls `store.edit` directly; shown once by the test engineer, not committed).
 - **AC-7** The table check fails when a tool is added to `Tools.all` without a row.
 - **AC-8** The delete tests pass as described.
-- **AC-9** Through both the handshake (`initialize`) and the `_meta` form, with each of these names: missing, empty, spaces only, a zero-width character only, two lines, and "The User": after one write by every writing tool, no new history entry has an empty actor, and `get_item` with history never shows "the user" for it.
+- **AC-9** Through both the handshake (`initialize`) and the `_meta` form, with each of these names: missing, empty, spaces only, a zero-width character only, two lines, and "The User": after a write by each tool that leaves item history, no new entry has an empty actor, `get_item` with history never shows "the user" for it, and `claimed_by` is never empty after `claim_item`. A two-line name is recorded as one line.
 - **AC-10** The user saves notes; an unnamed agent then rewrites them. The history holds two entries, and the user's is unchanged.
 - **AC-11** A real name followed by an empty one keeps the real name.
 - **AC-12** An agent claims an item, its name changes, and it claims again: not refused. A second server is still refused. An unnamed agent's `claim_item` shows the stand-in in `claimed_by`.
@@ -155,12 +158,12 @@ No flag skips the tests. `--open` still works and still runs after the swap. Do 
 
 **Goal:** no line shape makes `Markdown.blocks` slow, and nothing it reads changes.
 
-**Design (`Markdown.swift`).** The heading pattern at line 73 backtracks through a lazy group. The fence pattern (line 63, and again in `startsBlock` at line 127) backtracks on a long run of `~` that ends in a backtick. Replace each with a short anchored prefix match plus plain string work for the rest (trim, then drop a closing run of `#` that follows white space). Check the other patterns in the file by reasoning and by the timing test; change only those that need it.
+**Design (`Markdown.swift`).** The heading pattern at line 73 backtracks through a lazy group. The fence pattern (line 63, and again in `startsBlock` at line 127) looks as if it backtracks on a long run of `~` that ends in a backtick: reasoned, not timed, so AC-25 is to be run before the fix to prove it. `startsBlock` also has its own heading test (`^ {0,3}#{1,6}(\s|$)`), which must keep agreeing with the main one. Replace each with a short anchored prefix match plus plain string work for the rest (trim, then drop a closing run of `#` that follows white space). Check the other patterns in the file by reasoning and by the timing test; change only those that need it.
 
 **Acceptance (`swift test`, `MarkdownTests.swift`):**
 
 - **AC-22** Every existing Markdown test passes unedited.
-- **AC-23** The test file keeps the old heading and fence patterns as the reference. For a table of short lines, old and new agree on heading or not, level and text, and on fence or not, at both sites. The table includes `#`, `# #`, `# a #`, `# a#`, `# a # b`, `#a`, a tab after the `#`, seven `#`, four leading spaces, and fences with a language word, a backtick after `~~~`, and trailing text.
+- **AC-23** The test file keeps the old patterns as the reference: the heading pattern, the fence pattern, and the heading test in `startsBlock`. For a table of short lines, old and new agree on heading or not, level and text, and on fence or not, both as a first line and as a line that follows a paragraph. The table includes `#`, `# #`, `# a #`, `# a#`, `# a # b`, `#a`, a tab after the `#`, seven `#`, four leading spaces, and fences with a language word, a backtick after `~~~`, and trailing text.
 - **AC-24** A heading line of 50,000 characters is read in under one second (a test bound, not a product limit; the old code took about 3 seconds at 8,000).
 - **AC-25** For each shape (a run of spaces, a run of `#`, a run of `~` ending in a backtick, each after `# ` and alone), four times the length takes under eight times the time, best of three runs.
 
@@ -203,9 +206,9 @@ No flag skips the tests. `--open` still works and still runs after the swap. Do 
 
 Rules for `commit`: nothing to do when `typed == base`. On success, `typed` and `base` both become the merged text. **On failure neither `typed` nor `base` moves** (moving `typed` alone would add an agent's note twice on the retry), and the draft marks that text as failed. While `typed` still equals the failed text, `commit` does not try again; it tries again once the text changes or after `retry()`. That stops a failed save from looping alerts through focus changes.
 
-**What stays in the view (`InspectorView.swift`):** the editor bound to `typed`, focus, the one-second timer, when `commit` is called, and the title logic. The view calls `draft.commit(to: item.id) { model.edit("Edit Notes", $0) }`, so every save still goes through `AppModel.edit` and `Store.edit`. `mergeText` and the clash rule (an addition at the end is kept; otherwise the last save wins) do not change.
+**What stays in the view (`InspectorView.swift`):** the editor bound to `typed`, focus, the one-second timer, when `commit` is called, and the title logic. The view calls `draft.commit(to: item.id) { model.edit("Edit Notes", $0) }`, so every save still goes through `AppModel.edit` and `Store.edit`. The title is saved by the same `commit()` and has the same alert loop: gate it the same way in the view (call `model.edit` for its result, and do not retry the same failed title until it changes). `mergeText` and the clash rule (an addition at the end is kept; otherwise the last save wins) do not change.
 
-**Outliving the view (`Sources/OpenBoard/NotesDrafts.swift`):** a small main-actor holder of unsaved drafts by item id. The view writes its draft there while it is unsaved, removes it on a successful save, and on opening takes a held draft (then `takeIn` the item's current notes and `retry()`). A change of selection, or the load-failure screen, then no longer destroys typed text. The holder is in memory only; quitting is OBD-22 in wave 3.
+**Outliving the view (`Sources/OpenBoard/NotesDrafts.swift`):** a small main-actor holder of unsaved drafts by item id, reached as a static in that file (the view's initialiser cannot read the environment, and the files that could inject one belong to others). The view writes its draft there while it is unsaved, removes it on a successful save, and on opening takes a held draft (then `takeIn` the item's current notes and `retry()`). A change of selection, or the load-failure screen, then no longer destroys typed text. The holder is in memory only; quitting is OBD-22 in wave 3.
 
 **Acceptance (`swift test`, `NotesDraftTests.swift`, saving through `Store.edit` in a temporary folder):**
 
@@ -214,7 +217,7 @@ Rules for `commit`: nothing to do when `typed == base`. On success, `typed` and 
 - **AC-31** An agent rewrites the notes (not an addition); `commit` saves the typing: the last save wins.
 - **AC-32** After a failed save, a second `commit` with the same text does not call `save`; after a change to the text, or `retry()`, it does.
 - **AC-33** `swift build` succeeds, and `InspectorView.swift` no longer calls `mergeText` itself.
-- **AC-34** The user test script covers: type, make the sample folder read-only, see one alert and the text still there; select another item and come back, the text is there; put access back, the text saves once.
+- **AC-34** The user test script covers: type, make the sample folder read-only, see one alert (also when the title was edited) and the text still there; select another item and come back, the text is there; replace the sample `Library.json` with nonsense, then put it back, and the text is there after the load-failure screen; put access back, the text saves once.
 
 ## Test plan
 
