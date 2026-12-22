@@ -4,7 +4,7 @@ import Testing
 
 /// Project "Site" with the four usual lanes, the label Bug and the module Launch, and three items in Backlog: "live"
 /// with both, "put away" the same but archived, and "plain" with neither.
-private struct Site {
+struct Site {
     var library = Library()
     let project: Project
     let tag: BoardKit.Tag

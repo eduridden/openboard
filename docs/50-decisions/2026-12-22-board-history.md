@@ -15,6 +15,12 @@ Agents' changes to projects, lanes, labels and modules left no record. Item hist
 - An import takes records only for projects that were not on the board before it.
 - An agent creating, archiving or restoring a project is recorded (Julian, 2026-12-22).
 - The user's own changes are not recorded (Julian, 2026-12-22, the default).
+- A record is put back by `Library.putBack(_:)`, which no tool calls. It refuses, changing nothing, unless what the record changed is still as the change left it, so records of one thing go back newest first. Nothing marks a record as put back.
+- Putting back trusts nothing in a record. It checks ids, names and projects, ignores items that are gone or elsewhere, clamps numbers and dates, and applies all or nothing.
+- An item goes back to its old values only if its lane, status, completion date and claim are as the change left them. Its place in a lane does not count, because any move in the lane renumbers the others.
+- An item that keeps its newer values still takes what its lane counts as, and keeps its claim, even when the lane counts as Done again.
+- Putting back a created module also removes sidebar pins to it, as the user's own delete does. Records do not hold pins, so pins that went with a removed module do not come back. The app pins only items; a module pin can only come from an imported file.
+- A record's `summary` and `removes` show its text on one line, with invisible and direction-changing characters taken out.
 
 ## Consequences
 

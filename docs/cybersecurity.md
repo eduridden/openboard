@@ -56,6 +56,7 @@ Agents' changes to projects, lanes, labels and modules are kept in a second list
 - **Where it goes:** it is saved in the library, and an export carries the records of the projects in it. No tool returns it.
 - **Where it is shown:** nowhere in the app at this commit. The Agent Changes window, built later in wave 2, is to show the records and let the user put one back.
 - **The user's own changes** to projects, lanes, labels and modules are not recorded (Julian, 2026-12-22).
+- **Putting back:** `Library.putBack` undoes one record as the user's change and keeps the record. No tool calls it. `removes` names the lanes, labels or modules it would remove, and `summary` says what the change did; both show a record's text on one line with invisible and direction-changing characters taken out.
 
 ### 3.7 Deletion and retention
 
@@ -82,7 +83,7 @@ The source is public under the MIT licence. The docs follow [documentation.md](0
 - **Image names.** An image's id becomes part of a file path, so only an id that is a UUID is accepted.
 - **Image content.** An image is checked by its first bytes and must be PNG, JPEG, GIF, WebP, HEIC or TIFF, at most 25 MB.
 - **Older copies.** The library file's format number is two above the export format (16 and 14), so an older copy of the app or server refuses the file instead of dropping images or the board history ([decision](50-decisions/2026-12-22-board-history.md)).
-- **Records from a file.** A record with an unknown kind or status, or a missing field or list, refuses the whole file. An import takes records only for projects that were not on the board before it, once per id, so it cannot add to or rewrite the records of a project already there. Records for a new project are taken as the file gives them.
+- **Records from a file.** A record with an unknown kind or status, or a missing field or list, refuses the whole file. An import takes records only for projects that were not on the board before it, once per id, so it cannot add to or rewrite the records of a project already there. Records for a new project are taken as the file gives them, so putting one back treats it as untrusted: it refuses a record that does not match the board, or names another project's lanes, labels or modules, and changes nothing. One that passes can still rename or remove lanes and labels, and write claims and completion dates from the file.
 
 ## 5. Testing phase and go-live
 
