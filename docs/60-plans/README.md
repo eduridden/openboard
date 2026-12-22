@@ -17,3 +17,4 @@ Date · Status: proposed | accepted <date> | shipped <commit> | superseded by <f
 
 | Date | Plan | Status |
 |---|---|---|
+| 2026-12-22 | [Make it solid: clear the backlog in waves](2026-12-22-make-it-solid.md) | proposed |
