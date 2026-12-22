@@ -62,8 +62,8 @@ The real entry is the one whose `command` ends in `openboard-mcp`, usually named
 10. Quit the Claude desktop app and Antigravity (⌘Q), then open both again.
     Then look at each app's server list. Desktop: the add button in the message box, Connectors, Manage connectors. Antigravity: Plugins > Installed > MCP Servers.
     **Expect:** in each, `openboard-sample` is connected and no other OpenBoard server is. The real entry is off or fails to start. **If any other OpenBoard server is connected, stop and go to Clean up.**
-11. Claude Code: in a second Terminal window, run `cd` to the sample folder (the second path from step 3), then `claude --strict-mcp-config --mcp-config mcp.json`, and type `/mcp`.
-    **Expect:** `openboard-sample` is connected and no other OpenBoard server is listed. The flag skips your saved servers for this session only, so nothing needs turning off.
+11. Claude Code: in a second Terminal window, run `cd` to the sample folder (the second path from step 3), then `claude --strict-mcp-config --mcp-config mcp.json --tools ""`, and type `/mcp`. Use the same command if you restart or resume this session.
+    **Expect:** `openboard-sample` is connected and no other OpenBoard server is listed. The first flag skips your saved servers for this session only, so nothing needs turning off. `--tools ""` removes the shell and file tools, so this session cannot reach the real board another way. **If any other OpenBoard server is listed, stop and go to Clean up.**
 
 ## Check it is the sample board
 

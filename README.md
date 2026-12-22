@@ -42,8 +42,8 @@ run against other data.
 
 Images are files in `Images`, beside the library, which only lists them. A removed image's file is deleted at a later start,
 once no item and no daily copy has it. Exports hold the images themselves, so one file moves everything. The library file is
-format 15, one above OpenBoard's own, so that copies of the app or server from before images refuse it instead of dropping
-them; exports stay format 14, with links as OpenBoard's `evidence` links.
+format 16, so that older copies of the app or server refuse it instead of dropping images or the record of agents' board
+changes; exports stay format 14, with links as OpenBoard's `evidence` links.
 
 Notes are Markdown, shown formatted until you edit them. `Markdown` in BoardKit reads the blocks and `MarkdownView` draws
 them.
