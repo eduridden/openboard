@@ -17,6 +17,7 @@ Date · Status: proposed | accepted <date> | shipped <commit> | superseded by <f
 
 | Date | Plan | Status |
 |---|---|---|
-| 2026-12-22 | [Make it solid: clear the backlog in waves](2026-12-22-make-it-solid.md) | accepted 2026-12-22; wave 1 merged (69883c3), hand checks reported done; wave 2 merged (ee9547d), hand scripts not run |
+| 2026-12-22 | [Make it solid: clear the backlog in waves](2026-12-22-make-it-solid.md) | accepted 2026-12-22; wave 1 merged (69883c3), hand checks reported done; wave 2 merged (ee9547d), hand scripts not run; wave 3 is now the bug wave |
+| 2026-12-23 | [Make it solid, wave 3: the backlog bugs](2026-12-23-solid-wave-3-brief.md) | proposed |
 | 2026-12-22 | [Make it solid, wave 1: scope brief](2026-12-22-solid-wave-1-brief.md) | proposed; built, merged (69883c3); hand checks reported done by Julian (2026-12-22), result tables blank; installed app not yet rebuilt |
 | 2026-12-22 | [Make it solid, wave 2: scope brief](2026-12-22-solid-wave-2-brief.md) | proposed; built, merged (ee9547d); no hand script run |
