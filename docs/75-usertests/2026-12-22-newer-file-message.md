@@ -4,7 +4,7 @@ The screen "Can't Open Your Data" gives different advice for a file from a newer
 
 ## Start
 
-Branch `fix/solid-wave-1`. Build it in a checkout that no agent app runs the server from, because `./build.sh` replaces `dist/OpenBoard.app`. Quit your everyday OpenBoard first, so only the test copy is on screen.
+Branch `fix/solid-w1-fixes`, or `fix/solid-wave-1` once it holds that branch. Build it in a checkout that no agent app runs the server from, because `./build.sh` replaces `dist/OpenBoard.app`. Quit your everyday OpenBoard first, so only the test copy is on screen.
 
 In Terminal, from the root of that checkout:
 
