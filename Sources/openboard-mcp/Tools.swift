@@ -30,15 +30,7 @@ struct Tools {
                     || properties.isDefaultIgnorableCodePoint)
         }
         let clean = visible.split(whereSeparator: \.properties.isWhitespace).map { String($0) }.joined(separator: " ")
-        // Without a letter or a digit a name can look blank, like a braille blank or a lone accent.
-        let isReadable = clean.unicodeScalars.contains { scalar in
-            switch scalar.properties.generalCategory {
-            case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter,
-                 .decimalNumber, .letterNumber, .otherNumber: true
-            default: false
-            }
-        }
-        if isReadable, clean.lowercased() != "the user" { agent = clean }
+        if Library.isReadable(clean), clean.lowercased() != "the user" { agent = clean }
     }
 
     static let instructions = """

@@ -171,12 +171,21 @@ extension BoardChange {
         return String(result)
     }
 
+    /// `shown`, and only the start of a long text, marked as cut. A display cut: what is stored stays whole.
+    static func cut(_ text: String) -> String {
+        let text = shown(text)
+        return text.count > 80 ? "\(text.prefix(80))…" : text
+    }
+
     private static func name(_ text: String) -> String {
         let text = shown(text)
         return text.isEmpty ? "(no visible name)" : text
     }
 
-    private static func quoted(_ text: String) -> String { "“\(name(text))”" }
+    /// A name as a sentence holds it, cut so that a long one can't push what was done out of view.
+    private static func word(_ text: String) -> String { cut(name(text)) }
+
+    private static func quoted(_ text: String) -> String { "“\(word(text))”" }
 
     /// What the change did, in plain words with the old and new values. It doesn't say who.
     public var summary: String {
@@ -187,16 +196,16 @@ extension BoardChange {
             return "\(archived ? "Archived" : "Restored") \(project) (was \(wasArchived ? "archived" : "active"))"
         case let .lanes(old, new, _): return Self.sentences(Self.lanes(old, new), or: "Changed the lanes")
         case let .labels(labels):
-            return Self.sentences(labels.map { Self.words($0, "label", name: \.name, about: { "(\(Self.name($0.color)))" }) {
+            return Self.sentences(labels.map { Self.words($0, "label", name: \.name, about: { "(\(Self.word($0.color)))" }) {
                 var parts: [String] = []
-                if $0.color != $1.color { parts.append("color \(Self.name($0.color)) to \(Self.name($1.color))") }
+                if $0.color != $1.color { parts.append("color \(Self.word($0.color)) to \(Self.word($1.color))") }
                 return parts
             } }, or: "Changed the labels")
         case let .modules(modules):
             return Self.sentences(modules.map { Self.words($0, "module", name: \.name, about: { _ in "" }) {
                 var parts: [String] = []
                 if $0.description != $1.description {
-                    parts.append("description “\(Self.start($0.description))” to “\(Self.start($1.description))”")
+                    parts.append("description “\(Self.cut($0.description))” to “\(Self.cut($1.description))”")
                 }
                 if $0.archived != $1.archived { parts.append($1.archived ? "archived" : "no longer archived") }
                 return parts
@@ -217,11 +226,6 @@ extension BoardChange {
         case let .modules(modules):
             return modules.compactMap { $0.old == nil ? $0.new.map { Self.name($0.name) } : nil }
         }
-    }
-
-    /// The start of a longer text, marked as cut.
-    private static func start(_ text: String) -> String {
-        shown(String(text.prefix(80))) + (text.count > 80 ? "…" : "")
     }
 
     private static func sentences(_ parts: [String], or fallback: String) -> String {
@@ -468,7 +472,7 @@ extension Library {
         }
         modules = result
         // As the user's own delete does. Only an imported file can have pinned a module.
-        pins.removeAll { $0.kind != "task" && created.contains($0.itemID) }
+        pins.removeAll { $0.kind != "task" && $0.projectID == projectID && created.contains($0.itemID) }
         carry(revisions) { item, id in
             if item.moduleID == nil { item.moduleID = id }
         }
@@ -487,17 +491,55 @@ extension Library {
     }
 }
 
+// MARK: - For the Agent Changes window
+
+/// What putting a record back would alter now: how many items, and how many of those in their claim.
+public struct PutBackEffect: Equatable, Sendable {
+    public var items: Int
+    public var claims: Int
+}
+
+extension Library {
+    /// The records by time, newest first. An import adds older ones at the end, so the order they are kept in won't
+    /// do; of two made at the same moment, the one kept later comes first.
+    public var newestBoardChanges: [BoardChange] {
+        boardHistory.enumerated().sorted { ($0.element.at, $0.offset) > ($1.element.at, $1.offset) }.map(\.element)
+    }
+
+    /// What putting `record` back would alter now, found by doing it to a copy. `nil` when it would be refused.
+    public func putBackEffect(_ record: BoardChange) -> PutBackEffect? {
+        var copy = self
+        guard (try? copy.putBack(record)) != nil else { return nil }
+        let now = Dictionary(copy.items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let changed = items.filter { now[$0.id] != $0 }
+        return PutBackEffect(items: changed.count, claims: changed.count {
+            now[$0.id]?.agent != $0.agent || now[$0.id]?.agentSession != $0.agentSession
+        })
+    }
+}
+
 // MARK: - Recording
 
 extension Library {
     /// What an agent that gives no usable name is recorded as.
     public static let unnamedAgent = "unnamed agent"
 
-    /// An agent's name as it goes into a record. Empty and "the user", which is what the history calls the person,
-    /// are never stored.
-    static func recordedName(_ name: String) -> String {
-        let name = name.trimmed
-        return name.isEmpty || name.lowercased() == "the user" ? unnamedAgent : name
+    /// Without a letter or a digit a name can look blank, like a braille blank or a lone accent.
+    public static func isReadable(_ name: String) -> Bool {
+        name.unicodeScalars.contains { scalar in
+            switch scalar.properties.generalCategory {
+            case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter,
+                 .decimalNumber, .letterNumber, .otherNumber: true
+            default: false
+            }
+        }
+    }
+
+    /// An agent's name as it goes into a record and is drawn. A name that would draw blank, and "the user", which is
+    /// what the history calls the person, are never used. Both are judged by what of the name can be seen.
+    public static func recordedName(_ name: String) -> String {
+        let visible = BoardChange.shown(name)
+        return isReadable(visible) && visible.lowercased() != "the user" ? name.trimmed : unnamedAgent
     }
 }
 

@@ -162,7 +162,8 @@ extension Store {
     public static func leftOutMessage(_ images: [String]) -> String {
         let count = images.count
         var lines = [count == 1 ? "1 image is missing from the export:" : "\(count) images are missing from the export:"]
-        lines += images.prefix(10)
+        // A name from a file could hold line breaks and write lines of its own.
+        lines += images.prefix(10).map(BoardChange.cut)
         if count > 10 { lines.append("and \(count - 10) more") }
         lines.append("The file was saved without \(count == 1 ? "it" : "them").")
         return lines.joined(separator: "\n")

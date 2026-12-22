@@ -19,7 +19,7 @@ OpenBoard is a personal tool with one user on one Mac. It has no sign-in, no ser
 
 ### 3.1 Identity and sessions
 
-There is no sign-in. The app and the server run as the Mac user and rely on the Mac account for access. Each agent's changes to an item are recorded in its history under the name the agent's app sends, or `unnamed agent`. An empty, blank or zero-width name, one with no letter or digit, and "the user" are not used: the agent's earlier usable name stays, or `unnamed agent` if there has been none (`Tools.introduce` in `Sources/openboard-mcp/Tools.swift`). `Library.acting(as:)` also records an empty name or "the user" as `unnamed agent`. The name is not verified.
+There is no sign-in. The app and the server run as the Mac user and rely on the Mac account for access. Each agent's changes to an item are recorded in its history under the name the agent's app sends, or `unnamed agent`. An empty, blank or zero-width name, one with no letter or digit, and "the user" are not used: the agent's earlier usable name stays, or `unnamed agent` if there has been none (`Tools.introduce` in `Sources/openboard-mcp/Tools.swift`). `Library.acting(as:)`, a record read from a file and the Agent Changes window apply the same rule: a name with no letter or digit to be seen, or "the user", is `unnamed agent` (`Library.recordedName`). The name is not verified.
 
 ### 3.2 Access control and tenant isolation
 
@@ -54,9 +54,9 @@ Agents' changes to projects, lanes, labels and modules are kept in a second list
 - **What a record holds:** the time, the agent's name, the project's id and the old and new values. Those are a project's name and archived flag; lane ids, names, statuses and order; or whole labels and modules. It also holds the ids of the items a change of lanes altered, with their lane, order, status, completion date and claim before and after, or the ids of the items that carried a removed label or module. It never holds an item's title or notes.
 - **What stays:** project, lane, label and module names, agent names and item ids stay in the records after the thing is renamed or deleted. Only the user's delete of a project removes its records.
 - **Where it goes:** it is saved in the library, and an export carries the records of the projects in it. No tool returns it.
-- **Where it is shown:** nowhere in the app at this commit. The Agent Changes window, built later in wave 2, is to show the records and let the user put one back.
+- **Where it is shown:** Window > **Agent Changes** in the app lists the records of all projects by time, newest first (`Sources/OpenBoard/BoardHistoryView.swift`). Each has a **Put back** button and, where it can be put back, a count of the items and claims that would change. A put back that removes something asks first when "Ask before deleting" is on. All text from a record is drawn as plain text, never as Markdown or a link. While this window is in front, the Item and Project menu commands do nothing, so they cannot act on what is selected behind it. There is no automated test of this screen; the [hand script](75-usertests/2026-12-22-agent-changes-window.md) has not been run.
 - **The user's own changes** to projects, lanes, labels and modules are not recorded (Julian, 2026-12-22).
-- **Putting back:** `Library.putBack` undoes one record as the user's change and keeps the record. No tool calls it. `removes` names the lanes, labels or modules it would remove, and `summary` says what the change did; both show a record's text on one line with invisible and direction-changing characters taken out.
+- **Putting back:** `Library.putBack` undoes one record as the user's change and keeps the record. The window calls it; no tool does. `removes` names the lanes, labels or modules it would remove, and `summary` says what the change did; both show a record's text on one line with invisible and direction-changing characters taken out. `summary` cuts each name, color and description after 80 characters. These are display cuts: what is stored is not limited.
 
 ### 3.7 Deletion and retention
 
@@ -82,6 +82,7 @@ The source is public under the MIT licence. The docs follow [documentation.md](0
 - **Typed notes.** Notes that fail to save are kept in memory and saved later (`Sources/BoardKit/NotesDraft.swift`). Quitting the app loses them. Julian has run the [hand script](75-usertests/2026-12-22-notes-failed-save.md) (reported 2026-12-22).
 - **Image names.** An image's id becomes part of a file path, so only an id that is a UUID is accepted.
 - **Image content.** An image is checked by its first bytes and must be PNG, JPEG, GIF, WebP, HEIC or TIFF, at most 25 MB.
+- **Export alert.** An export names the images it left out. Each entry is put on one line and cut after 80 characters, so a name cannot forge lines in the alert (`Store.leftOutMessage`).
 - **Older copies.** The library file's format number is two above the export format (16 and 14), so an older copy of the app or server refuses the file instead of dropping images or the board history ([decision](50-decisions/2026-12-22-board-history.md)).
 - **Records from a file.** A record with an unknown kind or status, or a missing field or list, refuses the whole file. An import takes records only for projects that were not on the board before it, once per id, so it cannot add to or rewrite the records of a project already there. Records for a new project are taken as the file gives them, so putting one back treats it as untrusted: it refuses a record that does not match the board, or names another project's lanes, labels or modules, and changes nothing. One that passes can still rename or remove lanes and labels, and write claims and completion dates from the file.
 
