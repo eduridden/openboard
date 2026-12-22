@@ -38,8 +38,10 @@ struct BoardFile: Codable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         format = try c.value(.format, or: "")
         version = try c.value(.version, or: 0)
-        guard format == "openboard" else { throw BoardError("This isn't an OpenBoard file.") }
-        guard version <= Self.current else { throw BoardError("This file is from a newer OpenBoard (format \(version)).") }
+        guard format == "openboard" else { throw BoardError("This isn't an OpenBoard file.", kind: .damagedFile) }
+        guard version <= Self.current else {
+            throw BoardError("This file is from a newer OpenBoard (format \(version)).", kind: .newerFormat)
+        }
         exportedAt = try c.value(.exportedAt, or: 0)
         projects = try c.decode([Project].self, forKey: .projects)
         tasks = try c.decode([WorkItem].self, forKey: .tasks)
@@ -52,6 +54,33 @@ struct BoardFile: Codable {
         links = try c.value(.links, or: [])
         outsideLinks = try c.value(.outsideLinks, or: [])
         retiredNumbers = try c.value(.retiredNumbers, or: [:])
+    }
+}
+
+/// Why the data file couldn't be loaded, and what to tell the user to do about it.
+public struct LoadFailure: Equatable, Sendable {
+    public enum Kind: Sendable { case newer, damaged, other }
+
+    public let kind: Kind
+    public let message: String
+    public let advice: String
+
+    public init(_ error: any Error) {
+        kind = switch (error as? BoardError)?.kind {
+        case .newerFormat: .newer
+        case .damagedFile: .damaged
+        default: error is DecodingError ? .damaged : .other
+        }
+        message = error.localizedDescription
+        // Only a damaged file is worth replacing. In the other cases a backup would be older than a good file.
+        advice = switch kind {
+        case .newer:
+            "This board was saved by a newer OpenBoard. The file hasn't been changed. Quit this copy and open the newer one."
+        case .damaged:
+            "The file hasn't been changed. Put back a copy from the Backups folder, then open OpenBoard again."
+        case .other:
+            "The file hasn't been changed."
+        }
     }
 }
 

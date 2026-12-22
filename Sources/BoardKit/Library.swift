@@ -1,8 +1,13 @@
 import Foundation
 
 public struct BoardError: LocalizedError, Equatable {
+    /// An ordinary refusal, or why a data file couldn't be read.
+    public enum Kind: Sendable { case refusal, newerFormat, damagedFile }
+
     public let message: String
-    public init(_ message: String) { self.message = message }
+    public let kind: Kind
+    public init(_ message: String) { self.init(message, kind: .refusal) }
+    public init(_ message: String, kind: Kind) { (self.message, self.kind) = (message, kind) }
     public var errorDescription: String? { message }
 }
 

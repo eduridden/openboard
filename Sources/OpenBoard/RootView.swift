@@ -10,7 +10,7 @@ struct RootView: View {
         @Bindable var model = model
         Group {
             if let failure = model.loadFailure {
-                LoadFailureView(message: failure, folder: model.store.folder)
+                LoadFailureView(failure: failure, folder: model.store.folder)
             } else {
                 split
             }
@@ -84,14 +84,14 @@ private struct SheetContent: View {
 }
 
 private struct LoadFailureView: View {
-    let message: String
+    let failure: LoadFailure
     let folder: URL
 
     var body: some View {
         ContentUnavailableView {
             Label("Can't Open Your Data", systemImage: "externaldrive.badge.exclamationmark")
         } description: {
-            Text("The file hasn't been changed. Put back a copy from the Backups folder, then open OpenBoard again.\n\n\(message)")
+            Text("\(failure.advice)\n\n\(failure.message)")
         } actions: {
             Button("Show in Finder") { NSWorkspace.shared.open(folder) }
                 .buttonStyle(.glassProminent)
