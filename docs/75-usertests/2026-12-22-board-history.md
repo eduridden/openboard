@@ -6,7 +6,7 @@ This script does not cover the Agent Changes window, which has its own.
 
 ## Start
 
-Branch `fix/solid-wave-2`. Build it in a checkout that no agent app runs the server from, because `./build.sh` replaces `dist/OpenBoard.app`. Quit your everyday OpenBoard first, so only the test copy is on screen.
+Use the build under test, in a checkout that no agent app runs the server from, because `./build.sh` replaces `dist/OpenBoard.app`. Quit your everyday OpenBoard first, so only the test copy is on screen.
 
 In Terminal, from the root of that checkout:
 
@@ -61,7 +61,7 @@ Run every command below in the same Terminal window. Keep `OPENBOARD_DATA` in ea
     **Expect:** the second and third answers say "This file is from a newer OpenBoard (format 17)." and the checksum is the one from step 11.
 13. Run `cp "$data/kept.json" "$data/Library.json"`.
     **Expect:** within a few seconds the sample projects are back.
-14. Press ⌘Q in OpenBoard, then run `rm -rf "$data"`.
+14. Press ⌘Q in OpenBoard, then run `rm -rf "${data:?}"`.
     **Expect:** the app quits and the temporary folder is gone.
 
 ## Result
