@@ -1,6 +1,6 @@
 # The north star and the choices made for it
 
-2026-12-22 · Status: proposed — every choice below is Julian's, made in the north star interview. The wording of [north-star.md](../00-project/north-star.md) is a draft until Julian confirms it.
+2026-12-22 · Status: accepted — every choice below is Julian's, made in the north star interview. Julian confirmed the wording of [north-star.md](../00-project/north-star.md) the same day.
 
 ## Context
 
@@ -34,6 +34,6 @@ Julian chose, on 2026-12-22:
 ## Consequences
 
 - The code-edit block lifts once the north star file is on disk.
-- Three answers pull against earlier rules and are written as their plain reading, for Julian to confirm: the promise now says agents never delete "an item or a project"; "older versions of macOS, maybe later" sits beside the design rule of current macOS only; and "more than one user, maybe later" sits beside "built for one person".
+- Three answers pull against earlier rules. They are written as their plain reading, and Julian confirmed them: the promise now says agents never delete "an item or a project"; "older versions of macOS, maybe later" sits beside the design rule of current macOS only; and "more than one user, maybe later" sits beside "built for one person".
 - The scan's H1 and M6 are closed as accepted risks. M14, deleting without asking in the Archived Items sheet, stays open.
 - The project has no `verify:` line for the standard verify hook yet. `swift test` is the check; the line is to be set.

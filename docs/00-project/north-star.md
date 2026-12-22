@@ -1,6 +1,6 @@
 # North star
 
-**Status: draft by the lead, 2026-12-22, built with Julian from the code, the docs and an interview. Julian confirms or rewrites it. Only Julian changes this file.**
+**Status: confirmed by Julian, 2026-12-22. Drafted by the lead the same day, with Julian, from the code, the docs and an interview ([decision](../50-decisions/2026-12-22-north-star.md)). Only Julian changes this file.**
 
 There is no initial-scope for this project: it was built before the harness. This file is the fixed point. Where code or docs disagree with it, they are fixed, or Julian changes this file. References point to docs or code paths. The gaps it guards against are in the [codebase scan](../10-research/2026-12-22-codebase-scan.md).
 
