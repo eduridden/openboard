@@ -91,7 +91,8 @@ private typealias Item = Markdown.ListItem
                 return
             }
             // The whole run is the mark: a shorter run does not close it, and one as long does.
-            #expect(Markdown.blocks("\(line)\nbody\n\(mark.dropLast())\n\(mark)\nafter").count == 2)
+            let blocks = Markdown.blocks("\(line)\nbody\n\(mark.dropLast())\n\(mark)\nafter")
+            #expect(blocks == [.code("body\n\(mark.dropLast())", indent: 0), .paragraph("after")])
         } else if let heading = Self.oldHeading(line) {
             #expect(first == heading)
         } else {
