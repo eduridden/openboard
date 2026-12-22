@@ -44,7 +44,7 @@ struct Filter: Equatable {
 final class AppModel {
     private(set) var library = Library()
     /// Set when the data file can't be read. Nothing is saved then, so the file stays as it was.
-    private(set) var loadFailure: String?
+    private(set) var loadFailure: LoadFailure?
 
     var destination: Destination? = .home {
         didSet {
@@ -129,7 +129,8 @@ final class AppModel {
             if loadFailure != nil { loadFailure = nil }
             show(snapshot.library)
         } catch {
-            if loadFailure != error.localizedDescription { loadFailure = error.localizedDescription }
+            let failure = LoadFailure(error)
+            if loadFailure != failure { loadFailure = failure }
         }
     }
 
@@ -200,7 +201,7 @@ final class AppModel {
 
     func requestDelete(_ ids: Set<String>) {
         guard !ids.isEmpty else { return }
-        if UserDefaults.standard.object(forKey: Setting.asksBeforeDeleting) as? Bool ?? true {
+        if DeleteConfirmation.isAsked {
             pendingDelete = ids
         } else {
             delete(ids)

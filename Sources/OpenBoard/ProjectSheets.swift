@@ -160,6 +160,7 @@ private struct ProjectGeneralForm: View {
 private struct LanesForm: View {
     let projectID: String
     @Environment(AppModel.self) private var model
+    @ViewState private var pendingDelete: PendingDelete?
 
     var body: some View {
         let lanes = model.library.lanes(in: projectID)
@@ -178,7 +179,11 @@ private struct LanesForm: View {
                         }
                         .labelsHidden()
                         .fixedSize()
-                        DeleteButton { model.edit("Delete Lane") { try $0.deleteLane(lane.id) } }
+                        DeleteButton {
+                            $pendingDelete.ask("Delete the lane “\(lane.name)”?") {
+                                model.edit("Delete Lane") { try $0.deleteLane(lane.id) }
+                            }
+                        }
                             .disabled(lanes.count < 2)
                     }
                 }
@@ -191,12 +196,14 @@ private struct LanesForm: View {
             .scrollContentBackground(.hidden)
             AddRow(prompt: "New lane") { name in model.edit("Add Lane") { try $0.addLane(to: projectID, name: name) } }
         }
+        .confirmsDelete($pendingDelete)
     }
 }
 
 private struct TagsForm: View {
     let projectID: String
     @Environment(AppModel.self) private var model
+    @ViewState private var pendingDelete: PendingDelete?
 
     var body: some View {
         let tags = model.library.tags(in: projectID)
@@ -214,7 +221,9 @@ private struct TagsForm: View {
                     .fixedSize()
                     .accessibilityLabel("Color: \(tag.color)")
                     CommitField(text: tag.name) { name in update(tag) { $0.name = name } }
-                    DeleteButton { model.edit("Delete Label") { $0.deleteTag(tag.id) } }
+                    DeleteButton {
+                        $pendingDelete.ask("Delete the label “\(tag.name)”?") { model.edit("Delete Label") { $0.deleteTag(tag.id) } }
+                    }
                 }
             }
             .scrollContentBackground(.hidden)
@@ -222,6 +231,7 @@ private struct TagsForm: View {
                 model.edit("Add Label") { try $0.addTag(to: projectID, name: name, color: Color.tokens[tags.count % Color.tokens.count]) }
             }
         }
+        .confirmsDelete($pendingDelete)
     }
 
     @discardableResult
@@ -235,6 +245,7 @@ private struct TagsForm: View {
 private struct ModulesForm: View {
     let projectID: String
     @Environment(AppModel.self) private var model
+    @ViewState private var pendingDelete: PendingDelete?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -245,12 +256,17 @@ private struct ModulesForm: View {
                         module.name = name
                         return model.edit("Rename Module") { try $0.update(module) }
                     }
-                    DeleteButton { model.edit("Delete Module") { $0.deleteModule(module.id) } }
+                    DeleteButton {
+                        $pendingDelete.ask("Delete the module “\(module.name)”?") {
+                            model.edit("Delete Module") { $0.deleteModule(module.id) }
+                        }
+                    }
                 }
             }
             .scrollContentBackground(.hidden)
             AddRow(prompt: "New module") { name in model.edit("Add Module") { try $0.addModule(to: projectID, name: name) } }
         }
+        .confirmsDelete($pendingDelete)
     }
 }
 

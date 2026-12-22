@@ -16,3 +16,5 @@ This README is the only list of decisions. Add a row in the same commit as the r
 |---|---|
 | 2026-12-22 | [OpenBoard adopts the standard docs method](2026-12-22-docs-method.md) |
 | 2026-12-22 | [The north star and the choices made for it](2026-12-22-north-star.md) |
+| 2026-12-22 | [An agent with no usable name is recorded under a stand-in](2026-12-22-agent-with-no-name.md) (proposed in part) |
+| 2026-12-22 | [What OpenBoard advises when it can't open the data file](2026-12-22-load-failure-advice.md) (proposed) |

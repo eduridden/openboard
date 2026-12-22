@@ -50,11 +50,11 @@ final class Server {
                 "supported": [.string(Self.current)], "requested": .string(version),
             ])
         }
-        if let name = meta?["io.modelcontextprotocol/clientInfo"]?["name"]?.text { tools.agent = name }
+        if let name = meta?["io.modelcontextprotocol/clientInfo"]?["name"]?.text { tools.introduce(name) }
 
         switch method {
         case "initialize":
-            if let name = params["clientInfo"]?["name"]?.text { tools.agent = name }
+            if let name = params["clientInfo"]?["name"]?.text { tools.introduce(name) }
             let asked = params["protocolVersion"]?.text ?? ""
             return result(id, [
                 "protocolVersion": .string(Self.earlier.contains(asked) ? asked : Self.earlier[0]),
@@ -84,7 +84,11 @@ final class Server {
             do {
                 fields = ["content": .array(try tools.call(tool, params["arguments"] ?? [:]))]
             } catch {
-                fields = ["content": [["type": "text", "text": .string(error.localizedDescription)]], "isError": true]
+                var text = error.localizedDescription
+                if (error as? BoardError)?.kind == .unreadableFile {
+                    text += " Tell the user. Don't open or change the file yourself."
+                }
+                fields = ["content": [["type": "text", "text": .string(text)]], "isError": true]
             }
             return result(id, fields, modern: version != nil)
         default:

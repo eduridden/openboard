@@ -28,10 +28,10 @@ OpenBoard uses no keys, tokens or passwords, and none may live in a file inside 
 | Command | What it does |
 |---|---|
 | `swift test` | Runs the tests: `BoardKitTests` for the data and `AgentTests` for the MCP server |
-| `./build.sh` | Builds `dist/OpenBoard.app` with an ad hoc signature (no developer identity, not notarised) |
+| `./build.sh` | Runs the tests first and makes no app if one fails. Then builds `dist/OpenBoard.app` with an ad hoc signature (no developer identity, not notarised). If a later step fails, the app already there is left as it was |
 | `./build.sh --open` | Builds it, then opens it |
 
-- `swift build` and `swift test` start a sandbox of their own, so they fail inside another command sandbox. Run them outside it.
+- `swift build`, `swift test` and `./build.sh` start a sandbox of their own, so they fail inside another command sandbox. Run them outside it.
 - `dist/` is ignored by Git, but it must stay where it is: connected agents run the MCP server from inside `dist/OpenBoard.app`.
 - After a rebuild, the app and each agent's app must be reopened before they run the new version.
 

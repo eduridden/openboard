@@ -44,9 +44,9 @@ private struct DetailsForm: View {
     let item: WorkItem
     @Environment(AppModel.self) private var model
     @ViewState private var title: String
-    @ViewState private var notes: String
-    /// The saved notes that the ones being typed started from.
-    @ViewState private var savedNotes: String
+    /// A title that couldn't be saved, not tried again until it changes.
+    @ViewState private var failedTitle: String?
+    @ViewState private var draft: NotesDraft
     @ViewState private var isEditingNotes = false
     @FocusState private var focus: Field?
 
@@ -55,8 +55,7 @@ private struct DetailsForm: View {
     init(item: WorkItem) {
         self.item = item
         _title = ViewState(initialValue: item.title)
-        _notes = ViewState(initialValue: item.notes)
-        _savedNotes = ViewState(initialValue: item.notes)
+        _draft = ViewState(initialValue: NotesDrafts.draft(for: item))
     }
 
     var body: some View {
@@ -98,7 +97,7 @@ private struct DetailsForm: View {
             }
             Section {
                 if isEditingNotes {
-                    TextEditor(text: $notes)
+                    TextEditor(text: $draft.typed)
                         .font(.body)
                         .scrollContentBackground(.hidden)
                         .frame(minHeight: 200)
@@ -110,20 +109,18 @@ private struct DetailsForm: View {
                             if !Task.isCancelled { focus = .notes }
                         }
                         .onExitCommand { isEditingNotes = false }
-                } else if notes.trimmed.isEmpty {
+                } else if draft.typed.trimmed.isEmpty {
                     Button("Add notes…") { isEditingNotes = true }
                         .buttonStyle(.plain)
                         .foregroundStyle(.secondary)
                 } else {
-                    MarkdownView(text: notes) { line, text in
-                        model.update(item.id, "Check Off") { $0.notes = Markdown.togglingTask(line: line, text: text, in: $0.notes) }
-                    }
+                    MarkdownView(text: draft.typed, toggle: toggleTask)
                 }
             } header: {
                 HStack {
                     Text("Notes")
                     Spacer()
-                    if isEditingNotes || !notes.trimmed.isEmpty {
+                    if isEditingNotes || !draft.typed.trimmed.isEmpty {
                         Button(isEditingNotes ? "Done" : "Edit") { isEditingNotes.toggle() }
                             .buttonStyle(.borderless)
                             .help(isEditingNotes ? "Show the notes formatted" : "Edit the notes as Markdown")
@@ -149,36 +146,57 @@ private struct DetailsForm: View {
             if old == .notes { isEditingNotes = false }
         }
         .onChange(of: isEditingNotes) { commit() }
+        // Opening the item again takes in what was saved meanwhile, and tries a failed save once more.
+        .onAppear {
+            draft.takeIn(item.notes)
+            draft.retry()
+        }
         .onDisappear(perform: commit)
         // Saves a second after typing stops.
-        .task(id: [title, notes]) {
+        .task(id: [title, draft.typed]) {
             try? await Task.sleep(for: .seconds(1))
             if !Task.isCancelled { commit() }
         }
         // Undo, or an agent's edit, shows here; what is being typed is kept.
         .onChange(of: item.title) { old, new in if title.trimmed == old { title = new } }
-        .onChange(of: item.notes) { _, new in takeIn(new) }
+        .onChange(of: item.notes) { _, new in draft.takeIn(new) }
+        .onChange(of: title) { failedTitle = nil }
+        .onChange(of: draft) { NotesDrafts.hold(draft, for: item.id) }
     }
 
     private func commit() {
+        // Held first: the view may be on its way out, and the item or the file may be unreadable just now.
+        NotesDrafts.hold(draft, for: item.id)
         // An agent may have saved in the last second.
         model.refresh()
         guard let current = model.library.item(item.id) else { return }
         // An item can't lose its title: clearing the field and leaving puts the old one back.
         if title.trimmed.isEmpty {
             if focus != .title { title = current.title }
-        } else if title.trimmed != current.title {
-            model.update(item.id, "Edit Title") { $0.title = title }
+        } else if title.trimmed != current.title, title != failedTitle {
+            let typed = title
+            let isSaved = model.edit("Edit Title") { library in
+                guard var item = library.item(current.id) else { throw BoardError("That item is gone.") }
+                item.title = typed
+                try library.update(item)
+            }
+            failedTitle = isSaved ? nil : typed
         }
-        let merged = mergeText(typed: notes, base: savedNotes, saved: current.notes)
-        if merged != current.notes { model.update(item.id, "Edit Notes") { $0.notes = merged } }
-        (notes, savedNotes) = (merged, merged)
+        var next = draft
+        next.commit(to: item.id) { model.edit("Edit Notes", $0) }
+        draft = next
+        // State set while the view is going is not sure to be seen by `onChange`.
+        NotesDrafts.hold(next, for: item.id)
     }
 
-    private func takeIn(_ saved: String) {
-        let merged = mergeText(typed: notes, base: savedNotes, saved: saved)
-        if merged != notes { notes = merged }
-        if saved != savedNotes { savedNotes = saved }
+    private func toggleTask(line: Int, text: String) {
+        var next = draft
+        if next.toggleUnsavedTask(line: line, text: text, of: item.id, save: { model.edit("Check Off", $0) }) {
+            draft = next
+            NotesDrafts.hold(next, for: item.id)
+        } else {
+            model.update(item.id, "Check Off") { $0.notes = Markdown.togglingTask(line: line, text: text, in: $0.notes) }
+        }
     }
 
     private func field<Value>(_ path: WritableKeyPath<WorkItem, Value>, _ name: String) -> Binding<Value> {
