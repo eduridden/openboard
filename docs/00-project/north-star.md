@@ -66,7 +66,7 @@ These bind every plan, task and agent.
 
 ## Out of scope
 
-- New features in this phase.
+- New features in this phase, except the Agent Changes window, which lets the user see and reverse agent changes (Julian, 2026-12-22).
 - Agents removing a link or an image, until this phase is done.
 - Agents stopping to ask the user before a change.
 - Bringing back a thing the user deleted in the app. The user's delete is final (Julian, 2026-12-22, scan H1).
