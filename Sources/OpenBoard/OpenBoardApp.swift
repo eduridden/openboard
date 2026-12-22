@@ -16,6 +16,14 @@ struct OpenBoardApp: App {
         .windowToolbarStyle(.unified)
         .commands { AppCommands(model: delegate.model) }
 
+        // SwiftUI lists it in the Window menu. It opens only from there: not at launch, and not restored from last time.
+        Window(AgentChangesWindow.title, id: AgentChangesWindow.id) {
+            BoardHistoryView().environment(delegate.model)
+        }
+        .defaultSize(width: 620, height: 640)
+        .defaultLaunchBehavior(.suppressed)
+        .restorationBehavior(.disabled)
+
         Settings {
             SettingsView().environment(delegate.model)
         }
@@ -36,6 +44,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
 struct AppCommands: Commands {
     let model: AppModel
+    @FocusedValue(\.agentChangesInFront) private var agentChangesInFront
+
+    /// The Item and Project commands act on the main window's selection, so they do nothing from Agent Changes.
+    private func onMainWindow(_ action: () -> Void) {
+        guard !AgentChangesWindow.isInFront else { return }
+        action()
+    }
 
     /// In a text field ⌘⌫ means "delete to the start of the line", and the menu gets the key first.
     private func delete() {
@@ -87,29 +102,33 @@ struct AppCommands: Commands {
         }
         CommandMenu("Item") {
             Group {
-                Button("Mark as Done") { model.complete(model.selection) }
+                Button("Mark as Done") { onMainWindow { model.complete(model.selection) } }
                     .keyboardShortcut(.return)
-                Button("Move to Next Lane") { model.shift(model.selection, by: 1) }
+                Button("Move to Next Lane") { onMainWindow { model.shift(model.selection, by: 1) } }
                     .keyboardShortcut("]")
-                Button("Move to Previous Lane") { model.shift(model.selection, by: -1) }
+                Button("Move to Previous Lane") { onMainWindow { model.shift(model.selection, by: -1) } }
                     .keyboardShortcut("[")
                 Divider()
-                Button("Copy Reference") { model.copyReferences(model.selection) }
+                Button("Copy Reference") { onMainWindow { model.copyReferences(model.selection) } }
                     .keyboardShortcut("c", modifiers: [.command, .shift])
-                Button("Archive") { model.archive(model.selection) }
+                Button("Archive") { onMainWindow { model.archive(model.selection) } }
                     .keyboardShortcut("a", modifiers: [.command, .control])
-                Button("Delete…", role: .destructive, action: delete)
+                Button("Delete…", role: .destructive) { onMainWindow(delete) }
                     .keyboardShortcut(.delete)
             }
-            .disabled(model.selection.isEmpty)
+            .disabled(model.selection.isEmpty || agentChangesInFront == true)
         }
         CommandMenu("Project") {
             Group {
-                Button("Project Settings…") { if let project = model.project { model.sheet = .project(project.id) } }
-                    .keyboardShortcut(",", modifiers: [.command, .shift])
-                Button("Show Archived Items…") { if let project = model.project { model.sheet = .archive(project.id) } }
+                Button("Project Settings…") {
+                    onMainWindow { if let project = model.project { model.sheet = .project(project.id) } }
+                }
+                .keyboardShortcut(",", modifiers: [.command, .shift])
+                Button("Show Archived Items…") {
+                    onMainWindow { if let project = model.project { model.sheet = .archive(project.id) } }
+                }
             }
-            .disabled(model.project == nil)
+            .disabled(model.project == nil || agentChangesInFront == true)
         }
     }
 }
