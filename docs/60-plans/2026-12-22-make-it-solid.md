@@ -94,6 +94,8 @@ Only wave 4 waits on these. Waves 1 to 3 can start without them, except where a 
 
 Wave 5 also holds the last full check on the final commit and the last install.
 
+Wave 1 file lists grew in the [wave 1 scope brief](2026-12-22-solid-wave-1-brief.md#file-ownership), which holds the current owners.
+
 ## Open questions
 
 - **A rule with no test and no item.** The scan lists "agents cannot remove a link or an image" as a rule with no test. No backlog item covers it. `PROPOSAL:` to julian: add one test for it to OBD-14.
