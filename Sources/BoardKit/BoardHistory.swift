@@ -137,6 +137,356 @@ extension BoardChange: Codable {
     }
 }
 
+// MARK: - Showing
+
+// A record can come from an imported file, so its text is shown with nothing in it that could break a line or hide,
+// and it is never used as a key that has to be unique.
+extension BoardChange {
+    /// Text from a record on one line: runs of spaces, line breaks and invisible or direction-changing characters
+    /// become one space. What joins an emoji together stays.
+    public static func shown(_ text: String) -> String {
+        let scalars = Array(text.unicodeScalars)
+        func isEmoji(_ index: Int) -> Bool {
+            scalars.indices.contains(index) && scalars[index].value > 0x2000 && scalars[index].properties.isEmoji
+        }
+        var result = String.UnicodeScalarView(), gap = false
+        for (index, scalar) in scalars.enumerated() {
+            let properties = scalar.properties
+            var hidden = properties.isWhitespace || properties.isDefaultIgnorableCodePoint
+            switch properties.generalCategory {
+            case .control, .format, .lineSeparator, .paragraphSeparator, .privateUse, .unassigned: hidden = true
+            default: break
+            }
+            if scalar.value == 0xFE0F, !gap, result.last?.properties.isEmoji == true { hidden = false }
+            // A joiner between two emoji, the first perhaps with a skin tone or a presentation selector.
+            if scalar.value == 0x200D, isEmoji(index + 1), isEmoji(index - 1) || result.last?.value == 0xFE0F { hidden = false }
+            if hidden {
+                gap = true
+                continue
+            }
+            if gap, !result.isEmpty { result.append(" ") }
+            gap = false
+            result.append(scalar)
+        }
+        return String(result)
+    }
+
+    private static func name(_ text: String) -> String {
+        let text = shown(text)
+        return text.isEmpty ? "(no visible name)" : text
+    }
+
+    private static func quoted(_ text: String) -> String { "“\(name(text))”" }
+
+    /// What the change did, in plain words with the old and new values. It doesn't say who.
+    public var summary: String {
+        switch content {
+        case let .project(name, wasArchived, archived):
+            let project = "the project \(Self.quoted(name))"
+            guard let wasArchived else { return "Created \(project)" }
+            return "\(archived ? "Archived" : "Restored") \(project) (was \(wasArchived ? "archived" : "active"))"
+        case let .lanes(old, new, _): return Self.sentences(Self.lanes(old, new), or: "Changed the lanes")
+        case let .labels(labels):
+            return Self.sentences(labels.map { Self.words($0, "label", name: \.name, about: { "(\(Self.name($0.color)))" }) {
+                var parts: [String] = []
+                if $0.color != $1.color { parts.append("color \(Self.name($0.color)) to \(Self.name($1.color))") }
+                return parts
+            } }, or: "Changed the labels")
+        case let .modules(modules):
+            return Self.sentences(modules.map { Self.words($0, "module", name: \.name, about: { _ in "" }) {
+                var parts: [String] = []
+                if $0.description != $1.description {
+                    parts.append("description “\(Self.start($0.description))” to “\(Self.start($1.description))”")
+                }
+                if $0.archived != $1.archived { parts.append($1.archived ? "archived" : "no longer archived") }
+                return parts
+            } }, or: "Changed the modules")
+        }
+    }
+
+    /// The names of the lanes, labels or modules that putting this back would remove. A project is only archived.
+    public var removes: [String] {
+        switch content {
+        case .project:
+            return []
+        case let .lanes(old, new, _):
+            let kept = Set(old.map(\.id))
+            return new.filter { !kept.contains($0.id) }.map { Self.name($0.name) }
+        case let .labels(labels):
+            return labels.compactMap { $0.old == nil ? $0.new.map { Self.name($0.name) } : nil }
+        case let .modules(modules):
+            return modules.compactMap { $0.old == nil ? $0.new.map { Self.name($0.name) } : nil }
+        }
+    }
+
+    /// The start of a longer text, marked as cut.
+    private static func start(_ text: String) -> String {
+        shown(String(text.prefix(80))) + (text.count > 80 ? "…" : "")
+    }
+
+    private static func sentences(_ parts: [String], or fallback: String) -> String {
+        let text = parts.joined(separator: "; ")
+        return text.isEmpty ? fallback : text.prefix(1).uppercased() + text.dropFirst()
+    }
+
+    private static func lanes(_ old: [LaneValue], _ new: [LaneValue]) -> [String] {
+        let was = Dictionary(old.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let kept = Set(new.map(\.id))
+        var parts: [String] = []
+        for lane in new {
+            guard let old = was[lane.id] else {
+                parts.append("added lane \(quoted(lane.name)) (\(lane.status.title))")
+                continue
+            }
+            if old.name != lane.name { parts.append("renamed lane \(quoted(old.name)) to \(quoted(lane.name))") }
+            if old.status != lane.status {
+                parts.append("lane \(quoted(lane.name)) now counts as \(lane.status.title), was \(old.status.title)")
+            }
+        }
+        for lane in old where !kept.contains(lane.id) {
+            parts.append("removed lane \(quoted(lane.name)) (\(lane.status.title))")
+        }
+        let before = old.filter { kept.contains($0.id) }, after = new.filter { was[$0.id] != nil }
+        if before.map(\.id) != after.map(\.id) {
+            func list(_ lanes: [LaneValue]) -> String { lanes.map { quoted($0.name) }.joined(separator: ", ") }
+            parts.append("reordered the lanes from \(list(before)) to \(list(after))")
+        }
+        return parts
+    }
+
+    private static func words<Value>(
+        _ revision: Revision<Value>, _ what: String, name: (Value) -> String, about: (Value) -> String,
+        differences: (Value, Value) -> [String]
+    ) -> String {
+        switch (revision.old, revision.new) {
+        case let (old?, new?):
+            let parts = differences(old, new).joined(separator: ", ")
+            if name(old) != name(new) {
+                let renamed = "renamed \(what) \(quoted(name(old))) to \(quoted(name(new)))"
+                return parts.isEmpty ? renamed : "\(renamed) (\(parts))"
+            }
+            return "\(what) \(quoted(name(old))): \(parts.isEmpty ? "moved in the list" : parts)"
+        case let (old?, nil): return ["removed \(what) \(quoted(name(old)))", about(old)].joined(separator: " ").trimmed
+        case let (nil, new?): return ["created \(what) \(quoted(name(new)))", about(new)].joined(separator: " ").trimmed
+        case (nil, nil): return ""
+        }
+    }
+}
+
+// MARK: - Putting back
+
+/// A label or a module, as far as putting one back cares.
+private protocol Grouping: Identifiable, Hashable, Codable, Sendable where ID == String {
+    var projectID: String { get }
+    var name: String { get }
+}
+
+extension Tag: Grouping {}
+extension Module: Grouping {}
+
+extension Library {
+    /// Puts back what an agent's record says it changed, as the user. It refuses, changing nothing, unless that is still
+    /// as the change left it, so records of one thing go back newest first. A record can come from an imported file, so
+    /// nothing in it is trusted. The record is kept.
+    public mutating func putBack(_ record: BoardChange) throws {
+        // Only a record that is on the board, and exactly as it is there.
+        guard boardHistory.first(where: { $0.id == record.id }) == record else {
+            throw BoardError("That record is gone or has changed.")
+        }
+        guard let project = projects.firstIndex(where: { $0.id == record.projectID }) else {
+            throw BoardError("That project is gone.")
+        }
+        // A real record always holds a change. One that doesn't could be "put back" again and again.
+        let holdsAChange = switch record.content {
+        case let .project(_, wasArchived, archived): wasArchived != archived
+        case let .lanes(old, new, _): old != new
+        case let .labels(labels): !labels.isEmpty && labels.allSatisfy { $0.old != $0.new }
+        case let .modules(modules): !modules.isEmpty && modules.allSatisfy { $0.old != $0.new }
+        }
+        guard holdsAChange else { throw BoardError("This record holds no change to put back.") }
+        // All of it or none of it.
+        var next = self
+        next.actor = ""
+        switch record.content {
+        case let .project(_, wasArchived, archived):
+            // A created project is archived, never removed.
+            let target = wasArchived ?? true
+            guard next.projects[project].archived == archived, target != archived else {
+                throw BoardError("The project has been archived or restored since, so this can't be put back.")
+            }
+            next.projects[project].archived = target
+        case let .lanes(old, new, items):
+            try next.putBackLanes(of: record.projectID, old: old, new: new, items: items)
+        case let .labels(labels):
+            try next.putBackLabels(labels, of: record.projectID)
+        case let .modules(modules):
+            try next.putBackModules(modules, of: record.projectID)
+        }
+        next.repair()
+        next.actor = actor
+        self = next
+    }
+
+    private mutating func putBackLanes(of projectID: String, old: [BoardChange.LaneValue], new: [BoardChange.LaneValue],
+                                       items changes: [BoardChange.ItemChange]) throws {
+        let current = lanes(in: projectID)
+        guard current.map(BoardChange.LaneValue.init) == new else {
+            throw BoardError("The project's lanes have changed since, so this can't be put back.")
+        }
+        let restored = Dictionary(old.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let elsewhere = Set(lanes.filter { $0.projectID != projectID }.map(\.id))
+        guard !old.isEmpty, restored.count == old.count,
+              old.allSatisfy({ !$0.id.isEmpty && !$0.name.trimmed.isEmpty && !elsewhere.contains($0.id) }),
+              changes.allSatisfy({ restored[$0.before.laneID] != nil })
+        else { throw BoardError("This record doesn't hold a usable list of lanes, so it can't be put back.") }
+
+        // Where the items of a lane that goes are sent: the lane before it that stays, else the one after.
+        var neighbour: [String: String] = [:], previous: String?, waiting: [String] = []
+        for lane in current {
+            if restored[lane.id] != nil {
+                previous = lane.id
+                for id in waiting { neighbour[id] = lane.id }
+                waiting = []
+            } else if let previous {
+                neighbour[lane.id] = previous
+            } else {
+                waiting.append(lane.id)
+            }
+        }
+
+        let change = Dictionary(changes.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let laneNames = Dictionary(current.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+        let was = items
+        var homeless: [Int] = [], end: [String: Int] = [:]
+        for index in items.indices where items[index].projectID == projectID {
+            let item = items[index]
+            // Still as the change left it. Where it stands in its lane changes whenever another item moves there, so
+            // that alone doesn't count as moved.
+            if let change = change[item.id], case var now = BoardChange.ItemState(item), case let after = change.after,
+               { now.sortOrder = after.sortOrder; return now == after }() {
+                let before = change.before, lane = restored[before.laneID]!
+                if before.laneID != after.laneID || item.sortOrder == after.sortOrder {
+                    items[index].sortOrder = clamped(before.sortOrder)
+                }
+                items[index].laneID = lane.id
+                items[index].status = lane.status
+                items[index].completedAt = lane.status == .done
+                    ? min(max(before.completedAt ?? BoardKit.now(), 0), BoardKit.now()) : nil
+                (items[index].agent, items[index].agentSession) = (before.agent, before.agentSession)
+            } else if let lane = restored[item.laneID] {
+                follow(index, lane.status)
+            } else {
+                homeless.append(index)
+                continue
+            }
+            let laneID = items[index].laneID
+            end[laneID] = max(end[laneID] ?? -1, items[index].sortOrder)
+        }
+        // What has nowhere to be joins the end of the neighbouring lane, keeping the order it had.
+        for index in homeless.sorted(by: { items[$0].sortOrder < items[$1].sortOrder }) {
+            let lane = restored[neighbour[items[index].laneID] ?? old[0].id]!
+            items[index].laneID = lane.id
+            items[index].sortOrder = clamped(end[lane.id] ?? -1) + 1
+            end[lane.id] = items[index].sortOrder
+            follow(index, lane.status)
+        }
+
+        lanes.removeAll { $0.projectID == projectID }
+        lanes += old.enumerated().map { Lane(id: $1.id, projectID: projectID, name: $1.name, status: $1.status, sortOrder: $0) }
+
+        for (old, new) in zip(was, items) where old != new {
+            if old.laneID != new.laneID || old.status != new.status {
+                var from = laneNames[old.laneID] ?? "", to = restored[new.laneID]?.name ?? ""
+                if old.laneID == new.laneID || from == to { (from, to) = (old.status.title, new.status.title) }
+                record(new.id, "status", from, to)
+            }
+            record(new.id, "agent", old.agent, new.agent)
+        }
+    }
+
+    /// An item that keeps its own values takes what its lane counts as, and keeps any claim: one made after the
+    /// recorded change is never overwritten.
+    private mutating func follow(_ index: Int, _ status: Status) {
+        guard items[index].status != status else { return }
+        items[index].status = status
+        items[index].completedAt = status == .done ? BoardKit.now() : nil
+    }
+
+    /// A number from a record, kept where adding to it can't overflow.
+    private func clamped(_ number: Int) -> Int { min(max(number, -1_000_000_000), 1_000_000_000) }
+
+    /// Checks each label or module against the board before changing any, then swaps the new values for the old ones.
+    private func putting<Value: Grouping>(
+        _ revisions: [BoardChange.Revision<Value>], into list: [Value], of projectID: String
+    ) throws -> [Value] {
+        let present = Dictionary(list.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var seen = Set<String>(), created = Set<String>(), back: [String: Value] = [:], returning: [Value] = []
+        for revision in revisions {
+            let values = [revision.old, revision.new].compactMap(\.self)
+            guard let id = values.first?.id, seen.insert(id).inserted,
+                  values.allSatisfy({ $0.id == id && $0.projectID == projectID }),
+                  revision.old?.name.trimmed.isEmpty != true,
+                  present[id].map({ $0.projectID == projectID }) ?? true
+            else { throw BoardError("This record doesn't match this project, so it can't be put back.") }
+            guard present[id] == revision.new else {
+                let name = BoardChange.shown(values.last!.name)
+                throw BoardError("“\(name)” has changed since, so this can't be put back.")
+            }
+            switch (revision.old, revision.new) {
+            case (nil, _): created.insert(id)
+            case let (old?, nil): returning.append(old)
+            case let (old?, _?): back[id] = old
+            }
+        }
+        return list.filter { !created.contains($0.id) }.map { back[$0.id] ?? $0 } + returning
+    }
+
+    private mutating func putBackLabels(_ revisions: [BoardChange.Revision<Tag>], of projectID: String) throws {
+        let result = try putting(revisions, into: tags, of: projectID)
+        let created = Set(revisions.filter { $0.old == nil }.compactMap(\.new?.id))
+        if let used = items.lazy.flatMap(\.tagIDs).first(where: created.contains) {
+            let name = BoardChange.shown(tags.first { $0.id == used }?.name ?? "")
+            throw BoardError("Items still carry the label “\(name)”. Take it off them first.")
+        }
+        // Names are checked at the end, so two that swapped can swap back.
+        func key(_ tag: Tag) -> String { tag.name.trimmed.lowercased() }
+        let count = Dictionary(result.filter { $0.projectID == projectID }.map { (key($0), 1) }, uniquingKeysWith: +)
+        for old in revisions.compactMap(\.old) where count[key(old), default: 0] > 1 {
+            throw BoardError("This project has another label called “\(BoardChange.shown(old.name))” now.")
+        }
+        tags = result
+        carry(revisions) { item, id in
+            if !item.tagIDs.contains(id) { item.tagIDs.append(id) }
+        }
+    }
+
+    private mutating func putBackModules(_ revisions: [BoardChange.Revision<Module>], of projectID: String) throws {
+        let result = try putting(revisions, into: modules, of: projectID)
+        let created = Set(revisions.filter { $0.old == nil }.compactMap(\.new?.id))
+        if let used = items.lazy.compactMap(\.moduleID).first(where: created.contains) {
+            throw BoardError("Items are still in the module “\(BoardChange.shown(module(used)?.name ?? ""))”. Move them out first.")
+        }
+        modules = result
+        // As the user's own delete does. Only an imported file can have pinned a module.
+        pins.removeAll { $0.kind != "task" && created.contains($0.itemID) }
+        carry(revisions) { item, id in
+            if item.moduleID == nil { item.moduleID = id }
+        }
+    }
+
+    /// Gives a removed label or module back to the recorded items that are still in the project.
+    private mutating func carry<Value: Grouping>(_ revisions: [BoardChange.Revision<Value>],
+                                                 _ give: (inout WorkItem, String) -> Void) {
+        let index = Dictionary(items.indices.map { (items[$0].id, $0) }, uniquingKeysWith: { first, _ in first })
+        for revision in revisions where revision.new == nil {
+            guard let old = revision.old else { continue }
+            for id in revision.itemIDs {
+                if let at = index[id], items[at].projectID == old.projectID { give(&items[at], old.id) }
+            }
+        }
+    }
+}
+
 // MARK: - Recording
 
 extension Library {
