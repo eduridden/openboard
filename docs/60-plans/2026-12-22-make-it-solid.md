@@ -48,10 +48,10 @@ Only wave 4 waits on these. Waves 1 to 3 can start without them, except where a 
 
 ## Files
 
-- `Sources/BoardKit/`: `Store.swift`, `Library.swift`, `Models.swift`, `BoardFile.swift`, `Attachments.swift`, `Agents.swift`, `Markdown.swift`, and one new file for the notes draft
+- `Sources/BoardKit/`: `Store.swift`, `Library.swift`, `Models.swift`, `BoardFile.swift`, `Attachments.swift`, `Agents.swift`, `Markdown.swift`, `NotesDraft.swift` (new in wave 1)
 - `Sources/openboard-mcp/`: `Tools.swift`, `Server.swift`, `Names.swift`
-- `Sources/OpenBoard/`: `RootView.swift`, `AppModel.swift`, `InspectorView.swift`, `ItemSheets.swift`, `AttachmentViews.swift`, `ProjectSheets.swift`, `OpenBoardApp.swift`
-- `Tests/`: new files only, apart from `MarkdownTests.swift` and the one test in `AttachmentTests.swift` that cannot fail today
+- `Sources/OpenBoard/`: `RootView.swift`, `AppModel.swift`, `InspectorView.swift`, `ItemSheets.swift`, `AttachmentViews.swift`, `ProjectSheets.swift`, `OpenBoardApp.swift`, `BoardView.swift`, and `DeleteConfirmation.swift` and `NotesDrafts.swift` (both new in wave 1)
+- `Tests/`: new files only, apart from `MarkdownTests.swift`, `ServerTests.swift` (edited by the wave 1 review fixes) and the one test in `AttachmentTests.swift` that cannot fail today
 - `build.sh`, `Resources/Info.plist`, `README.md`, `docs/`
 
 ## Done means

@@ -4,7 +4,7 @@ Checks that notes typed in the inspector are kept when they can't be saved, and 
 
 ## Start
 
-1. Branch: `fix/solid-w1-g`, or the wave branch that holds it.
+1. Branch: `fix/solid-wave-1`.
 2. Quit OpenBoard if it is running.
 3. In a terminal, at the top of a worktree of that branch, build and start the app on sample data. Never build in the main checkout: that replaces the app the connected agents run. Keep this terminal open: the later commands use its two variables.
 
