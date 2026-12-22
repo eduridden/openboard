@@ -97,6 +97,7 @@ private struct LaneHeader: View {
     @Environment(AppModel.self) private var model
     @ViewState private var isRenaming = false
     @ViewState private var name = ""
+    @ViewState private var pendingDelete: PendingDelete?
 
     var body: some View {
         HStack(spacing: 7) {
@@ -121,6 +122,7 @@ private struct LaneHeader: View {
         .padding(.vertical, 11)
         .contentShape(.rect)
         .contextMenu { menu }
+        .confirmsDelete($pendingDelete)
         .alert("Rename Lane", isPresented: $isRenaming) {
             TextField("Name", text: $name)
             Button("Rename") { model.edit("Rename Lane") { try $0.updateLane(lane.id, name: name, status: lane.status) } }
@@ -150,7 +152,9 @@ private struct LaneHeader: View {
         .disabled(index >= lanes.count - 1)
         Button("Add Lane") { model.edit("Add Lane") { try $0.addLane(to: lane.projectID, name: "New Lane") } }
         Divider()
-        Button("Delete Lane", role: .destructive) { model.edit("Delete Lane") { try $0.deleteLane(lane.id) } }
+        Button("Delete Lane", role: .destructive) {
+            $pendingDelete.ask("Delete the lane “\(lane.name)”?") { model.edit("Delete Lane") { try $0.deleteLane(lane.id) } }
+        }
             .disabled(lanes.count < 2)
     }
 }

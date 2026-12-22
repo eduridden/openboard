@@ -84,6 +84,7 @@ struct ArchiveSheet: View {
     let project: Project
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @ViewState private var pendingDelete: PendingDelete?
 
     var body: some View {
         let items = model.library.archivedItems(in: project.id)
@@ -93,7 +94,9 @@ struct ArchiveSheet: View {
                 Text(item.title).lineLimit(1)
                 Spacer()
                 Button("Restore") { model.edit("Restore") { $0.setArchived([item.id], false) } }
-                Button("Delete", systemImage: "trash", role: .destructive) { model.edit("Delete Item") { $0.delete(items: [item.id]) } }
+                Button("Delete", systemImage: "trash", role: .destructive) {
+                    $pendingDelete.ask("Delete “\(item.title)”?") { model.edit("Delete Item") { $0.delete(items: [item.id]) } }
+                }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.borderless)
             }
@@ -101,6 +104,7 @@ struct ArchiveSheet: View {
         .overlay {
             if items.isEmpty { ContentUnavailableView("Nothing Archived", systemImage: "archivebox") }
         }
+        .confirmsDelete($pendingDelete)
         .frame(width: 520, height: 380)
         .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
     }

@@ -11,6 +11,7 @@ struct LinksSection: View {
     @ViewState private var address = ""
     @ViewState private var renaming: WebLink?
     @ViewState private var title = ""
+    @ViewState private var pendingDelete: PendingDelete?
 
     var body: some View {
         Section("Links") {
@@ -36,6 +37,7 @@ struct LinksSection: View {
                     if !address.trimmed.isEmpty, model.addLink(address, to: item.id) { address = "" }
                 }
         }
+        .confirmsDelete($pendingDelete)
         .alert("Rename Link", item: $renaming) { link in
             TextField("Name", text: $title)
             Button("Rename") {
@@ -60,7 +62,9 @@ struct LinksSection: View {
         }
         Divider()
         Button("Remove", role: .destructive) {
-            model.update(item.id, "Remove Link") { $0.links.removeAll { $0.id == link.id } }
+            $pendingDelete.ask("Delete the link “\(link.name)”?") {
+                model.update(item.id, "Remove Link") { $0.links.removeAll { $0.id == link.id } }
+            }
         }
     }
 }
@@ -72,6 +76,7 @@ struct ImagesSection: View {
     @ViewState private var preview: URL?
     @ViewState private var isChoosing = false
     @ViewState private var isTargeted = false
+    @ViewState private var pendingDelete: PendingDelete?
 
     var body: some View {
         Section("Images") {
@@ -100,6 +105,7 @@ struct ImagesSection: View {
                     PasteButton(payloadType: DroppedImage.self) { images in model.addImages(images, to: item.id) }
                 }
             }
+            .confirmsDelete($pendingDelete)
             .padding(4)
             .background(.tint.opacity(isTargeted ? 0.15 : 0), in: .rect(cornerRadius: 10))
             .contentShape(.rect)
@@ -132,7 +138,9 @@ struct ImagesSection: View {
         Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([file]) }
         Divider()
         Button("Remove", role: .destructive) {
-            model.update(item.id, "Remove Image") { $0.images.removeAll { $0.id == picture.id } }
+            $pendingDelete.ask("Delete the image “\(picture.name)”?") {
+                model.update(item.id, "Remove Image") { $0.images.removeAll { $0.id == picture.id } }
+            }
         }
     }
 }
