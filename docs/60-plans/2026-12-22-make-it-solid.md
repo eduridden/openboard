@@ -34,7 +34,7 @@ Only wave 4 waits on these. Waves 1 to 3 can start without them, except where a 
 
 **Each wave runs the same way.**
 
-1. The lead writes the wave's scope brief with acceptance criteria. Wave 2 changes the data model, so its brief goes to the scope architect.
+1. The scope architect writes the wave's scope brief with acceptance criteria, and the security assessor adds the threat model, as the High tier asks. Wave 5 is docs and tests, so the lead writes its short brief.
 2. One builder per task, in its own worktree. Builders run `swift test` and build only inside their worktree. They never run `./build.sh` in the main checkout and never touch the real board.
 3. The lead merges each task branch alone into the wave branch and runs `swift test` after each.
 4. The lead writes the shared files once: `docs/cybersecurity.md`, `docs/cybersecurity-controls.md`, `docs/README.md`, `docs/75-usertests/README.md` and `README.md`.
@@ -68,19 +68,19 @@ Only wave 4 waits on these. Waves 1 to 3 can start without them, except where a 
 | id | task | wave | files | deps | status | commit |
 |---|---|---|---|---|---|---|
 | OBD-12 | Run the tests inside `build.sh` | 1 | `build.sh`, `docs/00-project/conventions.md` | D5 for the README line | proposed | |
-| OBD-13 | Test that fails when a tool skips `Library.acting(as:)` | 1 | new test file | | proposed | |
+| OBD-13 | Test that fails when a tool skips `Library.acting(as:)` | 1 | new test file. Same builder as OBD-3, so a seam in `Tools.swift` has one owner | | proposed | |
 | OBD-1 | A file-read error is not an empty board | 1 | `Store.swift`, new test file | | proposed | |
-| OBD-3 | An agent with no name | 1 | `Server.swift`, `Tools.swift`, new test file | D3 (has a default) | proposed | |
+| OBD-3 | An agent with no name | 1 | `Server.swift`, `Tools.swift`, new test file. Same builder as OBD-13 | D3 (has a default) | proposed | |
 | OBD-6 | Right advice for a newer file | 1 | `RootView.swift`, `BoardFile.swift` | | proposed | |
 | OBD-7 | Slow Markdown heading pattern | 1 | `Markdown.swift`, `MarkdownTests.swift` | | proposed | |
 | OBD-11 | Ask before every permanent delete | 1 | `ItemSheets.swift`, `AttachmentViews.swift`, `ProjectSheets.swift`, one user test script | | proposed | |
-| OBD-2 | Lane, label and module changes in the history | 2 | `Library.swift`, `Models.swift`, `Tools.swift`, `BoardFile.swift`, new test file | OBD-6, OBD-13 | proposed | |
-| OBD-4 | Keep typed notes when a save fails | 2 | `InspectorView.swift`, `Agents.swift`, new BoardKit file, new test file | | proposed | |
+| OBD-4 | Keep typed notes when a save fails | 1 | `InspectorView.swift`, `Agents.swift`, new BoardKit file, new test file | | proposed | |
+| OBD-2 | Lane, label and module changes in the history | 2 | `Library.swift`, `Models.swift`, `Tools.swift`, `BoardFile.swift`, `Agents.swift`, the format number in `AttachmentTests.swift`, new test file | OBD-6, OBD-13, OBD-4 | proposed | |
 | OBD-10 | Say so when an export leaves out an image | 2 | `Attachments.swift`, `AppModel.swift`, new test file | | proposed | |
-| OBD-14 | The missing data-safety tests | 2 | new test files, `AttachmentTests.swift`, `Store.swift` only if a test needs a seam | OBD-1 | proposed | |
 | OBD-15 (write) | Write the two hand-check scripts | 2 | two files in `docs/75-usertests/` | | proposed | |
 | OBD-5 | Warn before an import replaces newer work | 3 | `BoardFile.swift`, `AppModel.swift`, new test file | OBD-2, OBD-10 | proposed | |
-| OBD-9 | Refuse or clamp out-of-range times | 3 | `Models.swift`, new test file | OBD-2 | proposed | |
+| OBD-9 | Refuse or clamp out-of-range times | 3 | `Models.swift` only: the fix is where the file is read, not at the crash line in `Library.swift`. New test file | OBD-2 | proposed | |
+| OBD-14 | The missing data-safety tests | 3 | new test files, `AttachmentTests.swift`, `Store.swift` only if a test needs a seam | OBD-1, OBD-2 | proposed | |
 | OBD-18 | Show an agent's link edit can be put back | 3 | new test file | OBD-2 | proposed | |
 | OBD-19a | `Library.update` and `add` check link schemes and image ids; the comment says format 15 | 3 | `Library.swift`, new test file | OBD-2 | proposed | |
 | OBD-19b | Archived items refuse `edit_link`, `rename_image` and `attach_image`; refusals quote board names | 3 | `Tools.swift`, `Names.swift`, new test file | OBD-2 | proposed | |
