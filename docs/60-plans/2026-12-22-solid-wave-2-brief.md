@@ -1,15 +1,22 @@
 # Make it solid, wave 2: scope brief
 
-2026-12-22 · Status: proposed (scope brief for wave 2 of the [accepted plan](2026-12-22-make-it-solid.md)). The wave 2 threat model is still to be written and folded in
+2026-12-22 · Status: proposed (scope brief for wave 2 of the [accepted plan](2026-12-22-make-it-solid.md)). The wave 2 threat model's must-haves are folded in (AC-26 to AC-35)
 
 ## Julian's decisions (2026-12-22)
 
-Nothing blocks the build.
+Answers as relayed by the lead.
 
-1. **The records are shown in the app, with Put back.** "Yes, show them", after being told this adds a new screen against the no-new-features rule. The [north star](../00-project/north-star.md) is not edited: its line that this phase adds no new feature stays, and builder D's decision record holds this one exception.
+1. **The records are shown in the app.** He picked "Yes, show them"; the lead reports he was told this adds a new screen against the no-new-features rule.
 2. **An agent creating, archiving or restoring a project is recorded** in this wave, in format 16.
 3. **Your own lane, label, module and project changes are not recorded** (default). So after you rename or reorder a lane, Put back refuses the earlier agent lanes records of that project until you restore the lanes by hand.
 4. **`README.md` is not touched by the build** (default). It says format 15; the lead shows you the old and new line and edits it only on your yes.
+
+## Needs Julian
+
+Neither blocks the build.
+
+1. **A Put back button, not only a list.** The question he answered asked whether he needs to see the records. The button that changes the board is the lead's reading of it, to meet "see and reverse". **Default:** build it.
+2. **The north star still says this phase adds no new feature.** Its own rule is that a disagreement is fixed or you change the file, and a decision record is neither. **Default:** builder D's record holds a dated exception, and the [north star](../00-project/north-star.md) is not touched unless you approve new wording.
 
 ## Goal
 
@@ -72,16 +79,19 @@ Two steps. Step 1: A, B and C share no file and run at once. Step 2: D starts fr
 
 - project: the old and new `archived` flag (no old value when it was created).
 - lanes: the whole lane list of the project before and after (ids, names, statuses, order).
-- labels and modules: the old and new value of each one that differs (no old value when it was created).
-- for a lanes record, each item whose lane, order, status, completion date or claim the change altered, archived items too, with those values before and after.
+- labels and modules: the old and new value of each one that differs (no old value when it was created, no new value when it was removed, with the ids of the items that carried it).
+- for a lanes record, only the items whose lane, order, status, completion date or claim the change altered, archived ones too: their ids and those values before and after, never titles or notes. A rename-only change lists none.
+
+Lanes are compared by meaning, as an ordered list of id, name and status, not by order numbers. No record is stored with an empty name or "the user" in any case: it takes `unnamed agent`, held as a constant in BoardKit.
 
 **Item history.** When lanes changed, each item whose status or claim changed and got no `status` or `agent` entry from that call gets one, so the inspector shows it: lane names when the lane changed, status titles when only the lane's status did, and the old agent name for a claim that ended. No entry is added twice.
 
 **Keeping records.**
 
 - `deleteProject` (the user's delete) removes that project's records. `repair` drops records of missing projects.
-- Under `acting(as:)`, records are only ever added: whatever the change did, those in `before` remain. This includes a change that replaces the whole library.
-- `merge` keeps both sides' records, once per id. An import never removes one.
+- After `acting(as:)` the list is exactly `before`'s records, with identical content, plus those `acting` computed, whatever the change did, even replacing the whole library. It is set after `archiveMissing`'s restores and before any `repair`. Records are computed on its early return too, when nothing is missing.
+- `merge` keeps both sides' records, once per id; the existing record wins, also over duplicates inside one file. An import never removes or rewrites one. The incoming file's records of projects it does not hold are dropped before the merge.
+- A record with an unknown kind or status, or a missing required field or list, refuses the whole file. No missing list counts as empty.
 - `data(only:)` writes the records of the exported projects.
 
 **What builder D uses** (A provides): `Library.boardHistory`; on a record, `id`, `projectID`, `at`, `actor`, `summary` (plain words, naming old and new) and `removes` (names of the lanes, labels or modules that putting it back would remove); and `Library.putBack(_:)`.
@@ -89,11 +99,15 @@ Two steps. Step 1: A, B and C share no file and run at once. Step 2: D starts fr
 **Putting back** (`Library.putBack(_:)` in `BoardHistory.swift`; the window calls it, no tool does). It refuses, changing nothing, when what the record changed is no longer as the change left it:
 
 - records go back one at a time, newest first.
+- the record is never trusted. It refuses an empty lane list, duplicate lane ids, a lane or lane id that another project uses, and a missing project. It ignores items that are gone or in another project and never revives one. It clamps numbers and ends with `repair()`. It applies all or nothing.
+- every item it moves, or whose status or claim it changes, gets a history entry as the user's. A claim made after the recorded change is never overwritten. The record is kept, and no new record is made. Use dictionary lookups, not nested scans.
 - lanes: restores the old list and the recorded items' old values. It refuses, changing nothing, if the project's lanes are no longer as the change left them. An item that has moved or changed since keeps its newer value. Items that arrived since in a lane the change added go to a neighbouring lane, as `deleteLane` does. A lane the change removed comes back with its old id.
 - a created label or module: removes it, and refuses while any item carries it.
 - a created project: archives it, never removes it. An archived or restored one: flips the flag back.
 
-No agent tool can edit or delete a label or a module. A future tool that can must also record the items it strips.
+- a removed label or module comes back with the same id, on the recorded items that are still in the project.
+
+No agent tool can edit or delete a label or a module; those records come from any other change made through `acting(as:)`.
 
 **Tests that change.** `ActingTests.swift` does **not** go red by itself, because it counts `library.history` only and the new records are elsewhere. It must count both lists, and require the agent's name on both. With that, the `create_label` and `create_module` rows fail until their `history` flag is true. `set_lanes` is already true. The `create_project`, `archive_project`, `delete_project` and `restore_project` rows become true too. This replaces the note on the board item. In `AttachmentTests.swift`, `Before format 15.json` and `file["version"] == 15` become 16. The export assertion stays 14.
 
@@ -101,19 +115,34 @@ No agent tool can edit or delete a label or a module. A future tool that can mus
 
 - **AC-1** Through the tools, `set_lanes`, `create_label` and `create_module` each add exactly the record described, under the agent's name, which is never empty. `create_project`, with or without custom lanes, adds one project record only. A `set_lanes` call that changes nothing adds none.
 - **AC-2** After a `set_lanes` call that renames, reorders, changes a status to and from Done, and removes a lane holding live and archived items, one `putBack` of the record alone (no saved copy of the board) restores lane ids, names, statuses and order, and each item's lane, order, status, completion date and claim.
-- **AC-3** `putBack` of a label record and of a module record removes the created one. It refuses while an item carries it.
+- **AC-3** `putBack` of a label record and of a module record removes the created one. It refuses while an item, archived ones too, carries it, or if it changed since it was made.
 - **AC-4** `putBack` of a lanes record refuses if the lanes changed since. An item moved since stays where it is.
 - **AC-5** Every item whose status or claim a `set_lanes` call changed has one item history entry for it, not two.
 - **AC-6** Records survive a save and load, an export of the project and its import on an empty board, and the same export imported twice (once each). Importing an export without them removes none.
 - **AC-7** An agent change that replaces the whole library keeps every earlier record. The user's delete of a project removes its records.
 - **AC-8** A file of format 15 loads, and its first save writes format 16 and `Before format 16.json`. A format 17 file is refused and left untouched.
 - **AC-9** The acting guard counts both lists, as described above.
-- **AC-10** `docs/cybersecurity.md` marks W6 closed with the commit, says what the records hold and where they are shown, records that Julian completed the wave 1 hand checks where it now says they are not run, and says the library format is two above the export format. The controls file matches.
+- **AC-10** `docs/cybersecurity.md` marks W6 closed with the commit, says what the records hold and where they are shown, that they keep lane and label names, agent names and item ids after a rename or delete, names `board_history` under W10, records that Julian completed the wave 1 hand checks where it now says they are not run, and says the library format is two above the export format. The controls file matches.
 - **AC-11** The user test script covers, on sample data: an older file upgraded on first save, a `set_lanes` call sent to the server with `OPENBOARD_DATA` set, the new entries in an item's History tab, and the refusal of a higher-numbered file, as in the [newer-file script](../75-usertests/2026-12-22-newer-file-message.md) (no older build is needed).
 
 - **AC-20** `archive_project`, `delete_project` and `restore_project` each add one project record under the agent's name, and none when nothing changes.
 - **AC-21** `putBack` of a created project archives it with its items; of an archived or restored project it flips the flag back. A second `putBack` of any record is refused.
 - **AC-22** For each kind of record, `summary` names the old and new value, and `removes` names exactly what `putBack` would remove.
+
+**From the threat model (`swift test`):**
+
+- **AC-26** `putBack` of a crafted record with an empty lane list, duplicate lane ids, another project's lane or lane id, or a missing project is refused and the library is unchanged. Items that are gone or elsewhere are left alone, none is revived, huge numbers are clamped, and the result survives `repair`. This holds for project records too.
+- **AC-27** After any `acting(as:)` change, including one that edits or removes records or takes the early return, the earlier records are identical and only computed ones are added.
+- **AC-28** Merging a record whose id exists keeps the existing one, also for two equal ids in one file.
+- **AC-29** A second identical `set_lanes` adds no record. Two different calls and two `putBack`s, newest first, restore the original by meaning. A second `putBack` of one record changes nothing.
+- **AC-30** `putBack` adds a user history entry for every item it moves or whose status or claim it changes, keeps a claim made after the record, and keeps the record.
+- **AC-31** A file with an unknown record kind or status, or a missing required field or list, is refused whole and left untouched. Records of projects not in an imported file are not merged. Extreme dates load without a crash.
+- **AC-32** `acting(as:)` with an empty name or "The User" records `unnamed agent`, the same text as `Tools.standIn`.
+- **AC-33** A removed label and a removed module each get a record with the old value, and `putBack` restores the same id.
+- **AC-34** A record holds only items whose values changed, with no title or notes. A rename-only `set_lanes` lists none.
+- **AC-35** A one-project export holds no other project's records, and no tool answer returns `board_history`.
+
+The decision record for the format also says: a wave 1 build that imports a wave 2 export drops the records silently, and `Before format 16.json` is written once only.
 
 ## Builder B: OBD-10
 
@@ -143,11 +172,15 @@ Both follow [documentation.md § User tests](../00-project/documentation.md#user
 
 Put back runs `model.edit("Put Back") { try $0.putBack(record) }`, so there is one save path, and ⌘Z in the main window undoes it. When `removes` is not empty it asks first through the shared `confirmsDelete`, as every delete does. On a refusal the window shows the reason in its own alert and clears `model.errorMessage`, so the main window does not show it too. When the board cannot be read it shows no buttons. Standard controls only; no glass on the list or its rows.
 
+**The other window's commands.** `AppCommands` acts on the main window's selection whichever window is in front, so in this window ⌘Return would mark an item done and ⌘⌫ would delete one, at once if asking is off. While Agent Changes is in front, the Item and Project menu commands must do nothing to the board.
+
+Text from a record is untrusted: show it as plain text, never as Markdown or a link, and keep long names to a few lines. A record that can no longer go back keeps its button, and pressing it says why. The question before a removal uses the existing dialog, whose button reads "Delete"; its title says what Put back will remove.
+
 **Acceptance:**
 
 - **AC-23** `swift build` succeeds. The window opens from the Window menu and not at launch, lists every record newest first, archived projects' too, and says so when there is none.
 - **AC-24** Put back changes the board only through `model.edit`. A refusal shows once, in this window. A put back that removes something asks first when "Ask before deleting" is on.
-- **AC-25** The user test script covers, on sample data: each kind of record shown and put back, a refusal, the question before a removal, and an agent-archived project brought back. The decision record holds Julian's decision of 2026-12-22 in his words.
+- **AC-25** The user test script covers, on sample data: each kind of record shown and put back, a refusal, the question before a removal, and an agent-archived project brought back. It also checks that ⌘Return and ⌘⌫ change nothing with this window in front and a card selected, and that an imported record with Markdown in a name shows as plain text. The decision record holds Julian's answer of 2026-12-22 as relayed, and the dated exception.
 
 ## Test plan
 
@@ -159,18 +192,19 @@ Put back runs `model.edit("Put Back") { try $0.putBack(record) }`, so there is o
 
 - **A format change cannot be undone without losing later work.** The `Before format 16.json` copy is the way back.
 - **The window has no automated test.** Its rules sit in BoardKit, which is tested; the screen is checked by hand.
-- **Records grow without a cap.** A lanes record holds every item it touched. OBD-8 must cap `board_history` as well as item history.
-- **An import can bring records that do not match the board.** `putBack` then refuses or skips; `repair` still runs on the result.
+- **Open: records grow without a cap.** A lanes record holds every item it touched. The number is Julian's; OBD-8 must cap `board_history` as well as item history.
+- **Imported records can be put back with a click.** A crafted record that passes AC-26 and matches the board still goes back as if an agent had made it, and can replace lane names, remove a label, or write claims and completion dates from the file.
+- **OBD-9 (times in range) must also cover the new type** in `BoardHistory.swift`, not only `Models.swift`.
 - **Your own lane edits block `putBack`** of earlier agent lanes records (decision 3).
 - **The acting guard is still a proxy** (see wave 1).
 - **Later tasks.** OBD-20's comment fix is now "format 16". OBD-14 and OBD-18 build on this wave's files.
 
 ## Done means
 
-- AC-1 to AC-25 hold on the wave branch's final commit, and the full check passes.
+- AC-1 to AC-35 hold on the wave branch's final commit, and the full check passes.
 - No file outside the ownership table changed, apart from the lead's list.
 - The plan's task table names the files as above, and the board items carry the commits.
 
 ## Open questions
 
-None.
+The two under Needs Julian.
