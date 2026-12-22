@@ -21,6 +21,8 @@ public struct Library: Equatable, Sendable {
     public internal(set) var items: [WorkItem] = []
     public internal(set) var pins: [Pin] = []
     public internal(set) var history: [Change] = []
+    /// What agents changed about projects, lanes, labels and modules, oldest first.
+    public internal(set) var boardHistory: [BoardChange] = []
     var cycles: [JSONValue] = []
     var links: [JSONValue] = []
     var outsideLinks: [JSONValue] = []
@@ -184,6 +186,7 @@ extension Library {
         modules.removeAll { $0.projectID == id }
         cycles.removeAll { $0["project_id"] == id }
         retiredNumbers[id] = nil
+        boardHistory.removeAll { $0.projectID == id }
         pins.removeAll { $0.projectID == id }
         remove(items: gone)
     }

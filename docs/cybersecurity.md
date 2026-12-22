@@ -1,6 +1,6 @@
 # OpenBoard — cybersecurity overview
 
-*For Julian's own use: OpenBoard is a personal tool and needs no outside review (Julian, 2026-12-22). Status: short form, filled from the code on 2026-12-22, and updated for wave 1 as built (merged (69883c3), not yet checked by hand).*
+*For Julian's own use: OpenBoard is a personal tool and needs no outside review (Julian, 2026-12-22). Status: short form, filled from the code on 2026-12-22, and updated for wave 1 as built (merged 69883c3; Julian completed its hand checks) and for the board history of wave 2.*
 
 **Kept current:** every change to a security boundary (the MCP tools, what agents may do, the data file and its lock, links, images, import and export, secrets) updates this file and [cybersecurity-controls.md](cybersecurity-controls.md) in the same commit.
 
@@ -19,7 +19,7 @@ OpenBoard is a personal tool with one user on one Mac. It has no sign-in, no ser
 
 ### 3.1 Identity and sessions
 
-There is no sign-in. The app and the server run as the Mac user and rely on the Mac account for access. Each agent's changes to an item are recorded in its history under the name the agent's app sends, or `unnamed agent`. An empty, blank or zero-width name, one with no letter or digit, and "the user" are not used: the agent's earlier usable name stays, or `unnamed agent` if there has been none (`Tools.introduce` in `Sources/openboard-mcp/Tools.swift`). The name is not verified.
+There is no sign-in. The app and the server run as the Mac user and rely on the Mac account for access. Each agent's changes to an item are recorded in its history under the name the agent's app sends, or `unnamed agent`. An empty, blank or zero-width name, one with no letter or digit, and "the user" are not used: the agent's earlier usable name stays, or `unnamed agent` if there has been none (`Tools.introduce` in `Sources/openboard-mcp/Tools.swift`). `Library.acting(as:)` also records an empty name or "the user" as `unnamed agent`. The name is not verified.
 
 ### 3.2 Access control and tenant isolation
 
@@ -27,6 +27,7 @@ There is one user and no tenants. The boundary that matters is between the user 
 
 - Agents can add, edit, move, claim, archive and restore. They cannot delete an item or a project: `delete_item` and `delete_project` archive.
 - Every agent change goes through `Library.acting(as:)`, which puts back, as archived, any item or project the change would have lost (`Sources/openboard-mcp/Tools.swift`).
+- `Library.acting(as:)` also records what a change did to projects, lanes, labels and modules. The change itself cannot edit or remove the records already there (`Sources/BoardKit/Agents.swift`).
 - Agents cannot remove a link or an image today. The north star allows it after the current phase, with each removal in the history and reversible.
 - A tool call with an argument the tool does not know is refused.
 
@@ -46,12 +47,20 @@ There is no browser surface. The data files are not encrypted by OpenBoard; they
 
 ### 3.6 Logging and audit
 
-Each item keeps a history of who changed what: the user, a named agent or `unnamed agent`.
+Each item keeps a history of who changed what: the user, a named agent or `unnamed agent`. When an agent changes what a lane counts as, each item whose status or claim changed gets an entry.
+
+Agents' changes to projects, lanes, labels and modules are kept in a second list, `board_history` (`Sources/BoardKit/BoardHistory.swift`):
+
+- **What a record holds:** the time, the agent's name, the project's id and the old and new values. Those are a project's name and archived flag; lane ids, names, statuses and order; or whole labels and modules. It also holds the ids of the items a change of lanes altered, with their lane, order, status, completion date and claim before and after, or the ids of the items that carried a removed label or module. It never holds an item's title or notes.
+- **What stays:** project, lane, label and module names, agent names and item ids stay in the records after the thing is renamed or deleted. Only the user's delete of a project removes its records.
+- **Where it goes:** it is saved in the library, and an export carries the records of the projects in it. No tool returns it.
+- **Where it is shown:** nowhere in the app at this commit. The Agent Changes window, built later in wave 2, is to show the records and let the user put one back.
+- **The user's own changes** to projects, lanes, labels and modules are not recorded (Julian, 2026-12-22).
 
 ### 3.7 Deletion and retention
 
 - Only the user can delete, in the app.
-- With "Ask before deleting" on, or never set, the app asks before it deletes an item, a project, a lane, a label or a module, or removes a link or an image. There is no automated test of these screens. The [hand script](75-usertests/2026-12-22-ask-before-delete.md) has not been run. One exception: "Remove Color" in Project Settings does not ask.
+- With "Ask before deleting" on, or never set, the app asks before it deletes an item, a project, a lane, a label or a module, or removes a link or an image. There is no automated test of these screens. Julian has run the [hand script](75-usertests/2026-12-22-ask-before-delete.md) (reported 2026-12-22). One exception: "Remove Color" in Project Settings does not ask.
 - The app keeps a copy of the library for each of the last 14 days it changed.
 - An image file is removed only when no item and no daily copy still uses it.
 
@@ -69,10 +78,11 @@ The source is public under the MIT licence. The docs follow [documentation.md](0
 
 - **Many writers, one file.** `Store.edit` holds a file lock while it reads the newest library, changes it and writes it back, so the app and several servers cannot overwrite each other (`Sources/BoardKit/Store.swift`).
 - **Read errors.** Only a missing library file counts as an empty board. Any other failure to look up or read it stops the load and the save, and the MCP server tells the agent to leave the file alone. A missing file with backups present is still read as an empty board (OBD-25).
-- **Typed notes.** Notes that fail to save are kept in memory and saved later (`Sources/BoardKit/NotesDraft.swift`). Quitting the app loses them. The [hand script](75-usertests/2026-12-22-notes-failed-save.md) has not been run.
+- **Typed notes.** Notes that fail to save are kept in memory and saved later (`Sources/BoardKit/NotesDraft.swift`). Quitting the app loses them. Julian has run the [hand script](75-usertests/2026-12-22-notes-failed-save.md) (reported 2026-12-22).
 - **Image names.** An image's id becomes part of a file path, so only an id that is a UUID is accepted.
 - **Image content.** An image is checked by its first bytes and must be PNG, JPEG, GIF, WebP, HEIC or TIFF, at most 25 MB.
-- **Older copies.** The library file's format number is one above the export format, so an older copy of the app or server refuses the file instead of dropping images.
+- **Older copies.** The library file's format number is two above the export format (16 and 14), so an older copy of the app or server refuses the file instead of dropping images or the board history ([decision](50-decisions/2026-12-22-board-history.md)).
+- **Records from a file.** A record with an unknown kind or status, or a missing field or list, refuses the whole file. An import takes records only for projects that were not on the board before it, once per id, so it cannot add to or rewrite the records of a project already there. Records for a new project are taken as the file gives them.
 
 ## 5. Testing phase and go-live
 
@@ -87,11 +97,11 @@ Not applicable in the usual sense: there is no go-live. Tests and live checks us
 | W3 | No outside security review has been done. | Low | Open. |
 | W4 | The data files are not encrypted by OpenBoard. | Low | Open. Relies on the Mac's disk encryption. |
 | W5 | A thing the user deletes cannot be brought back once an agent saves (scan H1). | High | Accepted by Julian, 2026-12-22: the user's delete is final. |
-| W6 | `set_lanes` can change the status of every item in a project with no history entry (scan M2). | Medium | Open. |
+| W6 | `set_lanes` can change the status of every item in a project with no history entry (scan M2). | Medium | Closed (wave 2, 7d90b5a). |
 | W7 | The agent's name is whatever the agent's app sends (scan M3). Empty, blank, zero-width, no-letter-or-digit and "the user" names are no longer used, so they cannot record a change as the user's. Names are still unverified and have no length cap. Look-alike names are accepted. | Medium | Partly closed (wave 1, 69883c3). |
 | W8 | Every tool is marked as not destructive, so an agent's app may not ask the user first (scan M4). | Medium | Open. |
 | W9 | `edit_link` can point a link at a new address and keep its title (scan M5). | Medium | Open. |
-| W10 | An agent's input has no size limit (scan M10, M11). A long heading or fence line no longer slows the reading of notes. | Medium | Partly closed (wave 1, 69883c3). The size limits wait for Julian's numbers. |
+| W10 | An agent's input has no size limit (scan M10, M11). A long heading or fence line no longer slows the reading of notes. | Medium | Partly closed (wave 1, 69883c3). The size limits wait for Julian's numbers. `board_history` has no cap either, and one lanes record holds every item it altered. |
 | W11 | A hostile import file can crash the app later, and import replaces newer work without a preview (scan M8, M12). | Medium | Open. |
 | W12 | The secret scan's Git hook is not installed in the working clone, and the scan can miss some secrets (scan M15). | Medium | Open. The check by eye before each commit is the control. |
 

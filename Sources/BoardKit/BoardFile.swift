@@ -4,9 +4,10 @@ import Foundation
 struct BoardFile: Codable {
     /// The format OpenBoard itself reads.
     static let exported = 14
-    /// The app's own file. It is one higher because of images: an older copy of the app or its server, still running,
-    /// would drop them when it saves. Instead it says the file is from a newer OpenBoard and leaves it alone.
-    static let current = 15
+    /// The app's own file. It is higher because of images (15) and the board history (16): an older copy of the app or
+    /// its server, still running, would drop them when it saves. Instead it says the file is from a newer OpenBoard and
+    /// leaves it alone.
+    static let current = 16
 
     var format = "openboard"
     var version = current
@@ -19,6 +20,8 @@ struct BoardFile: Codable {
     var tasks: [WorkItem] = []
     var pins: [Pin] = []
     var history: [Change] = []
+    /// This app's own addition; OpenBoard ignores it.
+    var boardHistory: [BoardChange] = []
     var links: [JSONValue] = []
     var outsideLinks: [JSONValue] = []
     /// This app's own addition; OpenBoard ignores it.
@@ -31,7 +34,7 @@ struct BoardFile: Codable {
     enum CodingKeys: String, CodingKey {
         case format, version, projects, lanes, labels, cycles, modules, tasks, pins, history, links
         case exportedAt = "exported_at", outsideLinks = "outside_links", retiredNumbers = "retired_numbers"
-        case imageFiles = "image_files"
+        case imageFiles = "image_files", boardHistory = "board_history"
     }
 
     init(from decoder: any Decoder) throws {
@@ -51,6 +54,8 @@ struct BoardFile: Codable {
         modules = try c.value(.modules, or: [])
         pins = try c.value(.pins, or: [])
         history = try c.value(.history, or: [])
+        // Files from before format 16 have none.
+        boardHistory = try c.value(.boardHistory, or: [])
         links = try c.value(.links, or: [])
         outsideLinks = try c.value(.outsideLinks, or: [])
         retiredNumbers = try c.value(.retiredNumbers, or: [:])
@@ -94,6 +99,7 @@ extension Library {
         items = file.tasks
         pins = file.pins
         history = file.history
+        boardHistory = file.boardHistory
         cycles = file.cycles
         for link in file.links {
             if let web = WebLink(stored: link), let index = items.firstIndex(where: { $0.id == link["source_item"] }) {
@@ -123,6 +129,7 @@ extension Library {
         file.retiredNumbers = retiredNumbers.filter { keep($0.key) }
         let ids = Set(file.tasks.map(\.id))
         file.history = history.filter { ids.contains($0.itemID) }
+        file.boardHistory = boardHistory.filter { keep($0.projectID) }
         file.links = links.filter { ids.contains($0["source_item"] ?? "") && ($0["target_item"].map(ids.contains) ?? true) }
             + file.tasks.flatMap { item in item.links.map { $0.stored(on: item.id) } }
         file.outsideLinks = outsideLinks.filter { ids.contains($0["task_id"] ?? "") }
@@ -131,7 +138,8 @@ extension Library {
         return try encoder.encode(file)
     }
 
-    /// Adds another library's content. Things with the same id are replaced by the incoming ones.
+    /// Adds another library's content. Things with the same id are replaced by the incoming ones. Board history is only
+    /// taken for projects that weren't here yet, so a file can't plant or rewrite a record of one that was.
     public mutating func merge(_ other: Library) {
         func join<T>(_ mine: [T], _ theirs: [T], _ id: (T) -> String) -> [T] {
             let incoming = Set(theirs.map(id))
@@ -144,6 +152,11 @@ extension Library {
             var project = project
             project.sortOrder = known[project.id] ?? project.sortOrder + offset
             return project
+        }
+        let theirs = Set(other.projects.map(\.id))
+        var recorded = Set(boardHistory.map(\.id))
+        boardHistory += other.boardHistory.filter {
+            theirs.contains($0.projectID) && known[$0.projectID] == nil && recorded.insert($0.id).inserted
         }
         projects = join(projects, arriving, \.id)
         lanes = join(lanes, other.lanes, \.id)
@@ -176,6 +189,7 @@ extension Library {
         modules = unique(modules).filter { projectIDs.contains($0.projectID) }
         items = unique(items).filter { projectIDs.contains($0.projectID) }
         pins = unique(pins).filter { projectIDs.contains($0.projectID) }
+        boardHistory = unique(boardHistory).filter { projectIDs.contains($0.projectID) }
 
         // Numbers get added to, and one near the largest there is would crash the app.
         func limit(_ number: inout Int) { number = min(max(number, -Self.largestNumber), Self.largestNumber) }
