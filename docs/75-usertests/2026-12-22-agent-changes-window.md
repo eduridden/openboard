@@ -58,21 +58,21 @@ In OpenBoard's **Settings…**, write down **Ask before deleting**, then turn it
    **Expect:** the question names the module "Grammar", and the module is gone.
 10. In the Kanji row, choose **Put back**, then **Delete**.
     **Expect:** the question names the label "Kanji", and the label is gone.
-11. Click the main window and press ⌘Z.
-    **Expect:** the label Kanji is back (Project > Project Settings… lists it). Close the sheet.
+11. Click the main window and press ⌘Z. Open Learning Japanese, choose Project > **Project Settings…** and then **Labels**.
+    **Expect:** the label Kanji is listed again. Close the sheet.
 
 ## Refusal
 
 12. Run:
 
     ```sh
-    agent set_lanes '{"project":"WEB","lanes":[{"name":"Backlog","status":"backlog"},{"name":"To Do","status":"todo"},{"name":"Doing","status":"doing"},{"name":"Done","status":"done"}]}'
-    agent set_lanes '{"project":"WEB","lanes":[{"name":"Backlog","status":"backlog"},{"name":"Next","status":"todo"},{"name":"Doing","status":"doing"},{"name":"Done","status":"done"}]}'
+    agent set_lanes '{"project":"WEB","lanes":[{"name":"Backlog","status":"backlog"},{"name":"To Do","status":"todo"},{"name":"In Progress","status":"doing"},{"name":"Waiting","status":"doing"},{"name":"Done","status":"done"}]}'
+    agent set_lanes '{"project":"WEB","lanes":[{"name":"Backlog","status":"backlog"},{"name":"Next","status":"todo"},{"name":"In Progress","status":"doing"},{"name":"Waiting","status":"doing"},{"name":"Done","status":"done"}]}'
     ```
 
     **Expect:** two new rows for Personal Website.
-13. Choose **Put back** on the older of the two (the lower one), and **Delete** if asked.
-    **Expect:** this window says the lanes have changed since. The board does not change.
+13. Choose **Put back** on the older of the two (the lower one), then **Delete**.
+    **Expect:** a question that names the lane "Waiting". After **Delete**, this window says once that the lanes have changed since. The board does not change.
 14. Choose **OK**, then click the main window.
     **Expect:** no second message there.
 
@@ -86,7 +86,7 @@ In OpenBoard's **Settings…**, write down **Ask before deleting**, then turn it
     **Expect:** the card has not moved, is not done, not archived and not deleted, and no question appears.
 18. In **Settings…** turn **Ask before deleting** off, close Settings, click Agent Changes and press ⌘⌫.
     **Expect:** the card is still there. Turn the setting on again.
-19. Run `agent create_label '{"project":"JP","name":"Vocab"}'`. Choose **Put back** on its row and, with the question open, press ⌘⌫ and ⌘], then choose **Cancel**.
+19. Run `agent create_label '{"project":"JP","name":"Verbs"}'`. Choose **Put back** on its row and, with the question open, press ⌘⌫ and ⌘], then choose **Cancel**.
     **Expect:** the card has not changed.
 20. Click the main window.
     **Expect:** the Item menu is no longer grey and ⌘] moves the selected card. Press ⌘[ to move it back.
