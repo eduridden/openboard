@@ -4,7 +4,7 @@ Checks that notes typed in the inspector are kept when they can't be saved, and 
 
 ## Start
 
-1. Branch: `fix/solid-w1-g`, or the wave branch that holds it.
+1. Branch: `fix/solid-wave-1`.
 2. Quit OpenBoard if it is running.
 3. In a terminal, at the top of a worktree of that branch, build and start the app on sample data. Never build in the main checkout: that replaces the app the connected agents run. Keep this terminal open: the later commands use its two variables.
 
@@ -13,7 +13,7 @@ Checks that notes typed in the inspector are kept when they can't be saved, and 
 data=$(mktemp -d)
 good=$(mktemp)
 cp Tests/BoardKitTests/Fixtures/sample-data.json "$data/Library.json"
-OPENBOARD_DATA="$data" dist/OpenBoard.app/Contents/MacOS/OpenBoard &
+OPENBOARD_DATA="${data:?}" dist/OpenBoard.app/Contents/MacOS/OpenBoard &
 ```
 
 Use only this sample board. Run these as your own user, not as root.
@@ -76,9 +76,26 @@ Use only this sample board. Run these as your own user, not as root.
 19. Press Return to close the alert. Run `chmod 755 "$data"`. Click "Edit" and type one more character.
     **Expect:** the notes save within two seconds, with no alert.
 
+### A box ticked while unsaved
+
+20. In the terminal, run `chmod 555 "$data"`.
+    **Expect:** no error.
+21. Click "Edit" if the notes are not open, type a new line `- [ ] tick me`, and wait two seconds.
+    **Expect:** one "Something Went Wrong" alert.
+22. Click "OK", then click "Done" if it still shows.
+    **Expect:** no second alert. `tick me` shows with an empty box.
+23. Click the box beside `tick me`.
+    **Expect:** one alert, because a tick tries the save again.
+24. Click "OK" and wait five seconds.
+    **Expect:** no further alert. The box stays ticked.
+25. In the terminal, run `chmod 755 "$data"`. Click a different card, then the first card, and wait two seconds.
+    **Expect:** no alert. The box is still ticked.
+26. Quit the app, run the last command under Start again and open the first card.
+    **Expect:** `tick me` shows once, ticked.
+
 ### Refusal: an item can't lose its title
 
-20. Delete the whole title, then click "Edit" in the Notes section.
+27. Delete the whole title, then click "Edit" in the Notes section.
     **Expect:** the old title comes back.
 
 Text that has not been saved is held in memory only: quitting the app loses it.

@@ -11,7 +11,7 @@ The agent's name is whatever its app sends, and it may be empty. An empty name r
 - **Stand-in, not a refusal.** A name is never refused, and no call fails because of it.
 - **The stand-in is `unnamed agent`** (proposed). It is used for a missing name too, which was `agent` before.
 - **A name is cleaned** (proposed): control, format and other invisible characters go, runs of white space and line breaks become one space, and the ends are trimmed.
-- **Not usable:** a cleaned name that is empty, or is "the user" in any letter case. The earlier usable name then stays, or the stand-in if there has been none.
+- **Not usable:** a cleaned name that is empty, has no letter or digit (emoji only, for example), or is "the user" in any letter case. The earlier usable name then stays, or the stand-in if there has been none.
 - **No length cap.** The size limits are still to be set by Julian.
 - **A claim is remembered with the name it was made under,** so an agent whose name changes keeps its own claim.
 

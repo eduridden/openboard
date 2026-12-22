@@ -40,8 +40,8 @@ The index. Every doc is listed here with one line; update this file in the same 
 ## 60-plans
 
 - [README.md](60-plans/README.md) — the plan format and the list of plans
-- [2026-12-22-make-it-solid.md](60-plans/2026-12-22-make-it-solid.md) — accepted 2026-12-22: clear the 19 backlog items (OBD-1 to OBD-19) in five waves, with the decisions Julian must still make
-- [2026-12-22-solid-wave-1-brief.md](60-plans/2026-12-22-solid-wave-1-brief.md) — scope brief for wave 1: seven builders, file owners and acceptance criteria
+- [2026-12-22-make-it-solid.md](60-plans/2026-12-22-make-it-solid.md) — accepted 2026-12-22: clear the 19 backlog items (OBD-1 to OBD-19) in five waves, with the decisions Julian must still make; wave 1 built, not yet merged or checked by hand
+- [2026-12-22-solid-wave-1-brief.md](60-plans/2026-12-22-solid-wave-1-brief.md) — scope brief for wave 1: seven builders, file owners and acceptance criteria; built, not yet merged or checked by hand
 
 ## 30-components
 
@@ -54,3 +54,6 @@ The index. Every doc is listed here with one line; update this file in the same 
 ## 75-usertests
 
 - [README.md](75-usertests/README.md) — the list of manual test scripts
+- [2026-12-22-ask-before-delete.md](75-usertests/2026-12-22-ask-before-delete.md) — test script: every delete or remove asks first
+- [2026-12-22-newer-file-message.md](75-usertests/2026-12-22-newer-file-message.md) — test script: the advice for each load failure, and an agent with no name
+- [2026-12-22-notes-failed-save.md](75-usertests/2026-12-22-notes-failed-save.md) — test script: typed notes survive a failed save
