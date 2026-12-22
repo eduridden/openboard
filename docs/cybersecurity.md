@@ -97,7 +97,7 @@ Not applicable in the usual sense: there is no go-live. Tests and live checks us
 | W3 | No outside security review has been done. | Low | Open. |
 | W4 | The data files are not encrypted by OpenBoard. | Low | Open. Relies on the Mac's disk encryption. |
 | W5 | A thing the user deletes cannot be brought back once an agent saves (scan H1). | High | Accepted by Julian, 2026-12-22: the user's delete is final. |
-| W6 | `set_lanes` can change the status of every item in a project with no history entry (scan M2). | Medium | Closed (wave 2, this commit). |
+| W6 | `set_lanes` can change the status of every item in a project with no history entry (scan M2). | Medium | Closed (wave 2, 7d90b5a). |
 | W7 | The agent's name is whatever the agent's app sends (scan M3). Empty, blank, zero-width, no-letter-or-digit and "the user" names are no longer used, so they cannot record a change as the user's. Names are still unverified and have no length cap. Look-alike names are accepted. | Medium | Partly closed (wave 1, 69883c3). |
 | W8 | Every tool is marked as not destructive, so an agent's app may not ask the user first (scan M4). | Medium | Open. |
 | W9 | `edit_link` can point a link at a new address and keep its title (scan M5). | Medium | Open. |
