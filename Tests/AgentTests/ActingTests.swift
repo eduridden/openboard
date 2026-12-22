@@ -98,7 +98,8 @@ private func rows(picture: String) -> [Row] {
 
         let bytes = try board.bytes, writes = board.tools.actedWrites, history = try board.library.history.count
         let records = try board.library.boardHistory.count
-        try board.call(name, row.arguments)
+        let answer = try board.call(name, row.arguments).compactMap { $0["text"]?.text }.joined()
+        #expect(!answer.contains("board_history") && !answer.contains("new_lanes"), "\(name) returns the board history")
 
         if tool.reads {
             #expect(try board.bytes == bytes, "\(name) says it only reads")
@@ -237,17 +238,6 @@ private func rows(picture: String) -> [Row] {
 
     @Test func anAgentWithNoNameIsRecordedAsTheServersStandIn() {
         #expect(Library.unnamedAgent == Tools.standIn)
-    }
-
-    @Test func noToolAnswerHoldsTheRecords() throws {
-        var board = try ActingBoard()
-        defer { board.remove() }
-        try board.call("set_lanes", lanes)
-        for (tool, arguments) in [("list_projects", [:]), ("list_items", [:]), ("next_item", [:]),
-                                  ("get_item", ["id": "ACT-1", "history": true]), ("search_items", ["query": "One"])] as [(String, JSONValue)] {
-            let text = try board.call(tool, arguments).compactMap { $0["text"]?.text }.joined()
-            #expect(!text.isEmpty && !text.contains("board_history") && !text.contains("new_lanes"))
-        }
     }
 }
 
