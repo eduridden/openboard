@@ -1,229 +1,85 @@
-<p align="center">
-  <img src="site/shared/icons/columns-light.png" alt="" width="96" height="96">
-</p>
+# OpenBoard, native
 
-<h1 align="center">OpenBoard</h1>
+This is my own version of [OpenBoard](https://github.com/igorsyrbu/openboard), based on the work of its original author,
+[igorsyrbu](https://github.com/igorsyrbu), and the OpenBoard contributors. The idea, the way boards work and the file format
+are theirs. This version is written again from the start as a personal project board for macOS 27, in Swift and SwiftUI only.
 
-<p align="center"><b>Plan. Organize. Execute.</b><br>
-A small, native project manager for one person, on your Mac, with room for your AI agents.</p>
+## Why I rewrote it
 
-<p align="center">
-  <a href="https://github.com/igorsyrbu/openboard/releases/latest/download/OpenBoard.dmg">Download for Mac</a> ·
-  <a href="#build-from-source">Build from source</a> ·
-  <a href="https://igorsyrbu.github.io/openboard/">Website</a>
-</p>
+- To optimize it for the current version of macOS. It removes support for older systems.
+- To build in an MCP server that works with our Antigravity development environment, and with Claude.
+- To give my local Claude and Antigravity skills a board to work with through that server. The skills are kept separately,
+  not in this repository.
+- To make it a tool for agentic development with human oversight, for my TASC projects.
 
-<p align="center"><img src="site/shared/shots/readme-board.webp" alt="OpenBoard: a project's board in Kanban, with its modules and labels in the sidebar on a lavender theme." width="900"></p>
+## What it does
 
-No accounts, no cloud, no seats. Your data stays in one file on your Mac, and you can export it as
-JSON whenever you like.
+- **Human control.** Agents can add, edit, move and archive items, but can't delete them. Cards show which agent is working
+  on them, and the history shows who changed what.
+- **Several agents at once.** They share the board without overwriting each other's changes.
+- **Richer items.** Items hold links, images, and notes in Markdown with checkboxes you can click.
+- **Local data.** The board is kept in files on your Mac, with a copy for each of the last 14 days it was changed.
 
-## Features
+This is a personal project. It is shared as it is, without support.
 
-- **Kanban or List.** Backlog as the first column, your own lanes after it. Drag a card and the
-lane makes room; ⌘] and ⌘[ move it a lane, ⌘↩ marks it done.
-- **Work items** with ids like `WEB-12`, four types, five priorities, colored labels, due dates,
-modules, and notes. Click a title to rename it in place (⇧⌘R).
-- **Task panel** beside the board with Details and **History**: every change to a work item, one
-entry per change, what it was and what it became, with the time.
-- **Projects as spaces.** The sidebar shows one project at a time: Overview, Work items, Modules,
-and Labels, then pins and folding sections. Swipe two fingers, or press the mouse's back and
-forward buttons, to change project (⌥⌘→, ⌃1–⌃9) and the window takes its colors.
-- **A theme per project**: up to three colors, a light or dark sidebar, transparency, and grain,
-with an SF Symbol or any emoji as its icon (⇧⌘T, ⌃⌘I).
-- **Home** (⌘0): what's overdue, due this week, and in progress across every project. Each
-project's Overview, Modules, and Labels show how much is done.
-- **⌘K** searches every project (titles, ids, notes, labels, modules; words in any order, any
-language), finds settings, and runs commands.
-- **Window**: ⌘S hides the sidebar and the window buttons with it, and it peeks in from the left
-edge; the sidebar resizes by its edge; the page sits in a frame on the theme (⌥⌘F). Liquid Glass
-on macOS 26, or solid: one setting for the interface, one for cards.
-- **Git commits**: link a local working tree in Project Settings, then enter a commit ID on a
-task. Git supplies its full hash and exact committer timestamp, including timezone. The UI
-shows seven characters; Copy Full Commit ID (⌥⌘C) copies the full hash. The timestamp is
-read-only and right-aligned. The card shows Completed, Committed, and Commit ID with
-matching property-row separators; dates use `dd MMM yyyy HH:mm` in the local timezone.
-Click the ID to copy the full hash; right-click to change it.
-Hide the commit date with ⌥⌘D. Settings > General > Open commits in selects OpenBoard,
-GitHub, or GitNav (requires its commit-link handler). Creation and update timestamps
-remain in History. Agents use
-`openboard repository WEB /path/to/repo` and `--commit-id abc1234` (`--no-commit-id` unlinks).
-Export format 10 retains resolved commits; repository paths stay local to this machine.
-- **Archive** work items: off the board and out of search, history kept, back in a click.
-- **Your data**: one SQLite file, export everything or one project as JSON (⇧⌘E, ⌥⌘E), import
-merged or replacing (⇧⌘I), and a daily JSON backup.
-- **Settings**: light, dark, or system; accent color; card density and what cards show; ten app
-icons in black and white.
-- **Agents**: the `openboard` command and its MCP server let Claude, Codex, or any agent list,
-add, edit, move, and archive work items, and claim one so two agents never take the same item;
-cards show which agent holds it. The app shows each change within a second. See
-[AGENTS.md](AGENTS.md).
-- **Keyboard first**: every action has a menu item and a shortcut.
+## Build
 
-Try it with test data: File › Import… and pick `samples/sample-data.json`.
+You need macOS 27 and its Command Line Tools. Xcode isn't needed.
 
-## macOS
+    ./build.sh --open
 
-**Download** the [latest DMG](https://github.com/igorsyrbu/openboard/releases/latest/download/OpenBoard.dmg),
-open it, and drag OpenBoard into Applications. The app isn't notarized, so the first time you open
-it macOS says it can't check the developer: open System Settings › Privacy & Security, scroll
-down, and click **Open Anyway**. You only do this once.
+The app lands in `dist/`; drag it to Applications to keep it.
 
-Updates will install themselves in a later release. Until then, download the new DMG from
-[Releases](https://github.com/igorsyrbu/openboard/releases) and replace the app; your data stays
-where it is.
+- `Sources/BoardKit`: the data and its rules, plain Swift. Every edit is a method on `Library`, a value, so undo
+  puts the previous value back.
+- `Sources/OpenBoard`: the app.
+- `Sources/openboard-mcp`: the server AI agents use, on stdin and stdout.
+- `Tests`: `swift test`.
 
-| The whole app | CPU when idle | Memory when idle | Accounts to make |
-| --- | --- | --- | --- |
-| 5.9 MB | 0.09% | 46 MB | 0 |
+Data is one file, `~/Library/Application Support/OpenBoard Native/Library.json`, in OpenBoard's export format, with
+daily copies beside it in `Backups`. Import an OpenBoard export with File > Import. Set `OPENBOARD_DATA` to a folder to
+run against other data.
 
-Measured on a MacBook Air (M1, 16 GB) with sample data: the installed app (agent command included),
-then CPU and memory a minute after launch with the window open.
+Images are files in `Images`, beside the library, which only lists them. A removed image's file is deleted at a later start,
+once no item and no daily copy has it. Exports hold the images themselves, so one file moves everything. The library file is
+format 15, one above OpenBoard's own, so that copies of the app or server from before images refuse it instead of dropping
+them; exports stay format 14, with links as OpenBoard's `evidence` links.
 
-Data lives in `~/Library/Application Support/OpenBoard/OpenBoard.sqlite`.
+Notes are Markdown, shown formatted until you edit them. `Markdown` in BoardKit reads the blocks and `MarkdownView` draws
+them.
 
-### Build from source
+## AI agents
 
-Requirements: macOS 15 or later, the Xcode Command Line Tools (`xcode-select --install`), and
-Rust 1.91 or later (`brew install rustup && rustup default stable`). Xcode itself isn't needed.
+`dist/OpenBoard.app/Contents/Helpers/openboard-mcp` is an MCP server. Agents can read the board, create, edit, move,
+claim and archive items, add links and images, edit a link, rename an image, set a project's lanes, and create projects,
+labels and modules. They can't delete items, links or images. It works whether or not the app is open; when it is, changes
+show within a second, cards carry the name of the agent working on them, and the history says who made each change. An
+agent's change clears the app's undo list, because undo would take it back too.
 
-```bash
-git clone https://github.com/igorsyrbu/openboard
-cd openboard
-mac/build.sh --open
-```
+The app and the servers save the same file. `Store.edit` holds a lock while it reads the newest version, changes it, and
+writes it back, so nobody overwrites anybody.
 
-This builds the Rust core, generates the Swift bindings, builds the app, installs it to
-`~/Applications/OpenBoard.app`, and links the agent command to `~/.local/bin/openboard`.
-`mac/build.sh --dmg` also writes `dist/OpenBoard-<version>.dmg`; `mac/build.sh --clean` removes all
-build output.
+- Claude Code: `claude mcp add --transport stdio --scope user openboard -- "$PWD/dist/OpenBoard.app/Contents/Helpers/openboard-mcp"`
+- Claude desktop app: Settings > Developer > Edit Config, then quit and reopen Claude.
+- Antigravity (app, IDE and CLI): `~/.gemini/config/mcp_config.json`.
 
-## Windows
+The last two files take the same entry, with the full path:
 
-Download `OpenBoard-windows-x64.zip` (or `-arm64`) from
-[Releases](https://github.com/igorsyrbu/openboard/releases), unzip it anywhere, and run
-`OpenBoard.exe`. It needs Windows 10 version 2004 or later (Windows 11 for Mica).
-The archive includes the .NET and Windows App SDK runtimes; no separate redistributable is needed.
-`bin\openboard.exe` is the agent command.
-Settings › General › “Add openboard to PATH” makes it available in every terminal. Data lives in
-`%APPDATA%\OpenBoard\OpenBoard.sqlite`, in the same format as the Mac app's.
+    { "mcpServers": { "openboard": { "command": "/full/path/to/openboard-mcp" } } }
 
-To connect an MCP client on Windows, use the full path to `bin\openboard.exe` as the
-command and `mcp` as its only argument. It uses the same local database as the app.
+## Design
 
-### WSL
+Liquid Glass is kept to controls and navigation (sidebar, toolbar, sheets, Quick Open), as Apple's Human
+Interface Guidelines ask. Lanes are standard materials and cards are translucent fills, over the project's colors and the
+blurred desktop. Reduce Transparency and Increase Contrast are honored.
 
-From WSL, run the Windows `bin\openboard.exe` directly through WSL interop rather than installing
-the Linux `openboard` binary:
+`@ViewState` stands in for `@State`: in this SDK `@State` is a macro whose plugin ships only with Xcode.
 
-```bash
-claude mcp add openboard -- /mnt/c/path/to/OpenBoard/bin/openboard.exe mcp
-```
+## Credits and license
 
-Installing the Linux binary inside WSL quietly uses its own store under `~/.local/share/OpenBoard/`,
-so edits never appear in the Windows app. Pointing the Linux binary at `/mnt/c/...` with `--store`
-is also unsafe because SQLite WAL mode is not safe across the WSL filesystem bridge. Running the
-Windows `.exe` from WSL avoids both issues and talks directly to the Windows app's store.
+OpenBoard was created by [igorsyrbu](https://github.com/igorsyrbu) and the OpenBoard contributors. The original project is at
+[igorsyrbu/openboard](https://github.com/igorsyrbu/openboard), and its history is kept in this repository.
 
-### Build from source
+The people behind OpenBoard: [OpenBoard contributors](https://github.com/igorsyrbu/openboard/graphs/contributors).
 
-Install Rust, the .NET 8 SDK, and Visual Studio 2022 Build Tools with the Desktop development with
-C++ workload and the Windows SDK. Run these commands from a Developer PowerShell at the repository
-root. `dotnet` runs from `windows/`, where `global.json` pins the SDK (dotnet looks for it only in
-the current folder and its parents).
-
-```powershell
-Push-Location core
-cargo build --release --locked --lib --bin openboard
-Pop-Location
-Push-Location windows
-dotnet publish src/OpenBoard.App -c Release -r win-x64 -p:Platform=x64 -o ../dist/OpenBoard-windows-x64
-Pop-Location
-& .\dist\OpenBoard-windows-x64\OpenBoard.exe
-```
-
-## Linux
-
-The same Rust core with a GTK 4 window, in `linux/`. Ubuntu 24.04 or later (GTK 4.12 or later).
-
-From a release: download `OpenBoard-linux-x86_64.tar.gz` from the
-[latest release](https://github.com/igorsyrbu/openboard/releases/latest), unpack it, and run
-`./install.sh` in the `OpenBoard` folder.
-
-That installs `~/.local/bin/openboard`, a desktop entry, and the icon. The Inter font and the app icons
-are inside the binary, so it looks the same on any desktop. `openboard` alone opens the
-app; with arguments it is the agent command (`openboard projects`, `openboard mcp`). The data is
-`~/.local/share/OpenBoard/OpenBoard.sqlite`, with a daily JSON backup in `Backups` beside it.
-
-| The whole app | CPU when idle | Memory when idle | Video memory |
-| --- | --- | --- | --- |
-| 2.2 MB | 0.1% | 69 MB (31 MB of its own) | 0 |
-
-Measured on Ubuntu with an RTX 5060 and the sample data, 20 seconds after launch with a board open.
-It draws on the CPU by default: the GPU renderer cost 206 MB, 46 MB of video memory, and five times
-the idle CPU for the same flat window. `GSK_RENDERER=gl openboard` switches it back.
-
-Shortcuts use Ctrl where the Mac uses ⌘: Ctrl K search and commands, Ctrl N new work item,
-Ctrl Shift N new project, Ctrl 0 Home, Ctrl S sidebar, Ctrl ] and Ctrl [ move the selected item a
-lane, Ctrl Return marks it done, Alt 1 to 9 switch projects, Ctrl , Settings.
-
-Notes are Markdown, formatted as you type; the line with the caret shows its marks. A sideways
-swipe on the sidebar goes to the next project. Right-click a project or a pin to move it. The app
-icon is chosen in Settings.
-
-### Build from source
-
-```bash
-sudo apt install build-essential libgtk-4-dev   # and Rust: https://rustup.rs
-git clone https://github.com/igorsyrbu/openboard
-cd openboard
-linux/install.sh
-```
-
-## Agents
-
-```bash
-openboard help                                  # the guide, for people and agents
-openboard add WEB "Fix the footer links" --label Bug
-openboard claim WEB-12 --agent claude              # no other agent can take it now
-claude mcp add openboard -- openboard mcp       # or any MCP client
-```
-
-Agents use the same names and rules as the app, and archive instead of delete. The full guide is
-[AGENTS.md](AGENTS.md).
-
-## How it's built
-
-Three native apps share one Rust core (`core/`): models, rules, SQLite, export and import, and the
-agent command.
-
-| Platform | UI | Bridge to the core |
-| --- | --- | --- |
-| macOS | SwiftUI in `mac/` | UniFFI Swift bindings |
-| Windows | WinUI 3 in `windows/` (C#) | JSON C ABI (`core/src/ffi.rs`) |
-| Linux | GTK 4 in `linux/` (Rust) | direct crate dependency |
-
-| Platform | Data file |
-| --- | --- |
-| macOS | `~/Library/Application Support/OpenBoard/OpenBoard.sqlite` |
-| Windows | `%APPDATA%\OpenBoard\OpenBoard.sqlite` |
-| Linux | `~/.local/share/OpenBoard/OpenBoard.sqlite` |
-
-The website is in [site/](site/README.md). The second half of [AGENTS.md](AGENTS.md) is the map of
-the code and its rules, for people and agents changing it.
-
-## Contributing
-
-Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Repo activity
-
-![OpenBoard Repo Activity](https://repobeats.axiom.co/api/embed/c986704891da7946e12423e900b9b187aec0a350.svg "Repobeats analytics image")
-
-## The people behind OpenBoard
-
-[![OpenBoard contributors](https://contrib.rocks/image?repo=igorsyrbu/openboard)](https://github.com/igorsyrbu/openboard/graphs/contributors)
-
-## License
-
-[MIT](LICENSE)
+This version is under the same MIT license as the original. See [LICENSE](LICENSE).

@@ -1,0 +1,162 @@
+import Foundation
+
+/// A web address kept on an item. In the file it is one of OpenBoard's `evidence` links, so both apps read it.
+public struct WebLink: Identifiable, Hashable, Sendable {
+    public var id: String
+    public var url: URL
+    /// What to show for it; empty shows the address.
+    public var title: String
+    public var createdAt: Int64
+
+    /// Takes an address as people paste it: `example.com/page` gets `https://`.
+    /// Only web and mail addresses, because a click opens whatever is here, and agents can add them too.
+    public init(_ address: String, title: String = "") throws {
+        let address = address.trimmed
+        let hasScheme = address.contains("://") || address.lowercased().hasPrefix("mailto:")
+        guard !address.contains(where: \.isWhitespace), let url = URL(string: hasScheme ? address : "https://" + address),
+              Self.isAllowed(url)
+        else { throw BoardError("\(address.isEmpty ? "That" : address) isn't a web address.") }
+        (id, self.url, self.title, createdAt) = (newID(), url, title.trimmed, now())
+    }
+
+    public static func isAllowed(_ url: URL) -> Bool {
+        switch url.scheme?.lowercased() {
+        case "http", "https": url.host()?.isEmpty == false
+        case "mailto": url.absoluteString.contains("@")
+        default: false
+        }
+    }
+
+    /// The title, or the address without the parts that say nothing.
+    public var name: String {
+        if !title.isEmpty { return title }
+        var text = url.absoluteString
+        for start in ["https://", "http://", "mailto:", "www."] where text.hasPrefix(start) { text.removeFirst(start.count) }
+        return text.hasSuffix("/") ? String(text.dropLast()) : text
+    }
+
+    /// Reads a link from the file. Nil for the other kinds, and for evidence that is a file path.
+    init?(stored: JSONValue) {
+        guard stored["kind"] == "evidence", let id: String = stored["id"], let address: String = stored["target_ref"],
+              let url = URL(string: address), Self.isAllowed(url) else { return nil }
+        (self.id, self.url, title) = (id, url, stored["title"] ?? "")
+        if case .int(let time)? = stored["created_at"] as JSONValue? { createdAt = time } else { createdAt = 0 }
+    }
+
+    func stored(on itemID: String) -> JSONValue {
+        ["id": .string(id), "source_item": .string(itemID), "kind": "evidence", "target_item": .null,
+         "target_ref": .string(url.absoluteString), "title": .string(title), "created_at": .int(createdAt)]
+    }
+}
+
+/// An image on an item. The picture itself is a file in the store's `Images` folder, which never changes once written.
+public struct Picture: Identifiable, Hashable, Codable, Sendable {
+    public var id: String
+    public var name: String
+    public var format: Format
+    public var createdAt: Int64
+
+    public enum Format: String, Codable, Sendable {
+        case png, jpeg, gif, webp, heic, tiff
+
+        /// Goes by the content, not by what the file is called.
+        public init?(_ data: Data) {
+            let head = [UInt8](data.prefix(12))
+            func has(_ text: String, at start: Int = 0) -> Bool { head.dropFirst(start).starts(with: Array(text.utf8)) }
+            if head.starts(with: [0x89, 0x50, 0x4E, 0x47]) { self = .png }
+            else if head.starts(with: [0xFF, 0xD8, 0xFF]) { self = .jpeg }
+            else if has("GIF8") { self = .gif }
+            else if has("RIFF"), has("WEBP", at: 8) { self = .webp }
+            else if has("ftyp", at: 4), ["heic", "heix", "mif1", "hevc", "heim"].contains(where: { has($0, at: 8) }) { self = .heic }
+            else if head.starts(with: [0x49, 0x49, 0x2A, 0]) || head.starts(with: [0x4D, 0x4D, 0, 0x2A]) { self = .tiff }
+            else { return nil }
+        }
+
+        public var mimeType: String { "image/\(rawValue)" }
+    }
+
+    enum CodingKeys: String, CodingKey { case id, name, format, createdAt = "created_at" }
+
+    var fileName: String { "\(id).\(format.rawValue)" }
+    /// The id is part of a file name, so one from outside has to look like ours.
+    var isSafe: Bool { UUID(uuidString: id) != nil }
+}
+
+extension Store {
+    public static let largestImage = 25_000_000
+
+    var images: URL { folder.appending(path: "Images") }
+
+    public func file(of picture: Picture) -> URL { images.appending(path: picture.fileName) }
+
+    /// Saves an image's file. It shows once the picture is added to an item.
+    public func save(image data: Data, name: String) throws -> Picture {
+        let name = name.trimmed.isEmpty ? "Image" : name.trimmed
+        guard let format = Picture.Format(data) else {
+            throw BoardError("\(name) isn't an image OpenBoard can keep. Use PNG, JPEG, GIF, WebP, HEIC or TIFF.")
+        }
+        guard data.count <= Self.largestImage else { throw BoardError("\(name) is larger than 25 MB.") }
+        let picture = Picture(id: newID(), name: name, format: format, createdAt: now())
+        try write(data, for: picture)
+        return picture
+    }
+
+    private func write(_ data: Data, for picture: Picture) throws {
+        try FileManager.default.createDirectory(at: images, withIntermediateDirectories: true)
+        try data.write(to: file(of: picture), options: .atomic)
+    }
+
+    /// Deletes files of images that no item has any more. Ones a backup still has are kept, and so are ones from the last
+    /// day, which an agent may be adding right now.
+    public func removeUnusedImages() {
+        let files = FileManager.default
+        guard let library = try? Data(contentsOf: file),
+              let copies = try? files.contentsOfDirectory(at: backups, includingPropertiesForKeys: nil),
+              let found = try? files.contentsOfDirectory(at: images, includingPropertiesForKeys: [.contentModificationDateKey])
+        else { return }
+        let old = found.filter {
+            guard let date = try? $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate else { return false }
+            return date < Date.now.addingTimeInterval(-86_400)
+        }
+        guard !old.isEmpty else { return }
+        var used = [String(decoding: library, as: UTF8.self)]
+        for copy in copies where copy.pathExtension == "json" {
+            // If a backup can't be read, there is no telling what it needs.
+            guard let data = try? Data(contentsOf: copy) else { return }
+            used.append(String(decoding: data, as: UTF8.self))
+        }
+        for file in old {
+            let id = file.deletingPathExtension().lastPathComponent
+            if UUID(uuidString: id) != nil, !used.contains(where: { $0.contains(id) }) { try? files.removeItem(at: file) }
+        }
+    }
+
+    // MARK: Import and export
+
+    private struct ImageFiles: Codable { var image_files: [String: Data]? }
+
+    /// All of the library, or one project, as a file for another Mac. The images are inside it.
+    public func export(_ library: Library, only projectID: String? = nil) throws -> Data {
+        var files: [String: Data] = [:]
+        for item in library.items where projectID == nil || item.projectID == projectID {
+            for picture in item.images { files[picture.id] = try? Data(contentsOf: file(of: picture)) }
+        }
+        return try library.data(only: projectID, version: BoardFile.exported, images: files)
+    }
+
+    /// Reads an exported file and saves the images in it. Pictures whose file is missing are left out.
+    public func read(export data: Data) throws -> Library {
+        var library = try Library(data: data)
+        let files = try JSONDecoder().decode(ImageFiles.self, from: data).image_files ?? [:]
+        for index in library.items.indices {
+            library.items[index].images = try library.items[index].images.filter { picture in
+                if FileManager.default.fileExists(atPath: file(of: picture).path) { return true }
+                guard let data = files[picture.id], Picture.Format(data) == picture.format, data.count <= Self.largestImage
+                else { return false }
+                try write(data, for: picture)
+                return true
+            }
+        }
+        return library
+    }
+}
