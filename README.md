@@ -14,8 +14,8 @@ are theirs. This version is written again from the start as a personal project b
 
 ## What it does
 
-- **Human control.** Agents can add, edit, move and archive items, but can't delete them. Cards show which agent is working
-  on them, and the history shows who changed what.
+- **Human control.** Agents can add, edit, move and archive items, and archive projects. They can never delete either: a
+  delete becomes an archive. Cards show which agent is working on them, and the history shows who changed what.
 - **Several agents at once.** They share the board without overwriting each other's changes.
 - **Richer items.** Items hold links, images, and notes in Markdown with checkboxes you can click.
 - **Local data.** The board is kept in files on your Mac, with a copy for each of the last 14 days it was changed.
@@ -51,10 +51,12 @@ them.
 ## AI agents
 
 `dist/OpenBoard.app/Contents/Helpers/openboard-mcp` is an MCP server. Agents can read the board, create, edit, move,
-claim and archive items, add links and images, edit a link, rename an image, set a project's lanes, and create projects,
-labels and modules. They can't delete items, links or images. It works whether or not the app is open; when it is, changes
-show within a second, cards carry the name of the agent working on them, and the history says who made each change. An
-agent's change clears the app's undo list, because undo would take it back too.
+claim, archive and restore items, add links and images, edit a link, rename an image, set a project's lanes, create,
+archive and restore projects, and create labels and modules. They can't delete items, projects, links or images:
+`delete_item` and `delete_project` archive, and so does `Library.acting(as:)`, which every agent's change goes through,
+with any item or project a change would have lost. Archived projects are in the app's Settings. It works whether or not
+the app is open; when it is, changes show within a second, cards carry the name of the agent working on them, and the
+history says who made each change. An agent's change clears the app's undo list, because undo would take it back too.
 
 The app and the servers save the same file. `Store.edit` holds a lock while it reads the newest version, changes it, and
 writes it back, so nobody overwrites anybody.

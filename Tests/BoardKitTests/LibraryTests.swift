@@ -145,6 +145,46 @@ private struct Board {
         #expect(library == Library())
     }
 
+    @Test func whatAnAgentDeletesIsArchived() throws {
+        var board = try Board("a", "b")
+        let a = board.id("a"), b = board.id("b"), key = board.library.projects[0].key
+        try board.library.addTag(to: board.project.id, name: "Bug", color: "red")
+        board.library.togglePin(b)
+        let before = board.library
+
+        // One item, along with other changes, which are kept.
+        board.library.acting(as: "claude-code") { $0.delete(items: [a]) }
+        #expect(board.library.items.count == 2 && board.titles(0) == ["b"])
+        #expect(board.library.item(a)?.archivedAt != nil && board.library.item(a)?.number == before.item(a)?.number)
+        #expect(board.library.history(of: a).map(\.field) == ["archived", "created"])
+        #expect(board.library.history(of: a).first?.actor == "claude-code")
+        board.library.setArchived([a], false)
+        #expect(Set(board.titles(0)) == ["a", "b"])
+
+        // A project, even when another takes its key, and even when everything goes.
+        let attempts: [(inout Library) throws -> Void] = [
+            { $0.deleteProject(board.project.id) },
+            { $0.deleteProject(board.project.id); try $0.addProject(name: "Other", key: key) },
+            { $0 = Library() },
+        ]
+        for attempt in attempts {
+            var library = before
+            try library.acting(as: "claude-code", attempt)
+            var project = try #require(library.project(board.project.id))
+            #expect(project.archived && project.key == key)
+            project.archived = false
+            try library.update(project)
+            #expect(library.items(in: project.id) == before.items(in: project.id))
+            #expect(library.lanes(in: project.id) == before.lanes(in: project.id) && library.tags == before.tags)
+            #expect(library.isPinned(b) && library.history(of: a) == before.history(of: a))
+            #expect(try Library(data: library.data()) == library)
+        }
+
+        // The person using the app can still delete.
+        board.library.delete(items: [a])
+        #expect(board.library.items.map(\.title) == ["b"])
+    }
+
     @Test func labelsAndModulesDetachWhenDeleted() throws {
         var board = try Board("a")
         let tag = try board.library.addTag(to: board.project.id, name: "Bug", color: "red")

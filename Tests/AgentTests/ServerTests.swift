@@ -74,7 +74,7 @@ private final class Desk {
         #expect(desk.server.reply(to: "nonsense")?.contains("-32700") == true)
         #expect(desk.server.reply(to: "") == nil)
         #expect(desk.send("resources/list", [:])["error"]?["code"] == -32601)
-        #expect(desk.send("tools/call", ["name": "delete_item"])["error"]?["code"] == -32602)
+        #expect(desk.send("tools/call", ["name": "no_such_tool"])["error"]?["code"] == -32602)
     }
 
     @Test func everyToolIsDescribed() {
@@ -157,6 +157,37 @@ private final class Desk {
         #expect(desk.ids(try desk.call("list_items", ["archived": true])) == ["PW-1"])
         #expect(desk.refusal("update_item", ["id": "PW-1", "title": "x"]).contains("restore_item"))
         #expect(try desk.call("restore_item", ["id": "PW-1"])["archived"] == nil)
+    }
+
+    @Test func archivingAndRestoringAProject() throws {
+        let desk = try Desk()
+        let archived = try desk.call("archive_project", ["project": "PW"])
+        #expect(archived["archived"] == true)
+        #expect(try desk.call("list_projects")["projects"] == [])
+        #expect(try desk.call("list_projects", ["archived": true])["projects"] == [archived])
+        #expect(desk.refusal("list_items", ["project": "PW"]).contains("restore_project"))
+        #expect(try desk.library.items.count == 3)
+        #expect(try desk.call("restore_project", ["project": "personal website"])["archived"] == nil)
+        #expect(desk.ids(try desk.call("list_items")) == ["PW-1", "PW-2", "PW-3"])
+        #expect(desk.refusal("restore_project", ["project": "PW"]).contains("isn't archived"))
+    }
+
+    @Test func deletingArchives() throws {
+        let desk = try Desk()
+        for _ in 1...2 {
+            let item = try desk.call("delete_item", ["id": "PW-1"])
+            #expect(item["archived"] == true && item["message"]?.text?.contains("not deleted") == true)
+        }
+        #expect(desk.ids(try desk.call("list_items", ["archived": true])) == ["PW-1"])
+        #expect(try desk.call("restore_item", ["id": "PW-1"])["archived"] == nil)
+
+        for _ in 1...2 {
+            let project = try desk.call("delete_project", ["project": "PW"])
+            #expect(project["archived"] == true && project["message"]?.text?.contains("not deleted") == true)
+        }
+        #expect(try desk.library.projects.count == 1 && desk.library.items.count == 3)
+        _ = try desk.call("restore_project", ["project": "PW"])
+        #expect(Set(desk.ids(try desk.call("list_items"))) == ["PW-1", "PW-2", "PW-3"])
     }
 
     @Test func seesWhatThePersonChanges() throws {

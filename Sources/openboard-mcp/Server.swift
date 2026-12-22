@@ -9,7 +9,7 @@ final class Server {
     static let current = "2026-07-28"
     /// Versions with a handshake, newest first.
     static let earlier = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
-    static let info: JSONValue = ["name": "openboard", "title": "OpenBoard", "version": "1.2.0"]
+    static let info: JSONValue = ["name": "openboard", "title": "OpenBoard", "version": "1.3.0"]
 
     private var tools: Tools
     private let encoder = JSONEncoder()

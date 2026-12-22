@@ -2,9 +2,15 @@ import BoardKit
 
 // Finding things by the names people see. A name that isn't there is refused with the list of real ones.
 extension Library {
-    func project(named name: String) throws -> Project {
-        let projects = activeProjects
-        if let found = projects.first(where: { same($0.key, name) }) ?? projects.first(where: { same($0.name, name) }) { return found }
+    func project(named name: String, archived: Bool = false) throws -> Project {
+        func find(_ projects: [Project]) -> Project? {
+            projects.first { same($0.key, name) } ?? projects.first { same($0.name, name) }
+        }
+        let projects = archived ? self.projects.filter(\.archived) : activeProjects
+        if let found = find(projects) { return found }
+        if let other = find(self.projects) {
+            throw BoardError(archived ? "\(other.name) isn't archived." : "\(other.name) is archived. restore_project brings it back.")
+        }
         throw BoardError("There is no project \(name). \(real("Projects", projects.map { "\($0.key) (\($0.name))" }))")
     }
 

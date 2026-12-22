@@ -2,11 +2,44 @@ import Foundation
 
 // What AI agents need on top of the app's own edits: their name in the history, and claims.
 extension Library {
-    /// Runs edits that the history then shows as made by `actor`.
+    /// Runs an agent's edits, which the history then shows as made by `actor`. Agents archive and never delete: an item or
+    /// a project that is gone afterwards, whatever the edits were, is put back as archived.
     public mutating func acting<Value>(as actor: String, _ change: (inout Library) throws -> Value) rethrows -> Value {
+        let before = self
         self.actor = actor
         defer { self.actor = "" }
-        return try change(&self)
+        let value = try change(&self)
+        self.actor = actor
+        archiveMissing(from: before)
+        return value
+    }
+
+    /// What is put back goes first, so that `repair` leaves its keys and numbers as they were.
+    private mutating func archiveMissing(from before: Library) {
+        func missing<T: Identifiable>(_ old: [T], _ new: [T]) -> [T] where T.ID == String {
+            let kept = Set(new.map(\.id))
+            return old.filter { !kept.contains($0.id) }
+        }
+        let goneProjects = missing(before.projects, projects), goneItems = missing(before.items, items)
+        guard !goneProjects.isEmpty || !goneItems.isEmpty else { return }
+
+        let projectIDs = Set(goneProjects.map(\.id)), itemIDs = Set(goneItems.map(\.id))
+        projects = goneProjects.map { var project = $0; project.archived = true; return project } + projects
+        lanes = missing(before.lanes, lanes).filter { projectIDs.contains($0.projectID) } + lanes
+        tags = missing(before.tags, tags).filter { projectIDs.contains($0.projectID) } + tags
+        modules = missing(before.modules, modules).filter { projectIDs.contains($0.projectID) } + modules
+        cycles = before.cycles.filter { projectIDs.contains($0["project_id"] ?? "") && !cycles.contains($0) } + cycles
+        items = goneItems + items
+        pins = missing(before.pins, pins).filter { projectIDs.contains($0.projectID) || itemIDs.contains($0.itemID) } + pins
+        history = before.history.filter { itemIDs.contains($0.itemID) } + history.filter { !itemIDs.contains($0.itemID) }
+        func touches(_ link: JSONValue) -> Bool {
+            ["source_item", "target_item", "task_id"].contains { itemIDs.contains(link[$0] ?? "") }
+        }
+        links = before.links.filter { touches($0) && !links.contains($0) } + links
+        outsideLinks = before.outsideLinks.filter { touches($0) && !outsideLinks.contains($0) } + outsideLinks
+        repair()
+        // The items of a project that was archived stay as they were in it, so restoring the project brings them back.
+        setArchived(Set(goneItems.filter { !projectIDs.contains($0.projectID) }.map(\.id)), true)
     }
 
     /// Marks an item as being worked on by `agent` and moves it to the first In Progress lane if it isn't in one.
