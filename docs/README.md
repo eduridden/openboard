@@ -1,0 +1,49 @@
+# OpenBoard docs
+
+The index. Every doc is listed here with one line; update this file in the same commit as any doc change. Folders are numbered in reading order; split a doc at about 250 lines.
+
+| Folder | Holds |
+|---|---|
+| `00-project/` | What OpenBoard is for, its north star, how it is documented, working conventions |
+| `10-research/` | What we measured or learned studying something outside the repo |
+| `20-architecture/` | How it is built |
+| `30-components/` | One doc per shipped component |
+| `40-runbooks/` | Step-by-step operations |
+| `50-decisions/` | One dated decision each |
+| `60-plans/` | Plans and specs written before a build |
+| `70-guides/` | How-to guides for the person using the app |
+| `75-usertests/` | Manual test scripts, one per feature |
+| `80-retros/` | Retros |
+| `90-archive/` | Retired docs, kept verbatim with restore steps |
+
+## For the Head of Cyber
+
+- [cybersecurity.md](cybersecurity.md) — how OpenBoard is secured, its strengths, how it is designed against attack, and its weaknesses and open risks
+- [cybersecurity-controls.md](cybersecurity-controls.md) — companion: the controls mapped to the ASD Essential Eight, the Australian Privacy Principles and ISO 27001:2022 Annex A, with evidence links
+
+## 00-project
+
+- [overview.md](00-project/overview.md) — start here: what is known about OpenBoard, and what Julian still has to set
+- [north-star.md](00-project/north-star.md) — the goal, priorities, measures and never-lines, built with Julian *(only Julian changes it)*
+- [documentation.md](00-project/documentation.md) — how OpenBoard is documented
+- [conventions.md](00-project/conventions.md) — short working rules for the public repository, secrets, code, agents and branches
+
+## 50-decisions
+
+- [README.md](50-decisions/README.md) — the format and the list of decisions
+
+## 60-plans
+
+- [README.md](60-plans/README.md) — the plan format and the list of plans
+
+## 30-components
+
+- [TEMPLATE.md](30-components/TEMPLATE.md) — the shape of a component doc
+
+## 70-guides
+
+- [README.md](70-guides/README.md) — the list of how-to guides
+
+## 75-usertests
+
+- [README.md](75-usertests/README.md) — the list of manual test scripts

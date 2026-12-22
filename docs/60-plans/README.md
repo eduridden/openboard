@@ -1,0 +1,19 @@
+# Plans and specs
+
+One file per plan, named `YYYY-MM-DD-short-slug.md`, written before a task is built. Rules: [documentation.md § Plans and specs](../00-project/documentation.md#plans-and-specs). Not a decision record — choices already made live in [`docs/50-decisions/`](../50-decisions/README.md).
+
+```
+# Title
+Date · Status: proposed | accepted <date> | shipped <commit> | superseded by <file> | abandoned <reason>
+## Goal        — one line
+## Why
+## Decisions needed — question, options, recommendation, what it blocks (only if Julian must choose)
+## Approach    — what was considered, what was chosen, and why
+## Files       — surfaces or files this touches
+## Done means  — checkable lines, one per outcome
+## Tasks       — id | task | wave | files | deps | status | commit
+## Open questions
+```
+
+| Date | Plan | Status |
+|---|---|---|

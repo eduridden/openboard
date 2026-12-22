@@ -1,0 +1,48 @@
+# Working conventions
+
+Short working rules. The documentation method is [documentation.md](documentation.md). The owner's general working rules are kept outside this repository; where they differ from this file, this file wins for OpenBoard.
+
+## Documentation
+
+A change ships its docs in the same commit. `node scripts/check-doc-links.mjs` reports 0 broken links before you finish.
+
+## This repository is public
+
+Before every commit, check the change for keys, secrets, personal details, home-folder paths and real board data.
+
+- Commits use the name and the noreply address set in this repository's own Git config.
+- The agent skills that go with OpenBoard are kept outside this repository.
+- Tests and live checks use sample data only: set `OPENBOARD_DATA` to a temporary folder and copy `Tests/BoardKitTests/Fixtures/sample-data.json` into it as `Library.json`. Never use the real board.
+
+## Secrets
+
+OpenBoard uses no keys, tokens or passwords, and none may live in a file inside this project. `node scripts/check-secrets.mjs` scans every commit through a Git hook; `node scripts/install-hooks.mjs` installs the hook.
+
+## Code
+
+- **Language:** Swift 6.4, Swift 6 language mode. SwiftUI for the app.
+- **Package manager:** Swift Package Manager (`Package.swift`). There are no outside dependencies.
+- **Platform:** macOS 27 only, built with the Command Line Tools. Xcode is not used, so `@State`, `#Preview` and `@Entry` are not available; use `@ViewState` from `Sources/OpenBoard/Support.swift`.
+- **Node.js** is needed only for the two docs scripts in `scripts/`. The app does not use it.
+
+| Command | What it does |
+|---|---|
+| `swift test` | Runs the tests: `BoardKitTests` for the data and `AgentTests` for the MCP server |
+| `./build.sh` | Builds `dist/OpenBoard.app`, signed for this Mac only |
+| `./build.sh --open` | Builds it, then opens it |
+
+- `swift build` and `swift test` start a sandbox of their own, so they fail inside another command sandbox. Run them outside it.
+- `dist/` is ignored by Git, but it must stay where it is: connected agents run the MCP server from inside `dist/OpenBoard.app`.
+- After a rebuild, the app and each agent's app must be reopened before they run the new version.
+
+## Agents and the board
+
+Through the MCP server, an item or a project can only be archived, never deleted. A delete request is not refused: it becomes an archive, and the answer says so. Every agent's change goes through `Library.acting(as:)`. Agents cannot remove a link or an image.
+
+## Branches
+
+One branch per unit of work off `main` (`feat/`, `fix/`, `chore/`, `docs/`, `refactor/`). Remote: GitHub. New commits go on top of the old ones on `main`: never force-push and never rewrite history. Julian approves every push and merge.
+
+## README and licence
+
+`LICENSE` stays word for word as the original MIT text. The README keeps the original author's credits. Ask Julian before changing either.
