@@ -18,7 +18,7 @@ Only wave 5 waits on these. Waves 1 to 4 can start without them, except where a 
 
 | No. | Question | Options | Lead's pick | Blocks |
 |---|---|---|---|---|
-| D1 | The size limits: an agent's input, notes, an import file, the cap on an item's history, and the number of daily backups kept (14 today). | Julian sets each number. No agent invents one. | The lead can first measure, on sample data, the sizes at which the board slows, so the numbers rest on a measurement. | OBD-8, OBD-23 |
+| D1 | The size limits: an agent's input, notes, an import file, the cap on an item's history, and the number of daily backups kept (14 today). | Julian sets each number. No agent invents one. | The lead can first measure, on sample data, the sizes at which the board slows, so the numbers rest on a measurement. | OBD-8, OBD-23, OBD-27 (name length) |
 | D2 | OBD-17: what tools tell an agent's app about themselves. | (a) Leave the hints as they are. (b) Mark the tools that rewrite or replace as destructive. | (a). The north star says smooth agents win, and being able to reverse the change carries the safety. OBD-2 and OBD-18 make that true first. | OBD-17 |
 | D3 (decided: a) | OBD-3: an agent that sends no name. | (a) Record it under a clear stand-in name. (b) Refuse the change. | (a). It keeps agents smooth and the history true. **Default: if Julian has not answered when wave 1 starts, the build takes (a) and writes a decision record.** | Nothing |
 | D4 | OBD-16: the secret scan's misses. The script is the standard template's, kept outside this repository. | (a) Fix the template first, then copy it here. (b) Accept the gap and keep the check by eye. | (a). Also install the Git hook in this clone with `node scripts/install-hooks.mjs`, which is Julian's step. | OBD-16 |
@@ -57,7 +57,7 @@ Julian's answers for wave 2 (2026-12-22, as relayed by the lead):
 
 ## Files
 
-- `Sources/BoardKit/`: `Store.swift`, `Library.swift`, `Models.swift`, `BoardFile.swift`, `Attachments.swift`, `Agents.swift`, `Markdown.swift`, `NotesDraft.swift` (new in wave 1), `BoardHistory.swift` (new in wave 2)
+- `Sources/BoardKit/`: `Store.swift`, `Library.swift`, `Models.swift`, `BoardFile.swift`, `Attachments.swift`, `Agents.swift`, `Markdown.swift`, `NotesDraft.swift` (new in wave 1), `BoardHistory.swift` (new in wave 2), `ProjectEdit.swift` (new in wave 3)
 - `Sources/openboard-mcp/`: `Tools.swift`, `Server.swift`, `Names.swift`
 - `Sources/OpenBoard/`: `RootView.swift`, `AppModel.swift`, `InspectorView.swift`, `ItemSheets.swift`, `AttachmentViews.swift`, `ProjectSheets.swift`, `OpenBoardApp.swift`, `BoardView.swift`, and `DeleteConfirmation.swift` and `NotesDrafts.swift` (both new in wave 1), `BoardHistoryView.swift` (new in wave 2)
 - `Tests/`: new files only, apart from `MarkdownTests.swift`, `ServerTests.swift` (edited by the wave 1 review fixes), `ActingTests.swift` and the format number in `AttachmentTests.swift` (both edited in wave 2), and the one test in `AttachmentTests.swift` that cannot fail today
@@ -89,7 +89,7 @@ Julian's answers for wave 2 (2026-12-22, as relayed by the lead):
 | OBD-15 (write) | Write the two hand-check scripts. Builder C | 2 | two files in `docs/75-usertests/` | | merged ee9547d | aa46523 |
 | OBD-29 | The Agent Changes window. Builder D | 2 | `BoardHistoryView.swift`, `OpenBoardApp.swift`, a decision record, a user test script | OBD-2 | merged ee9547d | b56ea85 |
 | OBD-9 | Clamp out-of-range times where a file is read. Builder A | 3 | `BoardFile.swift`, new test file | OBD-2 | proposed | |
-| OBD-25 | A missing board file with backups or images is not an empty board. Builder A | 3 | `Store.swift`, `BoardFile.swift`, `Attachments.swift`, `Library.swift`, `Server.swift` | OBD-1 | proposed | |
+| OBD-25 | A missing board file with backups or images is not an empty board. Builder A | 3 | `Store.swift`, `BoardFile.swift`, `Library.swift`, `Server.swift`, `AppModel.swift` | OBD-1 | proposed | |
 | OBD-26 | Releasing another agent's claim needs `force`. Builder B | 3 | `Tools.swift` | | proposed | |
 | OBD-27, OBD-32 | An agent name cannot look like the user. The length cap waits for D1. Builder B | 3 | `BoardHistory.swift` | OBD-3 | proposed | |
 | OBD-30 | Menu commands act only from the main window. Builder C | 3 | `OpenBoardApp.swift`, `BoardHistoryView.swift`, `RootView.swift` | OBD-29 | proposed | |
