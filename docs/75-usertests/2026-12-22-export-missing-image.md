@@ -4,8 +4,8 @@
 
 ## Start
 
-1. Open a terminal in a worktree of the branch under test (`fix/solid-wave-2` or `fix/solid-w2-b`), never the main checkout: the agent apps run their server from its `dist/`.
-   **Expect:** `git branch --show-current` prints that branch.
+1. Open a terminal in a worktree of the build under test, never the main checkout: the agent apps run their server from its `dist/`.
+   **Expect:** `git rev-parse --show-toplevel` prints that worktree, not the main checkout.
 2. Quit OpenBoard if it is running.
    **Expect:** no OpenBoard window is open.
 3. Run `./build.sh`.

@@ -93,7 +93,7 @@ Run steps 14 to 24 once in each app, with its row:
 17. Send `On openboard-sample, use set_lanes on <Project>: add a lane named Check with status doing, just before Done. Keep every other lane's name, status and order.`
     **Expect:** the board shows **Check** just before **Done**, with the other lanes and their cards as before.
 18. In OpenBoard choose Window > **Agent Changes**.
-    **Expect:** the newest row names the project, says what changed (including `Check`), has a time, "by" the name from step 16, and a **Put back** button.
+    **Expect:** the newest row names the project, says what changed (including `Check`), says how many items and claims a put back would change, has a time, "by" the name from step 16, and a **Put back** button.
 19. Choose **Put back** on that row.
     **Expect:** a question, before anything changes, that names the lane it will remove.
 20. Choose **Delete**.
@@ -101,7 +101,7 @@ Run steps 14 to 24 once in each app, with its row:
 21. Choose **Put back** on the same row again, and confirm if asked.
     **Expect:** the window says why it refuses, once. The board does not change.
 
-Steps 18 to 21 are written from the [design of that window](../60-plans/2026-12-22-solid-wave-2-brief.md#builder-d-the-agent-changes-window), not from its code, so a label may differ. Write any difference down.
+The labels in steps 18 to 21 were checked against the code of that window. The steps have not been run. Write any difference down.
 
 ### Refusal: delete becomes archive
 

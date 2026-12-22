@@ -24,6 +24,8 @@ private let sentNames = [
     Sent(name: "\u{2800}", recorded: Tools.standIn),
     Sent(name: "\u{301}", recorded: Tools.standIn),
     Sent(name: "\u{E000}", recorded: Tools.standIn),
+    // A private-use character draws as nothing, so this would draw as "the user".
+    Sent(name: "the\u{E000}user", recorded: Tools.standIn),
     // One letter or digit is enough, in any script, and its marks stay with it.
     Sent(name: "Zoe\u{301}", recorded: "Zoe\u{301}"),
     Sent(name: "\u{4EE3}\u{7406}", recorded: "\u{4EE3}\u{7406}"),

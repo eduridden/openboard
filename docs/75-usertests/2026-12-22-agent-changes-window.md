@@ -43,9 +43,9 @@ In OpenBoard's **Settings…**, write down **Ask before deleting**, then turn it
    agent archive_project '{"project":"HOME"}'
    ```
 
-   **Expect:** no answer has `"isError":true`. Within a few seconds the window has five rows, from the top: Home Renovation archived, Garden created, the lane Check added, the module Grammar created, the label Kanji created. Each row shows the project, what changed, a date and time, "by hand-test" and **Put back**.
+   **Expect:** no answer has `"isError":true`. Within a few seconds the window has five rows, from the top: Home Renovation archived, Garden created, the lane Check added, the module Grammar created, the label Kanji created. Each row shows the project, what changed, a date and time, "by hand-test" and **Put back**. Each also says "Put back would change 0 items and 0 claims".
 4. In the Home Renovation row, choose **Put back**.
-   **Expect:** no question. Home Renovation is back in the sidebar of the main window. The row is still listed.
+   **Expect:** no question. Home Renovation is back in the sidebar of the main window. The row is still listed, now without that line.
 5. In the Garden row, choose **Put back**.
    **Expect:** no question. Garden leaves the sidebar. It is archived, not deleted.
 6. In the Check row, choose **Put back**.
@@ -70,7 +70,7 @@ In OpenBoard's **Settings…**, write down **Ask before deleting**, then turn it
     agent set_lanes '{"project":"WEB","lanes":[{"name":"Backlog","status":"backlog"},{"name":"Next","status":"todo"},{"name":"In Progress","status":"doing"},{"name":"Waiting","status":"doing"},{"name":"Done","status":"done"}]}'
     ```
 
-    **Expect:** two new rows for Personal Website.
+    **Expect:** two new rows for Personal Website. Only the upper one has a "Put back would change" line.
 13. Choose **Put back** on the older of the two (the lower one), then **Delete**.
     **Expect:** a question that names the lane "Waiting". After **Delete**, this window says once that the lanes have changed since. The board does not change.
 14. Choose **OK**, then click the main window.
@@ -101,21 +101,27 @@ In OpenBoard's **Settings…**, write down **Ask before deleting**, then turn it
     **Expect:** the project and its row are both gone.
 24. Choose File > **Import…** and pick `md.json`.
     **Expect:** the project is back, and so is its row, as plain text.
+25. Run `agent create_label '{"project":"JP","name":"**Strong** [site](https://example.com)"}'`.
+    **Expect:** a new top row that shows the label's name as typed. Nothing in it is bold or can be clicked.
+26. Choose **Put back** on that row.
+    **Expect:** a question that names the label as typed, asterisks, brackets and address included. Nothing in it is bold or can be clicked.
+27. Choose **Delete**.
+    **Expect:** the question closes. Click the main window, open Learning Japanese, choose Project > **Project Settings…** and then **Labels**: that label is not listed. Close the sheet.
 
 ## Closing and reopening
 
-25. Leave Agent Changes open, press ⌘Q, then run `OPENBOARD_DATA="${data:?}" dist/OpenBoard.app/Contents/MacOS/OpenBoard &`.
+28. Leave Agent Changes open, press ⌘Q, then run `OPENBOARD_DATA="${data:?}" dist/OpenBoard.app/Contents/MacOS/OpenBoard &`.
     **Expect:** the main window only.
-26. Choose Window > **Agent Changes**, close the main window with its red button, and note what happens.
+29. Choose Window > **Agent Changes**, close the main window with its red button, and note what happens.
     **Expect:** either the app quits, or Agent Changes stays and Window > OpenBoard brings the main window back. **Put back** on a row still works or says why not.
 
 ## A board that cannot be read
 
-27. Open the app again if it quit, and open Agent Changes. Run `cp "$data/Library.json" "$data/kept.json"; printf 'not a board' > "$data/Library.json"`.
+30. Open the app again if it quit, and open Agent Changes. Run `cp "$data/Library.json" "$data/kept.json"; printf 'not a board' > "$data/Library.json"`.
     **Expect:** within a few seconds the window says "Can't Open Your Data" and has no buttons.
-28. Run `cp "$data/kept.json" "$data/Library.json"`.
+31. Run `cp "$data/kept.json" "$data/Library.json"`.
     **Expect:** the rows are back.
-29. Put **Ask before deleting** back as you wrote it down, press ⌘Q, then run `rm -rf "${data:?}"`.
+32. Put **Ask before deleting** back as you wrote it down, press ⌘Q, then run `rm -rf "${data:?}"`.
     **Expect:** the app quits and the temporary folder is gone.
 
 ## Result

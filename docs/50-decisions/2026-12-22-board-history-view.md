@@ -17,10 +17,11 @@ That line is the dated exception. The brief asks for no other.
 ## Decision
 
 - A second window, "Agent Changes", opened from the Window menu. It is suppressed at launch and not restored from the last run.
-- One list for all projects, newest first, by the order the records are kept in, not by their times.
+- One list for all projects, newest first by time (changed after the wave 2 review: an import adds older records at the end of the kept list). Of two made at the same moment, the one kept later is first.
 - Put back goes through `AppModel.edit`, so there is one save path and ⌘Z in the main window undoes it. It asks first when it removes something and "Ask before deleting" is on. A refusal is shown in this window only.
 - The Item and Project menu commands act on the main window's selection, so each does nothing while this window, or a question of it, is the key window. That check is made when the command runs. Greying the menus uses a focused value and is only a sign; nothing depends on it.
-- All text from a record is drawn verbatim. Long names and summaries are cut; the summary after 1,000 characters.
+- All text from a record is drawn verbatim. Long names and summaries are cut; each name in a summary after 80 characters, the summary after 1,000.
+- Each row that can be put back shows how many items and claims that would change, found by putting it back on a copy. There is no new question.
 
 ## Sources
 

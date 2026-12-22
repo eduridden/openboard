@@ -58,9 +58,9 @@ struct BoardHistoryView: View {
             ContentUnavailableView("No Agent Changes", systemImage: "clock.arrow.circlepath",
                                    description: Text("Changes that agents make to projects, lanes, labels and modules show here."))
         } else {
-            // The list is kept oldest first. Rows go by position, because an imported record's id is not to be trusted.
-            let records = model.library.boardHistory
-            List(records.indices.reversed(), id: \.self) { index in
+            // Rows go by position, because an imported record's id is not to be trusted.
+            let records = model.library.newestBoardChanges
+            List(records.indices, id: \.self) { index in
                 row(records[index])
             }
         }
@@ -76,6 +76,13 @@ struct BoardHistoryView: View {
                 Text(verbatim: summary)
                     .lineLimit(6)
                     .help(Text(verbatim: summary))
+                // A record that can't go back now has no count; pressing its button says why.
+                if let effect = model.library.putBackEffect(record) {
+                    Text(verbatim: "Put back would change \(Self.count(effect.items, "item")) and "
+                        + Self.count(effect.claims, "claim"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 HStack(spacing: 12) {
                     Text(date(record), format: .dateTime.day().month().year().hour().minute())
                     Text(verbatim: "by \(actor(record))")
@@ -97,15 +104,16 @@ struct BoardHistoryView: View {
         return cut.endIndex == text.endIndex ? text : "\(cut)…"
     }
 
+    private static func count(_ number: Int, _ word: String) -> String { "\(number) \(word)\(number == 1 ? "" : "s")" }
+
     private func projectName(_ record: BoardChange) -> String {
         let name = BoardChange.shown(model.library.project(record.projectID)?.name ?? "")
         return name.isEmpty ? "(no visible name)" : Self.start(name, 200)
     }
 
-    /// The name as it is drawn must not pass for the user's either, once what can't be seen is taken out.
+    /// The name as it is drawn must not be blank or pass for the user's, once what can't be seen is taken out.
     private func actor(_ record: BoardChange) -> String {
-        let name = BoardChange.shown(record.actor)
-        return name.isEmpty || name.lowercased() == "the user" ? Library.unnamedAgent : Self.start(name, 100)
+        Self.start(BoardChange.shown(Library.recordedName(record.actor)), 100)
     }
 
     /// A time from a file can be any number, so it is kept to years a date can be written in.
