@@ -31,6 +31,7 @@ The index. Every doc is listed here with one line; update this file in the same 
 ## 10-research
 
 - [2026-12-22-codebase-scan.md](10-research/2026-12-22-codebase-scan.md) — read-only scan of the whole codebase before the north star: the gaps found, graded, and what has no test
+- [2026-12-22-app-intents.md](10-research/2026-12-22-app-intents.md) — study of Apple's App Intents (Siri, Shortcuts, Spotlight) with a build test: an app built without Xcode cannot offer an action today; ideas proposed, none decided
 
 ## 50-decisions
 
