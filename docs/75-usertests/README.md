@@ -4,6 +4,11 @@ Manual test scripts, one per feature. A person follows the steps by hand on the 
 
 | Script | Feature |
 |---|---|
-| [2026-12-22-ask-before-delete.md](2026-12-22-ask-before-delete.md) | Ask before every permanent delete (not yet run) |
-| [2026-12-22-newer-file-message.md](2026-12-22-newer-file-message.md) | Advice when the data file can't be opened, and the name of an unnamed agent (not yet run) |
-| [2026-12-22-notes-failed-save.md](2026-12-22-notes-failed-save.md) | Typed notes survive a failed save (not yet run) |
+| [2026-12-22-ask-before-delete.md](2026-12-22-ask-before-delete.md) | Ask before every permanent delete (reported done by Julian, 2026-12-22; result table blank) |
+| [2026-12-22-newer-file-message.md](2026-12-22-newer-file-message.md) | Advice when the data file can't be opened, and the name of an unnamed agent (reported done by Julian, 2026-12-22; result table blank) |
+| [2026-12-22-notes-failed-save.md](2026-12-22-notes-failed-save.md) | Typed notes survive a failed save (reported done by Julian, 2026-12-22; result table blank) |
+| [2026-12-22-board-history.md](2026-12-22-board-history.md) | Agents' changes are recorded, and format 16 (not yet run) |
+| [2026-12-22-agent-changes-window.md](2026-12-22-agent-changes-window.md) | The Agent Changes window and Put back (not yet run) |
+| [2026-12-22-export-missing-image.md](2026-12-22-export-missing-image.md) | An export says which images it left out (not yet run) |
+| [2026-12-22-hand-checks-app.md](2026-12-22-hand-checks-app.md) | Hand checks in the app: dragging, images, Quick Look, notes (not yet run) |
+| [2026-12-22-hand-checks-agent-apps.md](2026-12-22-hand-checks-agent-apps.md) | The three agent apps on a sample board (not yet run) |

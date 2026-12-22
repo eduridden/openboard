@@ -1,6 +1,6 @@
 # Make it solid, wave 2: scope brief
 
-2026-12-22 · Status: proposed (scope brief for wave 2 of the [accepted plan](2026-12-22-make-it-solid.md)). The wave 2 threat model's must-haves are folded in (AC-26 to AC-35)
+2026-12-22 · Status: proposed (scope brief for wave 2 of the [accepted plan](2026-12-22-make-it-solid.md)). The wave 2 threat model's must-haves are folded in (AC-26 to AC-35). Built on `fix/solid-wave-2`, not merged to `main`; none of its hand scripts has been run
 
 ## Julian's decisions (2026-12-22)
 
@@ -213,4 +213,4 @@ Text from a record is untrusted: show it as plain text, never as Markdown or a l
 
 ## Open questions
 
-The two under Needs Julian.
+None. Julian answered both points on 2026-12-22 (see [Needs Julian](#needs-julian)).
