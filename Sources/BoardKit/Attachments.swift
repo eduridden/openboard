@@ -135,13 +135,37 @@ extension Store {
 
     private struct ImageFiles: Codable { var image_files: [String: Data]? }
 
+    /// Whether import takes this as the picture's file.
+    private static func accepts(_ data: Data, for picture: Picture) -> Bool {
+        Picture.Format(data) == picture.format && data.count <= largestImage
+    }
+
     /// All of the library, or one project, as a file for another Mac. The images are inside it.
-    public func export(_ library: Library, only projectID: String? = nil) throws -> Data {
+    /// `leftOut` is called for each image that isn't, because its file can't be read or import would refuse it.
+    public func export(
+        _ library: Library, only projectID: String? = nil, leftOut: (WorkItem, Picture) -> Void = { _, _ in }
+    ) throws -> Data {
         var files: [String: Data] = [:]
         for item in library.items where projectID == nil || item.projectID == projectID {
-            for picture in item.images { files[picture.id] = try? Data(contentsOf: file(of: picture)) }
+            for picture in item.images {
+                if let data = try? Data(contentsOf: file(of: picture)), Self.accepts(data, for: picture) {
+                    files[picture.id] = data
+                } else {
+                    leftOut(item, picture)
+                }
+            }
         }
         return try library.data(only: projectID, version: BoardFile.exported, images: files)
+    }
+
+    /// What to say about the images an export left out, each given as its item's reference and its name.
+    public static func leftOutMessage(_ images: [String]) -> String {
+        let count = images.count
+        var lines = [count == 1 ? "1 image is missing from the export:" : "\(count) images are missing from the export:"]
+        lines += images.prefix(10)
+        if count > 10 { lines.append("and \(count - 10) more") }
+        lines.append("The file was saved without \(count == 1 ? "it" : "them").")
+        return lines.joined(separator: "\n")
     }
 
     /// Reads an exported file and saves the images in it. Pictures whose file is missing are left out.
@@ -151,8 +175,7 @@ extension Store {
         for index in library.items.indices {
             library.items[index].images = try library.items[index].images.filter { picture in
                 if FileManager.default.fileExists(atPath: file(of: picture).path) { return true }
-                guard let data = files[picture.id], Picture.Format(data) == picture.format, data.count <= Self.largestImage
-                else { return false }
+                guard let data = files[picture.id], Self.accepts(data, for: picture) else { return false }
                 try write(data, for: picture)
                 return true
             }
