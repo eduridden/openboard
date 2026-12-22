@@ -26,7 +26,7 @@ When two goals pull apart, the earlier one wins.
 
 ## What this phase delivers
 
-This phase makes OpenBoard solid. It adds no new feature. The journey it must carry without a fault: agreed work goes on the board as items with notes, links and images. An agent claims an item, moves it across the lanes as the work goes, and adds notes. The user watches the board, sees who is on what, reads the history, and moves or archives items. The phase closes the gaps in the [codebase scan](../10-research/2026-12-22-codebase-scan.md), adds the tests that scan lists as missing, and checks by hand the parts nobody has yet tested by hand: dragging cards, dropping and pasting images, Quick Look, the notes editor when the app loses focus, and the Claude desktop app and Antigravity reading the board. It runs on the Mac only.
+This phase makes OpenBoard solid. It adds no new feature, except the Agent Changes window (Julian, 2026-12-22). The journey it must carry without a fault: agreed work goes on the board as items with notes, links and images. An agent claims an item, moves it across the lanes as the work goes, and adds notes. The user watches the board, sees who is on what, reads the history, and moves or archives items. The phase closes the gaps in the [codebase scan](../10-research/2026-12-22-codebase-scan.md), adds the tests that scan lists as missing, and checks by hand the parts nobody has yet tested by hand: dragging cards, dropping and pasting images, Quick Look, the notes editor when the app loses focus, and the Claude desktop app and Antigravity reading the board. It runs on the Mac only.
 
 After this phase, agents may remove a link or an image (Julian, 2026-12-22). This phase gets ready for that: measure 2 asks that every agent change is in the history and can be put back, so a removal is recorded and reversible from the day it is built. The app's own file format may change freely. Staying compatible with the original OpenBoard's export format is no longer required (Julian, 2026-12-22).
 
@@ -66,7 +66,7 @@ These bind every plan, task and agent.
 
 ## Out of scope
 
-- New features in this phase.
+- New features in this phase, except the Agent Changes window, which lets the user see and reverse agent changes (Julian, 2026-12-22).
 - Agents removing a link or an image, until this phase is done.
 - Agents stopping to ask the user before a change.
 - Bringing back a thing the user deleted in the app. The user's delete is final (Julian, 2026-12-22, scan H1).

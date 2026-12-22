@@ -250,7 +250,12 @@ final class AppModel {
         panel.nameFieldStringValue = "\(project?.name ?? "OpenBoard") \(Day.today).json"
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
-            try store.export(library, only: project?.id).write(to: url, options: .atomic)
+            var leftOut: [String] = []
+            let data = try store.export(library, only: project?.id) { item, picture in
+                leftOut.append("\(library.reference(item)) \(picture.name)")
+            }
+            try data.write(to: url, options: .atomic)
+            if !leftOut.isEmpty { errorMessage = Store.leftOutMessage(leftOut) }
         } catch {
             errorMessage = error.localizedDescription
         }

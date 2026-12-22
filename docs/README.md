@@ -40,8 +40,9 @@ The index. Every doc is listed here with one line; update this file in the same 
 ## 60-plans
 
 - [README.md](60-plans/README.md) — the plan format and the list of plans
-- [2026-12-22-make-it-solid.md](60-plans/2026-12-22-make-it-solid.md) — accepted 2026-12-22: clear the 19 backlog items (OBD-1 to OBD-19) in five waves, with the decisions Julian must still make; wave 1 built, not yet merged or checked by hand
-- [2026-12-22-solid-wave-1-brief.md](60-plans/2026-12-22-solid-wave-1-brief.md) — scope brief for wave 1: seven builders, file owners and acceptance criteria; built, not yet merged or checked by hand
+- [2026-12-22-make-it-solid.md](60-plans/2026-12-22-make-it-solid.md) — accepted 2026-12-22: clear the 19 backlog items (OBD-1 to OBD-19) in five waves, with the decisions Julian must still make; wave 1 merged (69883c3), wave 2 built and not merged
+- [2026-12-22-solid-wave-1-brief.md](60-plans/2026-12-22-solid-wave-1-brief.md) — scope brief for wave 1: seven builders, file owners and acceptance criteria; merged (69883c3), hand checks reported done by Julian, result tables blank
+- [2026-12-22-solid-wave-2-brief.md](60-plans/2026-12-22-solid-wave-2-brief.md) — scope brief for wave 2: recorded agent changes and the Agent Changes window, format 16, export gaps and the hand-check scripts; built on `fix/solid-wave-2`, not merged, no hand script run
 
 ## 30-components
 
@@ -57,3 +58,8 @@ The index. Every doc is listed here with one line; update this file in the same 
 - [2026-12-22-ask-before-delete.md](75-usertests/2026-12-22-ask-before-delete.md) — test script: every delete or remove asks first
 - [2026-12-22-newer-file-message.md](75-usertests/2026-12-22-newer-file-message.md) — test script: the advice for each load failure, and an agent with no name
 - [2026-12-22-notes-failed-save.md](75-usertests/2026-12-22-notes-failed-save.md) — test script: typed notes survive a failed save
+- [2026-12-22-board-history.md](75-usertests/2026-12-22-board-history.md) — test script: agents' changes are recorded, and an older file is upgraded to format 16
+- [2026-12-22-agent-changes-window.md](75-usertests/2026-12-22-agent-changes-window.md) — test script: the Agent Changes window and Put back
+- [2026-12-22-export-missing-image.md](75-usertests/2026-12-22-export-missing-image.md) — test script: an export says which images it left out
+- [2026-12-22-hand-checks-app.md](75-usertests/2026-12-22-hand-checks-app.md) — test script: dragging cards, images, Quick Look and the notes editor
+- [2026-12-22-hand-checks-agent-apps.md](75-usertests/2026-12-22-hand-checks-agent-apps.md) — test script: the three agent apps read and change a sample board

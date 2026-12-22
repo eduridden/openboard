@@ -3,14 +3,17 @@ import Foundation
 // What AI agents need on top of the app's own edits: their name in the history, and claims.
 extension Library {
     /// Runs an agent's edits, which the history then shows as made by `actor`. Agents archive and never delete: an item or
-    /// a project that is gone afterwards, whatever the edits were, is put back as archived.
+    /// a project that is gone afterwards, whatever the edits were, is put back as archived. What the edits did to projects,
+    /// lanes, labels and modules is added to the board history, which they can't otherwise touch.
     public mutating func acting<Value>(as actor: String, _ change: (inout Library) throws -> Value) rethrows -> Value {
         let before = self
+        let actor = Self.recordedName(actor)
         self.actor = actor
         defer { self.actor = "" }
         let value = try change(&self)
         self.actor = actor
         archiveMissing(from: before)
+        record(since: before)
         return value
     }
 
