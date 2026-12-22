@@ -15,7 +15,7 @@
    ```sh
    data=$(mktemp -d)
    cp Tests/BoardKitTests/Fixtures/sample-data.json "$data/Library.json"
-   OPENBOARD_DATA="$data" dist/OpenBoard.app/Contents/MacOS/OpenBoard
+   OPENBOARD_DATA="${data:?}" dist/OpenBoard.app/Contents/MacOS/OpenBoard
    ```
 
    **Expect:** the sample projects show.
@@ -177,7 +177,7 @@ A setting that was never set must count as on.
     **Expect:** the app quits.
 60. In the same terminal, run `defaults delete local.openboard.native asksBeforeDeleting`.
     **Expect:** no output.
-61. Run `OPENBOARD_DATA="$data" dist/OpenBoard.app/Contents/MacOS/OpenBoard`.
+61. Run `OPENBOARD_DATA="${data:?}" dist/OpenBoard.app/Contents/MacOS/OpenBoard`.
     **Expect:** the sample projects show.
 62. Open **Settings…**.
     **Expect:** **Ask before deleting** is on.

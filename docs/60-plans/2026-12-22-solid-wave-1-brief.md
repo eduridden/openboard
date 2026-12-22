@@ -1,6 +1,6 @@
 # Make it solid, wave 1: scope brief
 
-2026-12-22 · Status: proposed (scope brief for wave 1 of the [accepted plan](2026-12-22-make-it-solid.md); the wave 1 threat model's requirements are folded in)
+2026-12-22 · Status: proposed (scope brief for wave 1 of the [accepted plan](2026-12-22-make-it-solid.md); the wave 1 threat model's requirements are folded in). Built on `fix/solid-wave-1`, not yet merged and not yet checked by hand: see [As built](#as-built)
 
 ## Needs Julian
 
@@ -241,7 +241,28 @@ Rules for `commit`: nothing to do when `typed == base`. On success, `typed` and 
 
 ## Tasks
 
-One task per row of the file-ownership table, all in wave 1, with no dependency between them. Status: proposed. The plan's task table carries the commits.
+One task per row of the file-ownership table, all in wave 1, with no dependency between them. Status: built, not merged. The plan's task table carries the commits.
+
+## As built
+
+Built on `fix/solid-wave-1`. Not merged. None of the three hand scripts has been run. The text above is the brief as written.
+
+| Builder | Branch tip | Files changed |
+|---|---|---|
+| A | 9c84243 | as in the table above |
+| B | 8ffeae1 | as above |
+| C | 2d2e564 | as above |
+| D | 19fba7b | as above |
+| E | 99938a0 | `MarkdownTests.swift` and `Markdown.swift` |
+| F | 96a924f | as above |
+| G | d039319 | as above, without `Agents.swift` |
+
+- The lead's `requestDelete` swap in `AppModel.swift` is 9c67ac0.
+- The review follow-up 193ff99 crossed owner rows: `Library.swift`, `NotesDraft.swift`, `Store.swift`, `InspectorView.swift`, `Server.swift`, `Tools.swift`, `build.sh`, the tests for the name, the read error and the draft, `ServerTests.swift` (which the brief said would not be edited) and two user test scripts. 20676d2 named a branch in one script.
+- It added: a box ticked after a failed save is saved; a name with no letter or digit gets the stand-in; a read error shortens the home folder to `~` and tells agents to leave the file alone; `build.sh` keeps the old app if it cannot put it back.
+- The lead's step 3 above is superseded: W7 and W10 are partly closed, and M7 and M14 are not recorded as closed because their hand scripts have not been run.
+- **Exception to AC-26:** "Remove Color" in `ProjectSheets.swift` does not ask. It edits a colour value. Open for Julian to decide.
+- Follow-ups outside this wave: OBD-25 to OBD-28.
 
 ## Risks
 

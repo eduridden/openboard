@@ -1,6 +1,6 @@
 # Make it solid: clear the backlog in waves
 
-2026-12-22 · Status: accepted 2026-12-22 (Julian, with the lead's picks for D3, D6 and D7)
+2026-12-22 · Status: accepted 2026-12-22 (Julian, with the lead's picks for D3, D6 and D7). Wave 1 is built on `fix/solid-wave-1`, not yet merged and not yet checked by hand
 
 ## Goal
 
@@ -67,14 +67,14 @@ Only wave 4 waits on these. Waves 1 to 3 can start without them, except where a 
 
 | id | task | wave | files | deps | status | commit |
 |---|---|---|---|---|---|---|
-| OBD-12 | Run the tests inside `build.sh` | 1 | `build.sh`, `docs/00-project/conventions.md` | D5 for the README line | accepted | |
-| OBD-13 | Test that fails when a tool skips `Library.acting(as:)` | 1 | new test file. Same builder as OBD-3, so a seam in `Tools.swift` has one owner | | accepted | |
-| OBD-1 | A file-read error is not an empty board | 1 | `Store.swift`, new test file | | accepted | |
-| OBD-3 | An agent with no name | 1 | `Server.swift`, `Tools.swift`, new test file. Same builder as OBD-13 | D3 (has a default) | accepted | |
-| OBD-6 | Right advice for a newer file | 1 | `RootView.swift`, `BoardFile.swift` | | accepted | |
-| OBD-7 | Slow Markdown heading pattern | 1 | `Markdown.swift`, `MarkdownTests.swift` | | accepted | |
-| OBD-11 | Ask before every permanent delete | 1 | `ItemSheets.swift`, `AttachmentViews.swift`, `ProjectSheets.swift`, one user test script | | accepted | |
-| OBD-4 | Keep typed notes when a save fails | 1 | `InspectorView.swift`, `Agents.swift`, new BoardKit file, new test file | | accepted | |
+| OBD-12 | Run the tests inside `build.sh` | 1 | `build.sh`, `docs/00-project/conventions.md` | D5 for the README line | built, not merged | 9c84243 |
+| OBD-13 | Test that fails when a tool skips `Library.acting(as:)` | 1 | `Tools.swift` (the seam), `ActingTests.swift`. Same builder as OBD-3 |  | built, not merged | 8ffeae1 |
+| OBD-1 | A file-read error is not an empty board | 1 | `Store.swift`, `StoreReadErrorTests.swift` |  | built, not merged | 2d2e564 |
+| OBD-3 | An agent with no name | 1 | `Server.swift`, `Tools.swift`, `AgentNameTests.swift`, a decision record. Same builder as OBD-13 | D3 (has a default) | built, not merged | 8ffeae1 |
+| OBD-6 | Right advice for a newer file | 1 | `RootView.swift`, `BoardFile.swift`, `AppModel.swift`, `Library.swift`, `LoadFailureTests.swift`, a user test script, a decision record |  | built, not merged | 19fba7b |
+| OBD-7 | Slow Markdown heading pattern | 1 | `Markdown.swift`, `MarkdownTests.swift` |  | built, not merged | 99938a0 |
+| OBD-11 | Ask before every permanent delete | 1 | `ItemSheets.swift`, `AttachmentViews.swift`, `ProjectSheets.swift`, `BoardView.swift`, `DeleteConfirmation.swift`, `AppModel.swift` (9c67ac0), a user test script |  | built, not merged | 96a924f |
+| OBD-4 | Keep typed notes when a save fails | 1 | `InspectorView.swift`, `NotesDraft.swift`, `NotesDrafts.swift`, `NotesDraftTests.swift`, a user test script |  | built, not merged | d039319 |
 | OBD-2 | Lane, label and module changes in the history | 2 | `Library.swift`, `Models.swift`, `Tools.swift`, `BoardFile.swift`, `Agents.swift`, the format number in `AttachmentTests.swift`, new test file | OBD-6, OBD-13, OBD-4 | accepted | |
 | OBD-10 | Say so when an export leaves out an image | 2 | `Attachments.swift`, `AppModel.swift`, new test file | | accepted | |
 | OBD-15 (write) | Write the two hand-check scripts | 2 | two files in `docs/75-usertests/` | | accepted | |
@@ -94,7 +94,9 @@ Only wave 4 waits on these. Waves 1 to 3 can start without them, except where a 
 
 Wave 5 also holds the last full check on the final commit and the last install.
 
-Wave 1 file lists grew in the [wave 1 scope brief](2026-12-22-solid-wave-1-brief.md#file-ownership), which holds the current owners.
+Wave 1 is built and not yet merged, and none of its hand scripts has been run. Its commit column shows each builder branch's last commit. The review follow-ups 193ff99 and 20676d2 came after. Files and departures are in the [wave 1 scope brief](2026-12-22-solid-wave-1-brief.md#as-built).
+
+Follow-ups outside wave 1: OBD-25 (a missing library file with backups present is read as an empty board), OBD-26, OBD-27 and OBD-28.
 
 ## Open questions
 
