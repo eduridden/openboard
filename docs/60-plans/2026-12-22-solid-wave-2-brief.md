@@ -1,6 +1,6 @@
 # Make it solid, wave 2: scope brief
 
-2026-12-22 · Status: proposed (scope brief for wave 2 of the [accepted plan](2026-12-22-make-it-solid.md)). The wave 2 threat model's must-haves are folded in (AC-26 to AC-35). Built on `fix/solid-wave-2`, not merged to `main`; none of its hand scripts has been run
+2026-12-22 · Status: proposed (scope brief for wave 2 of the [accepted plan](2026-12-22-make-it-solid.md)). The wave 2 threat model's must-haves are folded in (AC-26 to AC-35). Built and merged (ee9547d, 2026-12-23); none of its hand scripts has been run. Julian waived the Claude Security scan for this merge (2026-12-23) and accepted, by merging, that the agent-app script keeps Claude Code's real entry in settings and skips it with `--strict-mcp-config` (departs from AC-18)
 
 ## Julian's decisions (2026-12-22)
 
