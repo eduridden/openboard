@@ -17,6 +17,6 @@ Date · Status: proposed | accepted <date> | shipped <commit> | superseded by <f
 
 | Date | Plan | Status |
 |---|---|---|
-| 2026-12-22 | [Make it solid: clear the backlog in waves](2026-12-22-make-it-solid.md) | accepted 2026-12-22; wave 1 built, merged (69883c3), not yet checked by hand |
-| 2026-12-22 | [Make it solid, wave 1: scope brief](2026-12-22-solid-wave-1-brief.md) | proposed; built, merged (69883c3), not yet checked by hand |
+| 2026-12-22 | [Make it solid: clear the backlog in waves](2026-12-22-make-it-solid.md) | accepted 2026-12-22; wave 1 built, merged (69883c3), checked by hand |
+| 2026-12-22 | [Make it solid, wave 1: scope brief](2026-12-22-solid-wave-1-brief.md) | proposed; built, merged (69883c3), checked by hand |
 | 2026-12-22 | [Make it solid, wave 2: scope brief](2026-12-22-solid-wave-2-brief.md) | proposed |

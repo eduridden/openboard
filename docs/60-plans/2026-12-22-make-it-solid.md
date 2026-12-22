@@ -1,6 +1,6 @@
 # Make it solid: clear the backlog in waves
 
-2026-12-22 · Status: accepted 2026-12-22 (Julian, with the lead's picks for D3, D6 and D7). Wave 1 is merged (69883c3) but not yet checked by hand
+2026-12-22 · Status: accepted 2026-12-22 (Julian, with the lead's picks for D3, D6 and D7). Wave 1 is merged (69883c3) and Julian has completed its hand checks
 
 ## Goal
 
@@ -94,7 +94,7 @@ Only wave 4 waits on these. Waves 1 to 3 can start without them, except where a 
 
 Wave 5 also holds the last full check on the final commit and the last install.
 
-Wave 1 is merged (69883c3), and none of its hand scripts has been run. Its commit column shows each builder branch's last commit. The review follow-ups 193ff99 and 20676d2 came after. Files and departures are in the [wave 1 scope brief](2026-12-22-solid-wave-1-brief.md#as-built).
+Wave 1 is merged (69883c3). Julian has completed its hand checks (reported 2026-12-22); the scripts' result tables are not filled in. Its commit column shows each builder branch's last commit. The review follow-ups 193ff99 and 20676d2 came after. Files and departures are in the [wave 1 scope brief](2026-12-22-solid-wave-1-brief.md#as-built).
 
 Follow-ups outside wave 1: OBD-25 (a missing library file with backups present is read as an empty board), OBD-26, OBD-27 and OBD-28.
 
