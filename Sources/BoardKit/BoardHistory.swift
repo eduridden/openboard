@@ -30,6 +30,13 @@ public struct BoardChange: Identifiable, Hashable, Sendable {
             case status, agent, laneID = "lane_id", sortOrder = "sort_order", completedAt = "completed_at"
             case agentSession = "agent_session"
         }
+
+        /// Equal in everything but where the item stands in its lane.
+        func matchesApartFromOrder(_ other: ItemState) -> Bool {
+            var copy = self
+            copy.sortOrder = other.sortOrder
+            return copy == other
+        }
     }
 
     public struct ItemChange: Hashable, Codable, Sendable {
@@ -366,9 +373,8 @@ extension Library {
             let item = items[index]
             // Still as the change left it. Where it stands in its lane changes whenever another item moves there, so
             // that alone doesn't count as moved.
-            if let change = change[item.id], case var now = BoardChange.ItemState(item), case let after = change.after,
-               { now.sortOrder = after.sortOrder; return now == after }() {
-                let before = change.before, lane = restored[before.laneID]!
+            if let change = change[item.id], BoardChange.ItemState(item).matchesApartFromOrder(change.after) {
+                let before = change.before, after = change.after, lane = restored[before.laneID]!
                 if before.laneID != after.laneID || item.sortOrder == after.sortOrder {
                     items[index].sortOrder = clamped(before.sortOrder)
                 }
@@ -400,9 +406,7 @@ extension Library {
 
         for (old, new) in zip(was, items) where old != new {
             if old.laneID != new.laneID || old.status != new.status {
-                var from = laneNames[old.laneID] ?? "", to = restored[new.laneID]?.name ?? ""
-                if old.laneID == new.laneID || from == to { (from, to) = (old.status.title, new.status.title) }
-                record(new.id, "status", from, to)
+                recordStatus(old, new, oldLane: laneNames[old.laneID], newLane: restored[new.laneID]?.name)
             }
             record(new.id, "agent", old.agent, new.agent)
         }
@@ -609,11 +613,17 @@ extension Library {
         for (old, new) in altered {
             func isUnwritten(_ field: String) -> Bool { now[[new.id, field], default: 0] <= then[[new.id, field], default: 0] }
             if old.status != new.status, isUnwritten("status") {
-                var from = before.lane(old.laneID)?.name ?? "", to = lane(new.laneID)?.name ?? ""
-                if old.laneID == new.laneID || from == to { (from, to) = (old.status.title, new.status.title) }
-                record(new.id, "status", from, to)
+                recordStatus(old, new, oldLane: before.lane(old.laneID)?.name, newLane: lane(new.laneID)?.name)
             }
             if isUnwritten("agent") { record(new.id, "agent", old.agent, new.agent) }
         }
+    }
+
+    /// Puts a change of lane or status in the item's history: by lane name, or by status where the names don't tell
+    /// the two apart.
+    private mutating func recordStatus(_ old: WorkItem, _ new: WorkItem, oldLane: String?, newLane: String?) {
+        var from = oldLane ?? "", to = newLane ?? ""
+        if old.laneID == new.laneID || from == to { (from, to) = (old.status.title, new.status.title) }
+        record(new.id, "status", from, to)
     }
 }
