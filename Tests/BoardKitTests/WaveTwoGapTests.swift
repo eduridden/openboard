@@ -162,7 +162,14 @@ enum AgentChange: String, CaseIterable, CustomTestStringConvertible {
             #expect(saved.after.library.boardHistory.count == 1)
             #expect(saved.after.library.lanes(in: site.project.id)[0].name == "Later")
             #expect(saved.after.library.projects.map(\.name) == ["Site", "Mine"])
-            // The copy of the old file is the first one, not rewritten by the second save.
+            #expect(try Data(contentsOf: app.backups.appending(path: "Before format 16.json")) == old)
+
+            // An older file is put back and upgraded again: the copy stays the first one.
+            var other = site.library
+            _ = try other.addProject(name: "Later")
+            try format15(other).write(to: app.file)
+            try app.edit { _ = try $0.addProject(name: "Again") }
+            #expect(try version(of: app) == 16)
             #expect(try Data(contentsOf: app.backups.appending(path: "Before format 16.json")) == old)
         }
     }
