@@ -6,7 +6,7 @@ Checks that notes typed in the inspector are kept when they can't be saved, and 
 
 1. Branch: `fix/solid-w1-g`, or the wave branch that holds it.
 2. Quit OpenBoard if it is running.
-3. In a terminal, at the top of the repository, build and start the app on sample data. Keep this terminal open: the later commands use its two variables.
+3. In a terminal, at the top of a worktree of that branch, build and start the app on sample data. Never build in the main checkout: that replaces the app the connected agents run. Keep this terminal open: the later commands use its two variables.
 
 ```sh
 ./build.sh
@@ -37,7 +37,7 @@ Use only this sample board. Run these as your own user, not as root.
    **Expect:** no second alert. The title still shows ` changed`.
 6. Click "Edit", type a new line `second line`, then wait two seconds.
    **Expect:** one "Something Went Wrong" alert.
-7. Click "OK", wait five seconds, then click "Done".
+7. Click "OK", wait five seconds, then click "Done" if it still shows.
    **Expect:** no second alert. The notes show `first line` and `second line`.
 
 ### Another item and back
@@ -78,7 +78,7 @@ Use only this sample board. Run these as your own user, not as root.
 
 ### Refusal: an item can't lose its title
 
-20. Delete the whole title, then click into the notes.
+20. Delete the whole title, then click "Edit" in the Notes section.
     **Expect:** the old title comes back.
 
 Text that has not been saved is held in memory only: quitting the app loses it.
