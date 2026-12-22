@@ -30,7 +30,8 @@ struct Tools {
                     || properties.isDefaultIgnorableCodePoint)
         }
         let clean = visible.split(whereSeparator: \.properties.isWhitespace).map { String($0) }.joined(separator: " ")
-        if Library.isReadable(clean), clean.lowercased() != "the user" { agent = clean }
+        // The same rule as for a record, so a claim and the history never name the agent differently.
+        if Library.recordedName(clean) == clean { agent = clean }
     }
 
     static let instructions = """

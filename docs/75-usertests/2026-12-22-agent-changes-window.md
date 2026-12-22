@@ -106,7 +106,7 @@ In OpenBoard's **Settings…**, write down **Ask before deleting**, then turn it
 26. Choose **Put back** on that row.
     **Expect:** a question that names the label as typed, asterisks, brackets and address included. Nothing in it is bold or can be clicked.
 27. Choose **Delete**.
-    **Expect:** the question closes. In Learning Japanese, Project > **Project Settings…** > **Labels** no longer lists that label. Close the sheet.
+    **Expect:** the question closes. Click the main window, open Learning Japanese, choose Project > **Project Settings…** and then **Labels**: that label is not listed. Close the sheet.
 
 ## Closing and reopening
 

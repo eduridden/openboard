@@ -525,7 +525,7 @@ extension Library {
     public static let unnamedAgent = "unnamed agent"
 
     /// Without a letter or a digit a name can look blank, like a braille blank or a lone accent.
-    public static func isReadable(_ name: String) -> Bool {
+    private static func isReadable(_ name: String) -> Bool {
         name.unicodeScalars.contains { scalar in
             switch scalar.properties.generalCategory {
             case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter,
