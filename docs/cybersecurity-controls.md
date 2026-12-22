@@ -23,3 +23,6 @@ OpenBoard is a personal tool with no outside review (Julian, 2026-12-22), so the
 
 | Area | Where |
 |---|---|
+| Agents' project, lane, label and module changes are recorded under their name (W6) | `Sources/BoardKit/BoardHistory.swift`, `Sources/BoardKit/Agents.swift`; `Tests/BoardKitTests/BoardHistoryTests.swift`, `Tests/AgentTests/ActingTests.swift` |
+| An import cannot add to or rewrite the board history of a project already on the board; a spoiled record refuses the file | `Sources/BoardKit/BoardFile.swift`, `Sources/BoardKit/BoardHistory.swift`; `Tests/BoardKitTests/BoardHistoryTests.swift` |
+| An older copy refuses the newer library (format 16) | `Sources/BoardKit/BoardFile.swift`; [decision](50-decisions/2026-12-22-board-history.md) |

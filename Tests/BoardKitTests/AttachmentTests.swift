@@ -116,7 +116,7 @@ private func library() throws -> (Library, item: String) {
             let old = try library().0
             try store.edit { _ = try $0.addProject(name: "Today's copy is taken already") }
             try old.data(version: 14).write(to: store.file)
-            let copy = store.backups.appending(path: "Before format 15.json")
+            let copy = store.backups.appending(path: "Before format 16.json")
             #expect(try store.load().library == old && !FileManager.default.fileExists(atPath: copy.path))
             try store.edit { _ = try $0.addProject(name: "New") }
             try store.edit { _ = try $0.addProject(name: "Newer") }
@@ -128,6 +128,6 @@ private func library() throws -> (Library, item: String) {
     /// What an app or server from before images does with this version's file.
     @Test func olderCopiesRefuseTheFile() throws {
         let file = try JSONDecoder().decode(JSONValue.self, from: Library().data())
-        #expect(file["version"] == 15)
+        #expect(file["version"] == 16)
     }
 }
