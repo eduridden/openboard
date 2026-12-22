@@ -57,8 +57,8 @@ Each item keeps a history of who changed what, the user or a named agent.
 ### 3.8 Secrets and the build pipeline
 
 - OpenBoard uses no keys, tokens or passwords.
-- `scripts/check-secrets.mjs` scans every commit through a Git hook.
-- There is no build pipeline. `./build.sh` builds the app on the Mac and signs it for that Mac only.
+- `scripts/check-secrets.mjs` scans a commit for secrets, once `scripts/install-hooks.mjs` has installed its Git hook in the clone.
+- There is no build pipeline. `./build.sh` builds the app on the Mac with an ad hoc signature.
 
 ### 3.9 Source code and documentation
 
@@ -80,14 +80,24 @@ Not applicable in the usual sense: there is no go-live. Tests and live checks us
 | No. | Weakness | Severity | Status |
 |---|---|---|---|
 | W1 | `attach_image` copies any image file the Mac user can read onto the board, at an agent's request. The agent's app asks the user to approve the call; OpenBoard itself does not limit the folder. | Low | Open. Accepted so far; to be confirmed by Julian. |
-| W2 | The app is signed for the one Mac only. It is not notarised by Apple, so another Mac will warn before opening a copy. | Low | Open. Fits a personal tool. |
+| W2 | The app has an ad hoc signature: no developer identity, no hardened runtime, not notarised by Apple. Another Mac will warn before opening a copy. | Low | Open. Fits a personal tool. |
 | W3 | No outside security review has been done. | Low | Open. |
 | W4 | The data files are not encrypted by OpenBoard. | Low | Open. Relies on the Mac's disk encryption. |
+| W5 | A thing the user deletes cannot be brought back once an agent saves (scan H1). | High | Open. Needs a plan. |
+| W6 | `set_lanes` can change the status of every item in a project with no history entry (scan M2). | Medium | Open. |
+| W7 | The agent's name is whatever the agent's app sends, and an empty one records the change as the user's (scan M3). | Medium | Open. |
+| W8 | Every tool is marked as not destructive, so an agent's app may not ask the user first (scan M4). | Medium | Open. |
+| W9 | `edit_link` can point a link at a new address and keep its title (scan M5). | Medium | Open. |
+| W10 | An agent's input has no size limit, and one long notes line can freeze the notes view (scan M10, M11). | Medium | Open. |
+| W11 | A hostile import file can crash the app later, and import replaces newer work without a preview (scan M8, M12). | Medium | Open. |
+| W12 | The secret scan's Git hook is not installed in the working clone, and the scan can miss some secrets (scan M15). | Medium | Open. The check by eye before each commit is the control. |
+
+W1 is scan gap M6. The full list, with file paths and the gaps that are not about security, is in the [codebase scan](10-research/2026-12-22-codebase-scan.md).
 
 ## 7. How the system is built and checked
 
 - `swift test` runs the data tests and the server tests. See [conventions.md](00-project/conventions.md).
-- The secret scan runs on every commit.
+- The secret scan runs on a commit in a clone where its Git hook is installed.
 
 ## 8. Decisions TASC still needs to make
 

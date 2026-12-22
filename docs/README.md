@@ -28,6 +28,10 @@ The index. Every doc is listed here with one line; update this file in the same 
 - [documentation.md](00-project/documentation.md) — how OpenBoard is documented
 - [conventions.md](00-project/conventions.md) — short working rules for the public repository, secrets, code, agents and branches
 
+## 10-research
+
+- [2026-12-22-codebase-scan.md](10-research/2026-12-22-codebase-scan.md) — read-only scan of the whole codebase before the north star: the gaps found, graded, and what has no test
+
 ## 50-decisions
 
 - [README.md](50-decisions/README.md) — the format and the list of decisions

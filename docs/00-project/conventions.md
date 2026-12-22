@@ -16,19 +16,19 @@ Before every commit, check the change for keys, secrets, personal details, home-
 
 ## Secrets
 
-OpenBoard uses no keys, tokens or passwords, and none may live in a file inside this project. `node scripts/check-secrets.mjs` scans every commit through a Git hook; `node scripts/install-hooks.mjs` installs the hook.
+OpenBoard uses no keys, tokens or passwords, and none may live in a file inside this project. `node scripts/check-secrets.mjs` scans a commit for secrets. It runs by itself only after `node scripts/install-hooks.mjs` has installed the Git hook, once in each clone. The scan is a backstop: it can miss a secret, so the check by eye before each commit still applies.
 
 ## Code
 
 - **Language:** Swift 6.4, Swift 6 language mode. SwiftUI for the app.
 - **Package manager:** Swift Package Manager (`Package.swift`). There are no outside dependencies.
 - **Platform:** macOS 27 only, built with the Command Line Tools. Xcode is not used, so `@State`, `#Preview` and `@Entry` are not available; use `@ViewState` from `Sources/OpenBoard/Support.swift`.
-- **Node.js** is needed only for the two docs scripts in `scripts/`. The app does not use it.
+- **Node.js** is needed only for the three scripts in `scripts/`. The app does not use it.
 
 | Command | What it does |
 |---|---|
 | `swift test` | Runs the tests: `BoardKitTests` for the data and `AgentTests` for the MCP server |
-| `./build.sh` | Builds `dist/OpenBoard.app`, signed for this Mac only |
+| `./build.sh` | Builds `dist/OpenBoard.app` with an ad hoc signature (no developer identity, not notarised) |
 | `./build.sh --open` | Builds it, then opens it |
 
 - `swift build` and `swift test` start a sandbox of their own, so they fail inside another command sandbox. Run them outside it.
