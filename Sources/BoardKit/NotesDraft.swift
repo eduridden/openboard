@@ -43,6 +43,18 @@ public struct NotesDraft: Equatable, Sendable {
         }
     }
 
+    /// A box clicked in the formatted view while the typing is unsaved is ticked in the typing, which is then saved,
+    /// also after a failed save. False, with nothing done, when nothing is unsaved: tick the saved notes then.
+    public mutating func toggleUnsavedTask(
+        line: Int, text: String, of id: String, save: (_ change: (inout Library) throws -> Void) -> Bool
+    ) -> Bool {
+        guard isUnsaved else { return false }
+        typed = Markdown.togglingTask(line: line, text: text, in: typed)
+        retry()
+        commit(to: id, save: save)
+        return true
+    }
+
     /// Lets a failed save be tried again, for when the editor opens again.
     public mutating func retry() { hasFailed = false }
 }

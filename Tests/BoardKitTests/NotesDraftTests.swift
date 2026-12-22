@@ -181,6 +181,47 @@ private struct NotesDesk {
         #expect(!draft.isUnsaved)
     }
 
+    /// The formatted view shows the typing, so after a failed save the box clicked there is in the typing only.
+    @Test func aTickAfterAFailedSaveTicksTheTypingAndSavesIt() throws {
+        let desk = try NotesDesk(notes: "- [ ] a")
+        defer { desk.cleanUp() }
+        var draft = NotesDraft(saved: "- [ ] a")
+        draft.typed = "- [ ] a\n- [ ] b"
+        try desk.lock()
+        draft.commit(to: desk.id, save: desk.save)
+
+        desk.unlock()
+        let isTicked = draft.toggleUnsavedTask(line: 1, text: "b", of: desk.id, save: desk.save)
+        #expect(isTicked)
+        #expect(try desk.saved == "- [ ] a\n- [x] b")
+        #expect(draft.typed == "- [ ] a\n- [x] b")
+        #expect(!draft.isUnsaved)
+    }
+
+    @Test func aTickThatCantBeSavedIsKeptAndTheNextOneTriesAgain() {
+        var draft = NotesDraft(saved: "")
+        draft.typed = "- [ ] b"
+        var calls = 0
+        let fail: ((inout Library) throws -> Void) -> Bool = { _ in calls += 1; return false }
+        draft.commit(to: "item", save: fail)
+
+        let first = draft.toggleUnsavedTask(line: 0, text: "b", of: "item", save: fail)
+        #expect(first && draft.typed == "- [x] b" && draft.isUnsaved)
+        // A line that no longer says that is left alone, and the typing is still saved again.
+        let second = draft.toggleUnsavedTask(line: 0, text: "other", of: "item", save: fail)
+        #expect(second && draft.typed == "- [x] b")
+        #expect(calls == 3)
+    }
+
+    @Test func aTickWithNothingUnsavedIsLeftToTheSavedNotes() {
+        var draft = NotesDraft(saved: "- [ ] a")
+        var calls = 0
+        let isTicked = draft.toggleUnsavedTask(line: 0, text: "a", of: "item") { _ in calls += 1; return true }
+        #expect(!isTicked)
+        #expect(draft == NotesDraft(saved: "- [ ] a"))
+        #expect(calls == 0)
+    }
+
     @Test func takingInASaveMadeElsewhere() {
         var untouched = NotesDraft(saved: "start")
         untouched.takeIn("new")

@@ -114,9 +114,7 @@ private struct DetailsForm: View {
                         .buttonStyle(.plain)
                         .foregroundStyle(.secondary)
                 } else {
-                    MarkdownView(text: draft.typed) { line, text in
-                        model.update(item.id, "Check Off") { $0.notes = Markdown.togglingTask(line: line, text: text, in: $0.notes) }
-                    }
+                    MarkdownView(text: draft.typed, toggle: toggleTask)
                 }
             } header: {
                 HStack {
@@ -189,6 +187,16 @@ private struct DetailsForm: View {
         draft = next
         // State set while the view is going is not sure to be seen by `onChange`.
         NotesDrafts.hold(next, for: item.id)
+    }
+
+    private func toggleTask(line: Int, text: String) {
+        var next = draft
+        if next.toggleUnsavedTask(line: line, text: text, of: item.id, save: { model.edit("Check Off", $0) }) {
+            draft = next
+            NotesDrafts.hold(next, for: item.id)
+        } else {
+            model.update(item.id, "Check Off") { $0.notes = Markdown.togglingTask(line: line, text: text, in: $0.notes) }
+        }
     }
 
     private func field<Value>(_ path: WritableKeyPath<WorkItem, Value>, _ name: String) -> Binding<Value> {

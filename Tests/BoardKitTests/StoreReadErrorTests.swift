@@ -55,12 +55,41 @@ import Testing
             try files.setAttributes([.posixPermissions: 0o000], ofItemAtPath: store.folder.path)
             defer { try? files.setAttributes([.posixPermissions: 0o755], ofItemAtPath: store.folder.path) }
 
-            #expect(throws: (any Error).self) { try store.load() }
+            let error = try #require(throws: (any Error).self) { try store.load() }
+            #expect(LoadFailure(error).kind == .other)
             #expect(throws: (any Error).self) { try store.edit { try addSecond(to: &$0) } }
 
             try files.setAttributes([.posixPermissions: 0o755], ofItemAtPath: store.folder.path)
             #expect(try Data(contentsOf: store.file) == bytes)
             #expect(try backupNames(store) == copies)
+        }
+    }
+
+    /// The messages go on screen and to agents, so they don't carry the user's name. The temporary folder stands in for
+    /// the home folder here.
+    @Test func messagesShortenTheHomeFolder() throws {
+        try inTemporaryFolder { store in
+            _ = try saveBoard(in: store)
+            var faulty = faulty(store) { true }
+            faulty.home = store.folder.path
+
+            let read = try #require(throws: BoardError.self) { try faulty.load() }
+            #expect(read.message.hasPrefix("OpenBoard can't read ~/Library.json: "))
+            #expect(!read.message.contains(store.folder.path))
+
+            // A folder where the lock file goes, so it can't be opened.
+            var unlockable = store
+            unlockable.home = store.folder.path
+            let lock = store.folder.appending(path: "Library.lock")
+            try FileManager.default.removeItem(at: lock)
+            try FileManager.default.createDirectory(at: lock, withIntermediateDirectories: false)
+            let write = try #require(throws: BoardError.self) { try unlockable.edit { try addSecond(to: &$0) } }
+            #expect(write.message == "OpenBoard can't write to ~.")
+
+            // A folder whose name only starts like the home folder's is not inside it.
+            unlockable.home = String(store.folder.path.dropLast())
+            let other = try #require(throws: BoardError.self) { try unlockable.edit { try addSecond(to: &$0) } }
+            #expect(other.message == "OpenBoard can't write to \(store.folder.path).")
         }
     }
 
