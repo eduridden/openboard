@@ -49,13 +49,19 @@ Run every command below in the same Terminal window.
 
 12. Run `printf '{"format":"openboard","version":99}' > "$data/newer.json"; echo "$data"; shasum "$data/Library.json"` and note the folder and the checksum.
     **Expect:** both are printed.
-13. In OpenBoard press ⇧⌘I, then ⇧⌘G, paste the folder path, press Return and open `newer.json`.
+13. In OpenBoard choose File > Import… (⇧⌘I).
+    **Expect:** a file picker opens.
+14. Press ⇧⌘G, paste the folder path and press Return.
+    **Expect:** the picker shows the temporary folder.
+15. Open `newer.json`.
     **Expect:** an alert "Something Went Wrong" with "This file is from a newer OpenBoard (format 99)." and no advice to quit or to use a backup.
-14. Press Return.
+16. Press Return.
     **Expect:** the alert closes and the sample projects are unchanged.
-15. Run `shasum "$data/Library.json"`.
+17. Run `shasum "$data/Library.json"`.
     **Expect:** the same checksum as step 12.
-16. Quit with ⌘Q, then run `rm -rf "$data"`.
+18. Press ⌘Q in OpenBoard.
+    **Expect:** the app quits.
+19. Run `rm -rf "$data"`.
     **Expect:** the temporary folder is gone.
 
 ## Result
