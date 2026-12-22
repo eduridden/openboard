@@ -40,9 +40,10 @@ The index. Every doc is listed here with one line; update this file in the same 
 ## 60-plans
 
 - [README.md](60-plans/README.md) — the plan format and the list of plans
-- [2026-12-22-make-it-solid.md](60-plans/2026-12-22-make-it-solid.md) — accepted 2026-12-22: clear the 19 backlog items (OBD-1 to OBD-19) in five waves, with the decisions Julian must still make; waves 1 (69883c3) and 2 (ee9547d) merged
+- [2026-12-22-make-it-solid.md](60-plans/2026-12-22-make-it-solid.md) — accepted 2026-12-22: clear the 19 backlog items (OBD-1 to OBD-19) in six waves, with the decisions Julian must still make; waves 1 (69883c3) and 2 (ee9547d) merged; wave 3 is now the bug wave
 - [2026-12-22-solid-wave-1-brief.md](60-plans/2026-12-22-solid-wave-1-brief.md) — scope brief for wave 1: seven builders, file owners and acceptance criteria; merged (69883c3), hand checks reported done by Julian, result tables blank
 - [2026-12-22-solid-wave-2-brief.md](60-plans/2026-12-22-solid-wave-2-brief.md) — scope brief for wave 2: recorded agent changes and the Agent Changes window, format 16, export gaps and the hand-check scripts; merged (ee9547d), no hand script run
+- [2026-12-23-solid-wave-3-brief.md](60-plans/2026-12-23-solid-wave-3-brief.md) — scope brief for wave 3: the seven backlog bugs, four builders, acceptance criteria and questions for Julian; proposed
 
 ## 30-components
 

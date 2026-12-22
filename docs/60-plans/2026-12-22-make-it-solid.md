@@ -4,7 +4,9 @@
 
 ## Goal
 
-Close all 19 items in the board module "Make it solid (scan 2026-12-22)" (OBD-1 to OBD-19) in five waves, with no new feature except the Agent Changes window (OBD-29, added to wave 2). OBD-19 is split into OBD-20 to OBD-24 and closes when they close.
+Close all 19 items in the board module "Make it solid (scan 2026-12-22)" (OBD-1 to OBD-19) in six waves, with no new feature except the Agent Changes window (OBD-29, added to wave 2). OBD-19 is split into OBD-20 to OBD-24 and closes when they close.
+
+On 2026-12-23 Julian asked that the next wave fix all the bugs in the backlog. Wave 3 is now that [bug wave](2026-12-23-solid-wave-3-brief.md) (OBD-9, 22, 25, 26, 27, 30, 32), and the later waves each moved back by one.
 
 ## Why
 
@@ -12,7 +14,7 @@ The [north star](../00-project/north-star.md) says this phase makes OpenBoard so
 
 ## Decisions needed
 
-Only wave 4 waits on these. Waves 1 to 3 can start without them, except where a default is named.
+Only wave 5 waits on these. Waves 1 to 4 can start without them, except where a default is named.
 
 | No. | Question | Options | Lead's pick | Blocks |
 |---|---|---|---|---|
@@ -22,7 +24,7 @@ Only wave 4 waits on these. Waves 1 to 3 can start without them, except where a 
 | D4 | OBD-16: the secret scan's misses. The script is the standard template's, kept outside this repository. | (a) Fix the template first, then copy it here. (b) Accept the gap and keep the check by eye. | (a). Also install the Git hook in this clone with `node scripts/install-hooks.mjs`, which is Julian's step. | OBD-16 |
 | D5 | README wording for OBD-12 (the build runs the tests) and OBD-24 (the line about overwriting). | The lead drafts each line. Julian approves the wording before it is committed. | As stated. | The README lines only |
 | D6 (decided: a) | OBD-19 holds ten fixes in about eight files. | (a) Split it into five board items, OBD-20 to OBD-24 below. (b) Keep it as one. | (a). One item per builder, and each can be tested and closed alone. | Nothing |
-| D7 (decided: a) | When the new build replaces the live `dist/OpenBoard.app`. | (a) After each wave. (b) Once, at the end. | (a). The data-loss fixes reach the real board sooner, and each step is small to reverse. The cost is four restarts of the app and the three agent apps. | Nothing |
+| D7 (decided: a) | When the new build replaces the live `dist/OpenBoard.app`. | (a) After each wave. (b) Once, at the end. | (a). The data-loss fixes reach the real board sooner, and each step is small to reverse. The cost is five restarts of the app and the three agent apps. | Nothing |
 
 Julian's answers for wave 2 (2026-12-22, as relayed by the lead):
 
@@ -41,7 +43,7 @@ Julian's answers for wave 2 (2026-12-22, as relayed by the lead):
 
 **Each wave runs the same way.**
 
-1. The scope architect writes the wave's scope brief with acceptance criteria, and the security assessor adds the threat model, as the High tier asks. Wave 5 is docs and tests, so the lead writes its short brief.
+1. The scope architect writes the wave's scope brief with acceptance criteria, and the security assessor adds the threat model, as the High tier asks. Wave 6 is docs and tests, so the lead writes its short brief.
 2. One builder per task, in its own worktree. Builders run `swift test` and build only inside their worktree. They never run `./build.sh` in the main checkout and never touch the real board.
 3. The lead merges each task branch alone into the wave branch and runs `swift test` after each.
 4. The lead writes the shared files once: `docs/cybersecurity.md`, `docs/cybersecurity-controls.md`, `docs/README.md`, `docs/75-usertests/README.md` and `README.md`.
@@ -49,7 +51,7 @@ Julian's answers for wave 2 (2026-12-22, as relayed by the lead):
 6. The board is brought up to date: lanes, notes and commit evidence on each item.
 7. **Julian's steps:** approve the merge into `main`, run `./build.sh` in the main checkout (the install), and reopen the app and the three agent apps. Nothing is pushed and no pull request is opened without Julian's yes.
 
-**Risk tier.** Waves 1 to 4 are High: they touch who an agent is, deletion, import and export, the history and the build gate. Wave 5 is docs and tests.
+**Risk tier.** Waves 1 to 5 are High: they touch who an agent is, deletion, import and export, the history and the build gate. Wave 6 is docs and tests.
 
 **Considered and not chosen.** One builder working through the items in priority order: simpler, but slow, and no faster to review. One wave per hot file: more waves with no gain.
 
@@ -86,27 +88,31 @@ Julian's answers for wave 2 (2026-12-22, as relayed by the lead):
 | OBD-10 | Say so when an export leaves out an image. Builder B | 2 | `Attachments.swift`, `AppModel.swift`, new test file, a user test script | | merged ee9547d | c481658 |
 | OBD-15 (write) | Write the two hand-check scripts. Builder C | 2 | two files in `docs/75-usertests/` | | merged ee9547d | aa46523 |
 | OBD-29 | The Agent Changes window. Builder D | 2 | `BoardHistoryView.swift`, `OpenBoardApp.swift`, a decision record, a user test script | OBD-2 | merged ee9547d | b56ea85 |
-| OBD-5 | Warn before an import replaces newer work | 3 | `BoardFile.swift`, `AppModel.swift`, new test file | OBD-2, OBD-10 | accepted | |
-| OBD-9 | Refuse or clamp out-of-range times | 3 | `Models.swift` and `BoardHistory.swift`: the fix is where the file is read, not at the crash line in `Library.swift`. New test file | OBD-2 | accepted | |
-| OBD-14 | The missing data-safety tests | 3 | new test files, `AttachmentTests.swift`, `Store.swift` only if a test needs a seam | OBD-1, OBD-2 | accepted | |
-| OBD-18 | Show an agent's link edit can be put back | 3 | new test file | OBD-2 | accepted | |
-| OBD-20 | `Library.update` and `add` check link schemes and image ids; the comment says format 16 | 3 | `Library.swift`, new test file | OBD-2 | accepted | |
-| OBD-21 | Archived items refuse `edit_link`, `rename_image` and `attach_image`; refusals quote board names | 3 | `Tools.swift`, `Names.swift`, new test file | OBD-2 | accepted | |
-| OBD-22 | Settings sheets do not save an old copy; notes typed just before quitting are saved | 3 | `ProjectSheets.swift`, `InspectorView.swift`, `OpenBoardApp.swift` | OBD-4, OBD-11 | accepted | |
-| OBD-8 | Limit agent input and cap the history, `board_history` too | 4 | `Tools.swift`, `Library.swift`, new test file | D1, OBD-20, OBD-21 | accepted | |
-| OBD-23 | Import size limit and a notice for dropped items; image clean-up under the lock | 4 | `BoardFile.swift`, `Attachments.swift`, `Store.swift`, new test file | D1, OBD-5 | accepted | |
-| OBD-24 | The version number in one place; the README line about overwriting | 4 | `Resources/Info.plist`, `build.sh`, `Server.swift`, `README.md` | D5 | accepted | |
-| OBD-17 | How tools describe themselves | 4 | a decision record; `Tools.swift` only if D2 is (b), done by the OBD-8 builder | D2, OBD-8 | accepted | |
-| OBD-16 | The secret scan's misses | 4 | `scripts/check-secrets.mjs`, `scripts/install-hooks.mjs` | D4 | accepted | |
-| OBD-15 (run) | Julian runs both hand-check scripts on the final build | 5 | result tables in the two scripts | all | accepted | |
+| OBD-9 | Clamp out-of-range times where a file is read. Builder A | 3 | `BoardFile.swift`, new test file | OBD-2 | proposed | |
+| OBD-25 | A missing board file with backups or images is not an empty board. Builder A | 3 | `Store.swift`, `BoardFile.swift`, `Attachments.swift`, `Library.swift`, `Server.swift` | OBD-1 | proposed | |
+| OBD-26 | Releasing another agent's claim needs `force`. Builder B | 3 | `Tools.swift` | | proposed | |
+| OBD-27, OBD-32 | An agent name cannot look like the user. The length cap waits for D1. Builder B | 3 | `BoardHistory.swift` | OBD-3 | proposed | |
+| OBD-30 | Menu commands act only from the main window. Builder C | 3 | `OpenBoardApp.swift`, `BoardHistoryView.swift`, `RootView.swift` | OBD-29 | proposed | |
+| OBD-22 | Settings sheets do not save an old copy; notes typed just before quitting are saved. Builder D | 3 | `ProjectSheets.swift`, `InspectorView.swift`, `ProjectEdit.swift` (new) | OBD-4, OBD-11 | proposed | |
+| OBD-5 | Warn before an import replaces newer work | 4 | `BoardFile.swift`, `AppModel.swift`, new test file | OBD-2, OBD-10 | accepted | |
+| OBD-14 | The missing data-safety tests | 4 | new test files, `AttachmentTests.swift`, `Store.swift` only if a test needs a seam | OBD-1, OBD-2 | accepted | |
+| OBD-18 | Show an agent's link edit can be put back | 4 | new test file | OBD-2 | accepted | |
+| OBD-20 | `Library.update` and `add` check link schemes and image ids; the comment says format 16 | 4 | `Library.swift`, new test file | OBD-2 | accepted | |
+| OBD-21 | Archived items refuse `edit_link`, `rename_image` and `attach_image`; refusals quote board names | 4 | `Tools.swift`, `Names.swift`, new test file | OBD-2 | accepted | |
+| OBD-8 | Limit agent input and cap the history, `board_history` too; the name length cap of OBD-27 | 5 | `Tools.swift`, `Library.swift`, new test file | D1, OBD-20, OBD-21 | accepted | |
+| OBD-23 | Import size limit and a notice for dropped items; image clean-up under the lock | 5 | `BoardFile.swift`, `Attachments.swift`, `Store.swift`, new test file | D1, OBD-5 | accepted | |
+| OBD-24 | The version number in one place; the README line about overwriting | 5 | `Resources/Info.plist`, `build.sh`, `Server.swift`, `README.md` | D5 | accepted | |
+| OBD-17 | How tools describe themselves | 5 | a decision record; `Tools.swift` only if D2 is (b), done by the OBD-8 builder | D2, OBD-8 | accepted | |
+| OBD-16 | The secret scan's misses | 5 | `scripts/check-secrets.mjs`, `scripts/install-hooks.mjs` | D4 | accepted | |
+| OBD-15 (run) | Julian runs both hand-check scripts on the final build | 6 | result tables in the two scripts | all | accepted | |
 
-Wave 5 also holds the last full check on the final commit and the last install.
+Wave 6 also holds the last full check on the final commit and the last install.
 
 Wave 1 is merged (69883c3). Julian has completed its hand checks (reported 2026-12-22); the scripts' result tables are not filled in. Its commit column shows each builder branch's last commit. The review follow-ups 193ff99 and 20676d2 came after. Files and departures are in the [wave 1 scope brief](2026-12-22-solid-wave-1-brief.md#as-built). The installed app has not been rebuilt since, so wave 1 is not yet in daily use.
 
 Wave 2 is merged (ee9547d). None of its hand scripts has been run. Its commit column shows each builder branch's last commit; the test additions 64d283f and cdd066c came after. File owners are in the [wave 2 scope brief](2026-12-22-solid-wave-2-brief.md#file-ownership). Unlike step 4 above, builder A wrote the two security docs.
 
-Follow-ups outside wave 1: OBD-25 (a missing library file with backups present is read as an empty board), OBD-26, OBD-27 and OBD-28.
+Later follow-ups outside the module: the bugs OBD-25, 26, 27, 30 and 32 are in wave 3. The improvements OBD-28 and OBD-31 are in no wave.
 
 ## Open questions
 
