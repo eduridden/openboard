@@ -5,14 +5,33 @@ import Foundation
 /// internal id. There is no way to delete an item or a project: the delete tools archive, and `acting(as:)`, which every
 /// change goes through, archives whatever a change would have lost.
 struct Tools {
+    /// What an agent that gives no usable name is recorded as.
+    static let standIn = "unnamed agent"
+
     let store: Store
+    /// How many changes have been saved through `acting(as:)`. Tests use it to catch a tool that saves another way.
+    private(set) var actedWrites = 0
     /// The app the agent runs in, as it introduced itself, like `claude-code`. The history shows it.
-    var agent = "agent"
-    /// Items this process claimed, to tell this agent's claims from those of another one in the same app.
-    private var claimed: Set<String> = []
+    /// Never empty and never "the user", which is what the history calls the person. Only `introduce` sets it.
+    private(set) var agent = Tools.standIn
+    /// Items this process claimed, each with the name it claimed it under, to tell this agent's claims from those of
+    /// another one in the same app, also after its name changes.
+    private var claimed: [String: String] = [:]
     private var snapshot = Store.Snapshot()
 
     init(store: Store) { self.store = store }
+
+    /// Takes the name an app gives, made into one visible line. An unusable one is not refused: the earlier name stays.
+    mutating func introduce(_ name: String) {
+        let visible = name.unicodeScalars.filter { scalar in
+            let properties = scalar.properties
+            return properties.isWhitespace
+                || !(properties.generalCategory == .control || properties.generalCategory == .format
+                    || properties.isDefaultIgnorableCodePoint)
+        }
+        let clean = visible.split(whereSeparator: \.properties.isWhitespace).map { String($0) }.joined(separator: " ")
+        if !clean.isEmpty, clean.lowercased() != "the user" { agent = clean }
+    }
 
     static let instructions = """
         OpenBoard is the user's project board on this Mac. Changes show in the app within a second, and each item's \
@@ -310,7 +329,7 @@ struct Tools {
             let force = try arguments.flag("force"), mine = tools.claimed
             let (id, library) = try tools.write { [agent = tools.agent] library in
                 let item = try library.item(named: arguments.required("id"))
-                if !item.agent.isEmpty, !force, !(item.agent == agent && mine.contains(item.id)) {
+                if !item.agent.isEmpty, !force, mine[item.id] != item.agent {
                     let who = item.agent == agent ? "Another \(agent) conversation, or an earlier one," : item.agent
                     throw BoardError("\(who) has claimed \(library.reference(item)). Work on something else, or ask the user "
                         + "whether to take it over, and then claim it with force.")
@@ -318,7 +337,7 @@ struct Tools {
                 try library.claim(item.id, by: agent)
                 return item.id
             }
-            tools.claimed.insert(id)
+            tools.claimed[id] = tools.agent
             return describe(library.item(id)!, in: library, full: true)
         },
         Tool(name: "release_item", title: "Release an item",
@@ -337,7 +356,7 @@ struct Tools {
                 }
                 return item.id
             }
-            tools.claimed.remove(id)
+            tools.claimed[id] = nil
             return describe(library.item(id)!, in: library)
         },
         Tool(name: "archive_item", title: "Archive an item",
@@ -438,6 +457,8 @@ struct Tools {
     private mutating func write<Value>(_ change: (inout Library) throws -> Value) throws -> (Value, Library) {
         let done = try store.edit(known: snapshot) { try $0.acting(as: agent, change) }
         snapshot = done.after
+        // The same test `Store.edit` saves on, so a call that changed nothing doesn't count.
+        if done.before != done.after.library { actedWrites += 1 }
         return (done.value, snapshot.library)
     }
 

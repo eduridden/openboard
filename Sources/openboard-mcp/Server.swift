@@ -50,11 +50,11 @@ final class Server {
                 "supported": [.string(Self.current)], "requested": .string(version),
             ])
         }
-        if let name = meta?["io.modelcontextprotocol/clientInfo"]?["name"]?.text { tools.agent = name }
+        if let name = meta?["io.modelcontextprotocol/clientInfo"]?["name"]?.text { tools.introduce(name) }
 
         switch method {
         case "initialize":
-            if let name = params["clientInfo"]?["name"]?.text { tools.agent = name }
+            if let name = params["clientInfo"]?["name"]?.text { tools.introduce(name) }
             let asked = params["protocolVersion"]?.text ?? ""
             return result(id, [
                 "protocolVersion": .string(Self.earlier.contains(asked) ? asked : Self.earlier[0]),
