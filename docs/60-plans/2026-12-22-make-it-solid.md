@@ -108,9 +108,9 @@ Julian's answers for wave 2 (2026-12-22, as relayed by the lead):
 
 Wave 6 also holds the last full check on the final commit and the last install.
 
-Wave 1 is merged (69883c3). Julian has completed its hand checks (reported 2026-12-22); the scripts' result tables are not filled in. Its commit column shows each builder branch's last commit. The review follow-ups 193ff99 and 20676d2 came after. Files and departures are in the [wave 1 scope brief](2026-12-22-solid-wave-1-brief.md#as-built). The installed app has not been rebuilt since, so wave 1 is not yet in daily use.
+Wave 1 is merged (69883c3). Julian has completed its hand checks (reported 2026-12-22); the scripts' result tables are not filled in. Its commit column shows each builder branch's last commit. The review follow-ups 193ff99 and 20676d2 came after. Files and departures are in the [wave 1 scope brief](2026-12-22-solid-wave-1-brief.md#as-built). The app was rebuilt from main (d0d67a8) on 2026-12-23.
 
-Wave 2 is merged (ee9547d). None of its hand scripts has been run. Its commit column shows each builder branch's last commit; the test additions 64d283f and cdd066c came after. File owners are in the [wave 2 scope brief](2026-12-22-solid-wave-2-brief.md#file-ownership). Unlike step 4 above, builder A wrote the two security docs.
+Wave 2 is merged (ee9547d). Julian reported testing passed (2026-12-23); the result tables are not filled in. Its commit column shows each builder branch's last commit; the test additions 64d283f and cdd066c came after. File owners are in the [wave 2 scope brief](2026-12-22-solid-wave-2-brief.md#file-ownership). Unlike step 4 above, builder A wrote the two security docs.
 
 Later follow-ups outside the module: the bugs OBD-25, 26, 27, 30 and 32 are in wave 3. The improvements OBD-28 and OBD-31 are in no wave.
 
