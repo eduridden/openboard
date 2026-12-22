@@ -201,7 +201,7 @@ final class AppModel {
 
     func requestDelete(_ ids: Set<String>) {
         guard !ids.isEmpty else { return }
-        if UserDefaults.standard.object(forKey: Setting.asksBeforeDeleting) as? Bool ?? true {
+        if DeleteConfirmation.isAsked {
             pendingDelete = ids
         } else {
             delete(ids)
