@@ -38,6 +38,23 @@ Fix every backlog item of type bug: OBD-9, 22, 25, 26, 27, 30 and 32. Julian, 20
 - **AC-10** (OBD-22, hand) Notes and a title typed in the open inspector, and a project name not yet submitted, are saved on quit by `⌘Q` and by closing the main window.
 - **AC-11** Each hand check has a script in `docs/75-usertests/`, on sample data.
 
+### From the threat model (2026-12-23)
+
+- **AC-12** (A) If `Backups` or `Images` exists but cannot be listed, `load` throws; it never answers with an empty board.
+- **AC-13** (A) A loaded board whose file vanishes is refused on `load` and `edit`, even with no backup or image yet. "Was loaded" is tracked apart from the file version, which can be nil after a save.
+- **AC-14** (A) In the missing state every tool refuses, reads too, writes nothing and says "Tell the user. Don't create, move or restore any file yourself." The message shows `~`, never the home path.
+- **AC-15** (A) `.DS_Store`, `Library.lock` and an empty `Backups` still load as a new, empty board.
+- **AC-16** (A) An import that will not save writes no image and no board file, keeps the "couldn't be read" message, refuses a non-UUID image id and overwrites no existing image.
+- **AC-17** (B) The release check runs inside the write, before the release and any lane move; a refusal leaves the file and the process's claim list unchanged; a forced release records both names.
+- **AC-18** (B) After process A's claim is released and process B claims under the same name, A cannot release or re-claim it without `force`. A forced takeover under the same name is recorded. B also owns `BoardKit/Agents.swift` for this.
+- **AC-19** (C) Menu commands run only when the key window is positively the main window, its sheet or popover. An unknown or nil key window does nothing. The guard is in the action.
+- **AC-20** (D) Only what you changed is written, applied to the newest item or project inside `Store.edit`; never `archived`, `sortOrder` or `createdAt`. With nothing typed, quitting leaves an agent's rename or notes as they are.
+- **AC-21** (D, hand) Quit with Project Settings open and a name not submitted, and after closing the main window with Settings or Agent Changes open.
+- **AC-22** (A) AC-1 holds for `Library(data:)` and `merge`, `completedAt` inside board records included.
+- **AC-23** (B) Name folding ignores the current locale, handles a 1 MB name quickly, never stores an empty name and changes only the comparison, not a kept name.
+
+**Accepted risks, not fixed here:** `force` and client names are self-declared, so these checks stop accidents, not a hostile agent; names in imported history are not re-checked; names have no length cap (D1).
+
 ## Design and file ownership
 
 No file is in two rows, so all four run in one step. Each writes its failing test first, in a new test file, and follows the [wave 1 builder rules](2026-12-22-solid-wave-1-brief.md#rules-for-every-builder).
@@ -45,7 +62,7 @@ No file is in two rows, so all four run in one step. Each writes its failing tes
 | Builder | Items | Existing files | New files |
 |---|---|---|---|
 | A | OBD-9, 25 | `BoardKit/BoardFile.swift`, `Store.swift`, `Library.swift` (a `BoardError` kind only), `openboard-mcp/Server.swift`, `OpenBoard/AppModel.swift` | tests, `docs/50-decisions/2026-12-23-missing-board-file.md`, `docs/75-usertests/2026-12-23-missing-board-file.md` |
-| B | OBD-26, 27, 32 | `openboard-mcp/Tools.swift`, `BoardKit/BoardHistory.swift` (`recordedName` only) | tests, `docs/50-decisions/2026-12-23-agent-names-and-release.md`, `docs/75-usertests/2026-12-23-names-and-release.md` |
+| B | OBD-26, 27, 32 | `openboard-mcp/Tools.swift`, `BoardKit/BoardHistory.swift` (`recordedName` only), `BoardKit/Agents.swift` (AC-18) | tests, `docs/50-decisions/2026-12-23-agent-names-and-release.md`, `docs/75-usertests/2026-12-23-names-and-release.md` |
 | C | OBD-30 | `OpenBoard/OpenBoardApp.swift`, `BoardHistoryView.swift`, `RootView.swift` | `docs/75-usertests/2026-12-23-menu-keys.md` |
 | D | OBD-22 | `OpenBoard/ProjectSheets.swift`, `InspectorView.swift` | `BoardKit/ProjectEdit.swift`, tests, `docs/75-usertests/2026-12-23-settings-and-quit.md` |
 
