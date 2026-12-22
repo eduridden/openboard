@@ -4,13 +4,13 @@ A read-only scan of the whole codebase, done with Julian's yes before the north 
 
 **How it was done.** Three reviewers each read one area in full: the data rules (`Sources/BoardKit`), the MCP server (`Sources/openboard-mcp`), and the app, tests and docs. Nothing was built or run, apart from `swift test` (55 tests pass) and two small timing snippets. The real board was not read.
 
-**Result.** No critical gap. One high gap. No key, token or password in any tracked file or in the two rewrite commits. The rule that agents never delete an item or a project holds everywhere the scan looked.
+**Result.** No critical gap. One high gap, which Julian has since accepted (see H1). No key, token or password in any tracked file or in the two rewrite commits. The rule that agents never delete an item or a project holds everywhere the scan looked.
 
 ## High
 
 | No. | Gap | Where | Why it matters |
 |---|---|---|---|
-| H1 | A thing the user deletes cannot be brought back once an agent saves. An agent's save clears undo, a delete removes the item and its history for good, and the day's backup is the file from before the day's first save. | `Sources/OpenBoard/AppModel.swift:140`, `Sources/BoardKit/Store.swift:103`, `Sources/BoardKit/Library.swift:174`, `:399` | Agents save often, so undo is rarely there. Something made and deleted on the same day is in no backup. |
+| H1 | A thing the user deletes cannot be brought back once an agent saves. An agent's save clears undo, a delete removes the item and its history for good, and the day's backup is the file from before the day's first save. | `Sources/OpenBoard/AppModel.swift:140`, `Sources/BoardKit/Store.swift:103`, `Sources/BoardKit/Library.swift:174`, `:399` | Agents save often, so undo is rarely there. Something made and deleted on the same day is in no backup. **Accepted by Julian, 2026-12-22: the user's delete is final ([decision](../50-decisions/2026-12-22-north-star.md)).** |
 
 ## Medium
 
@@ -21,7 +21,7 @@ A read-only scan of the whole codebase, done with Julian's yes before the north 
 | M3 | The agent's name is whatever the agent's app sends, and may be empty. An empty name records the change as the user's, and a notes rewrite then merges into the user's own history entry. | `Sources/openboard-mcp/Server.swift:53`, `Sources/BoardKit/Library.swift:441` | The history is the record of who did what, and the only way back for notes. |
 | M4 | Every tool tells the agent's app that it is not destructive, including `set_lanes`, a full notes rewrite and `edit_link`. | `Sources/openboard-mcp/Tools.swift:68` | The safety model leans on the agent's app asking the user. This hint invites it not to ask. |
 | M5 | `edit_link` can point an existing link at a new address and keep its title. | `Sources/openboard-mcp/Tools.swift:234` | In effect it removes a link, which agents must not do, and the app shows the trusted title. The history keeps the old address. |
-| M6 | `attach_image` copies any image file the Mac user can read onto the board, follows symlinks, and its error text shows whether a path exists. Only real image files pass. | `Sources/openboard-mcp/Tools.swift:264` | Planted text on the board could lead an agent to attach a private screenshot, which other agents can then view. |
+| M6 | `attach_image` copies any image file the Mac user can read onto the board, follows symlinks, and its error text shows whether a path exists. Only real image files pass. | `Sources/openboard-mcp/Tools.swift:264` | Planted text on the board could lead an agent to attach a private screenshot, which other agents can then view. **Accepted by Julian, 2026-12-22 ([decision](../50-decisions/2026-12-22-north-star.md)).** |
 | M7 | Notes being typed can be lost. After a failed save the editor treats the unsaved text as saved. The merge with an agent's notes is worked out before the lock is taken, so an agent's addition in that moment is overwritten. | `Sources/OpenBoard/InspectorView.swift:165`, `:173` | Either the user's typing or the agent's note goes missing without a word. |
 | M8 | Import replaces every project and item with the same id, and drops their history, with no preview. | `Sources/BoardKit/BoardFile.swift:105` | Importing an older export rolls newer work back without a warning. |
 | M9 | Every load failure tells the user to put back a backup, including "from a newer OpenBoard". | `Sources/OpenBoard/RootView.swift:94` | Following that advice after a rebuild throws away what the newer server wrote. |

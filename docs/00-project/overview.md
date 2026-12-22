@@ -13,8 +13,7 @@ Start here. What is known about OpenBoard, what Julian still has to set, and whe
 
 ## To be set by Julian
 
-- The north star — a hook blocks code edits until [north-star.md](north-star.md) exists.
-- Whether the two cybersecurity docs are needed in full for a personal tool with one user — they stay as part-filled skeletons until then.
+- The limits listed in [north-star.md](north-star.md) under "Still to be set by Julian" — they block the measure on input size and history growth.
 
 ## Who looks after it
 

@@ -1,12 +1,12 @@
 # OpenBoard — cybersecurity overview
 
-*For the Head of Cyber. Status: draft, part-filled from the code on 2026-12-22. Sections marked "to be written" are open.*
+*For Julian's own use: OpenBoard is a personal tool and needs no outside review (Julian, 2026-12-22). Status: short form, filled from the code on 2026-12-22.*
 
 **Kept current:** every change to a security boundary (the MCP tools, what agents may do, the data file and its lock, links, images, import and export, secrets) updates this file and [cybersecurity-controls.md](cybersecurity-controls.md) in the same commit.
 
 ## 1. Summary for sign-off
 
-To be written with Julian. OpenBoard is a personal tool with one user on one Mac. It has no sign-in, no server and no network calls of its own.
+OpenBoard is a personal tool with one user on one Mac. It has no sign-in, no server and no network calls of its own. Only Julian signs off a change. The [north star](00-project/north-star.md) holds the lines that never move.
 
 ## 2. The system at a glance
 
@@ -27,7 +27,7 @@ There is one user and no tenants. The boundary that matters is between the user 
 
 - Agents can add, edit, move, claim, archive and restore. They cannot delete an item or a project: `delete_item` and `delete_project` archive.
 - Every agent change goes through `Library.acting(as:)`, which puts back, as archived, any item or project the change would have lost (`Sources/openboard-mcp/Tools.swift`).
-- Agents cannot remove a link or an image.
+- Agents cannot remove a link or an image today. The north star allows it after the current phase, with each removal in the history and reversible.
 - A tool call with an argument the tool does not know is refused.
 
 ### 3.3 Data residency
@@ -79,11 +79,11 @@ Not applicable in the usual sense: there is no go-live. Tests and live checks us
 
 | No. | Weakness | Severity | Status |
 |---|---|---|---|
-| W1 | `attach_image` copies any image file the Mac user can read onto the board, at an agent's request. The agent's app asks the user to approve the call; OpenBoard itself does not limit the folder. | Low | Open. Accepted so far; to be confirmed by Julian. |
+| W1 | `attach_image` copies any image file the Mac user can read onto the board, at an agent's request. The agent's app asks the user to approve the call; OpenBoard itself does not limit the folder. | Medium | Accepted by Julian, 2026-12-22. |
 | W2 | The app has an ad hoc signature: no developer identity, no hardened runtime, not notarised by Apple. Another Mac will warn before opening a copy. | Low | Open. Fits a personal tool. |
 | W3 | No outside security review has been done. | Low | Open. |
 | W4 | The data files are not encrypted by OpenBoard. | Low | Open. Relies on the Mac's disk encryption. |
-| W5 | A thing the user deletes cannot be brought back once an agent saves (scan H1). | High | Open. Needs a plan. |
+| W5 | A thing the user deletes cannot be brought back once an agent saves (scan H1). | High | Accepted by Julian, 2026-12-22: the user's delete is final. |
 | W6 | `set_lanes` can change the status of every item in a project with no history entry (scan M2). | Medium | Open. |
 | W7 | The agent's name is whatever the agent's app sends, and an empty one records the change as the user's (scan M3). | Medium | Open. |
 | W8 | Every tool is marked as not destructive, so an agent's app may not ask the user first (scan M4). | Medium | Open. |
@@ -99,10 +99,9 @@ W1 is scan gap M6. The full list, with file paths and the gaps that are not abou
 - `swift test` runs the data tests and the server tests. See [conventions.md](00-project/conventions.md).
 - The secret scan runs on a commit in a clone where its Git hook is installed.
 
-## 8. Decisions TASC still needs to make
+## 8. Decisions still to make
 
-- Whether this personal tool needs the full review and the controls mapping.
-- Whether W1 stays accepted, or `attach_image` is limited to named folders.
+- The size limits for an agent's input and the cap on an item's history (W10). They are listed in the north star as still to be set by Julian.
 
 ## 9. Keeping this document current
 

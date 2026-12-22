@@ -16,7 +16,7 @@ The index. Every doc is listed here with one line; update this file in the same 
 | `80-retros/` | Retros |
 | `90-archive/` | Retired docs, kept verbatim with restore steps |
 
-## For the Head of Cyber
+## Security
 
 - [cybersecurity.md](cybersecurity.md) — how OpenBoard is secured, its strengths, how it is designed against attack, and its weaknesses and open risks
 - [cybersecurity-controls.md](cybersecurity-controls.md) — companion: the controls mapped to the ASD Essential Eight, the Australian Privacy Principles and ISO 27001:2022 Annex A, with evidence links

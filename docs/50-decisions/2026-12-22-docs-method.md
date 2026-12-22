@@ -18,10 +18,10 @@ OpenBoard uses the standard docs method. The template was copied in whole, and t
 - **The README stays where it is.** The repository README is the public front page and keeps its agreed wording. The docs link to it and do not copy it.
 - **Docs scripts.** `scripts/check-doc-links.mjs`, `scripts/check-secrets.mjs` and `scripts/install-hooks.mjs` came with the template. They need Node.js. The app does not.
 - **No `package.json`.** The template adds two npm scripts to it. OpenBoard has none, so the Git hook is installed by running `node scripts/install-hooks.mjs` once in each clone.
-- **Cybersecurity docs.** [cybersecurity.md](../cybersecurity.md) is filled with what the code shows. [cybersecurity-controls.md](../cybersecurity-controls.md) stays a skeleton until Julian says whether a personal tool needs it.
+- **Cybersecurity docs.** [cybersecurity.md](../cybersecurity.md) is filled with what the code shows. [cybersecurity-controls.md](../cybersecurity-controls.md) stays an empty skeleton: Julian said on 2026-12-22 that a personal tool needs no outside review.
 
 ## Consequences
 
-- Code edits stay blocked until Julian and the agent write the north star.
+- Code edits stayed blocked until the north star was written, later the same day.
 - Every later change ships its docs in the same commit.
 - A person who clones the repository needs Node.js only to run the docs checks.
