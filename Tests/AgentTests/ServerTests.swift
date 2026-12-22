@@ -141,6 +141,24 @@ private final class Desk {
         #expect(try desk.library == before)
     }
 
+    @Test(.enabled(if: getuid() != 0))
+    func aReadErrorTellsTheAgentToLeaveTheFileAlone() throws {
+        let desk = try Desk()
+        let advice = "Tell the user. Don't open or change the file yourself."
+        #expect(!desk.refusal("get_item", ["id": "PW-9"]).contains(advice))
+
+        // A server that hasn't read the file yet, as one that reads it again would.
+        let fresh = Server(store: desk.store)
+        let files = FileManager.default
+        try files.setAttributes([.posixPermissions: 0o000], ofItemAtPath: desk.store.file.path)
+        defer { try? files.setAttributes([.posixPermissions: 0o644], ofItemAtPath: desk.store.file.path) }
+        for (tool, arguments) in [("list_projects", [:]), ("create_label", ["project": "PW", "name": "New"])] as [(String, JSONValue)] {
+            let refusal = desk.refusal(tool, arguments, on: fresh)
+            #expect(refusal.hasPrefix("OpenBoard can't read "), "\(tool): \(refusal)")
+            #expect(refusal.hasSuffix(advice), "\(tool): \(refusal)")
+        }
+    }
+
     @Test func clearingFields() throws {
         let desk = try Desk()
         _ = try desk.call("create_module", ["project": "PW", "name": "Launch"])

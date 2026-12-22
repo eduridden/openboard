@@ -10,13 +10,15 @@ app=dist/OpenBoard.app
 data=
 stage=
 
-# Runs on every exit. If the swap stopped half way, the old app goes back first.
+# Runs on every exit. If the swap stopped half way, the old app goes back first. If it can't, the staging folder is kept,
+# because the only copy of the old app is in it.
 cleanup() {
   if [[ -n $stage ]]; then
-    if [[ -d $stage/old.app && ! -e $app ]]; then
-      mv "$stage/old.app" "$app"
+    if [[ -d $stage/old.app && ! -e $app ]] && ! mv "$stage/old.app" "$app"; then
+      echo "Couldn't put the old app back. It is at $PWD/$stage/old.app: move it to $PWD/$app." >&2
+    else
+      rm -rf "$stage"
     fi
-    rm -rf "$stage"
   fi
   if [[ -n $data ]]; then
     rm -rf "$data"

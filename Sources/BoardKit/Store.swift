@@ -16,6 +16,9 @@ public struct Store: Sendable {
         try FileManager.default.attributesOfItem(atPath: $0.path)
     }
 
+    /// The folder that messages show as `~`. Tests replace it.
+    var home = NSHomeDirectory()
+
     /// Where the app keeps its data. `OPENBOARD_DATA` names another folder, for tests.
     public static var standard: Store {
         let folder = ProcessInfo.processInfo.environment["OPENBOARD_DATA"].map { URL(filePath: $0, directoryHint: .isDirectory) }
@@ -49,7 +52,8 @@ public struct Store: Sendable {
         if version != nil, version == known.version { return known }
         var snapshot = Snapshot()
         if version != nil {
-            let data = try Data(contentsOf: file)
+            let data: Data
+            do { data = try Data(contentsOf: file) } catch { throw readError(file, error) }
             snapshot.library = try Library(data: data)
             snapshot.format = try JSONDecoder().decode(Header.self, from: data).version
             snapshot.version = version
@@ -96,14 +100,24 @@ public struct Store: Sendable {
         } catch CocoaError.fileReadNoSuchFile, CocoaError.fileNoSuchFile {
             return nil
         } catch {
-            throw BoardError("OpenBoard can't read \(url.path): \(error.localizedDescription)")
+            throw readError(url, error)
         }
+    }
+
+    private func readError(_ url: URL, _ error: any Error) -> BoardError {
+        BoardError("OpenBoard can't read \(shown(url)): \(error.localizedDescription)", kind: .unreadableFile)
+    }
+
+    /// The path as a message gives it, without the home folder's name in it.
+    private func shown(_ url: URL) -> String {
+        let path = url.path
+        return path == home || path.hasPrefix(home + "/") ? "~" + path.dropFirst(home.count) : path
     }
 
     /// The lock is on a file of its own, because saving replaces the library's file. The system drops it if a process dies.
     private func locked<Value>(_ body: () throws -> Value) throws -> Value {
         let descriptor = open(folder.appending(path: "Library.lock").path, O_CREAT | O_RDWR | O_CLOEXEC, 0o600)
-        guard descriptor >= 0 else { throw BoardError("OpenBoard can't write to \(folder.path).") }
+        guard descriptor >= 0 else { throw BoardError("OpenBoard can't write to \(shown(folder)).") }
         defer { close(descriptor) }
         while flock(descriptor, LOCK_EX) != 0 {
             guard errno == EINTR else { throw BoardError("OpenBoard can't lock its data file.") }

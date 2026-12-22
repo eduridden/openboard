@@ -20,6 +20,14 @@ private let sentNames = [
     Sent(name: "two\nlines", recorded: "two lines"),
     Sent(name: "The User", recorded: Tools.standIn),
     Sent(name: " the\u{200B}  user ", recorded: Tools.standIn),
+    // Names that would look blank: no letter and no digit.
+    Sent(name: "\u{2800}", recorded: Tools.standIn),
+    Sent(name: "\u{301}", recorded: Tools.standIn),
+    Sent(name: "\u{E000}", recorded: Tools.standIn),
+    // One letter or digit is enough, in any script, and its marks stay with it.
+    Sent(name: "Zoe\u{301}", recorded: "Zoe\u{301}"),
+    Sent(name: "\u{4EE3}\u{7406}", recorded: "\u{4EE3}\u{7406}"),
+    Sent(name: "7", recorded: "7"),
 ]
 
 /// One agent's connection to a server.

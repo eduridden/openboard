@@ -136,37 +136,58 @@ Return must never delete.
     **Expect:** nothing is deleted.
 46. Add a link and an image as in steps 8 and 9, choose **Remove** on each and press Return.
     **Expect:** nothing is removed.
+47. On the board, open the `Test 2` lane's **Lane Options** menu, choose **Delete Lane** and press Return.
+    **Expect:** the lane is not deleted.
 
 ## Refusal: the last lane
 
-47. Open the project **Personal Website** and delete its lanes until one is left.
+48. Open the project **Personal Website** and delete its lanes until one is left.
     **Expect:** items move to a neighbouring lane each time.
-48. Open that lane's **Lane Options** menu.
+49. Open that lane's **Lane Options** menu.
     **Expect:** **Delete Lane** is disabled.
-49. Open **Project Settings…**, **Lanes**.
+50. Open **Project Settings…**, **Lanes**.
     **Expect:** the minus icon is disabled.
 
 ## Setting off
 
 Return to **OpenBoard App** for these.
 
-50. Turn **Ask before deleting** off in **Settings…**.
+51. Turn **Ask before deleting** off in **Settings…**.
     **Expect:** the toggle is off.
-51. In **Show Archived Items…**, choose the trash icon on an item (archive one first if none is left).
+52. In **Show Archived Items…**, choose the trash icon on an item (archive one first if none is left).
     **Expect:** it goes at once, with no question.
-52. Choose **Remove** on a link.
+53. Choose **Remove** on a link.
     **Expect:** it goes at once.
-53. Choose **Remove** on an image.
+54. Choose **Remove** on an image.
     **Expect:** it goes at once.
-54. In **Project Settings…**, **Lanes**, choose a minus icon.
+55. In **Project Settings…**, **Lanes**, choose a minus icon.
     **Expect:** the lane goes at once.
-55. On **Labels**, choose a minus icon.
+56. On **Labels**, choose a minus icon.
     **Expect:** the label goes at once.
-56. On **Modules**, choose a minus icon.
+57. On **Modules**, choose a minus icon.
     **Expect:** the module goes at once.
-57. On the board, choose **Delete Lane** in a lane's **Lane Options** menu.
+58. On the board, choose **Delete Lane** in a lane's **Lane Options** menu.
     **Expect:** the lane goes at once.
-58. Put **Ask before deleting** back as noted in step 5.
+
+## Setting never set
+
+A setting that was never set must count as on.
+
+59. Press ⌘Q.
+    **Expect:** the app quits.
+60. In the same terminal, run `defaults delete local.openboard.native asksBeforeDeleting`.
+    **Expect:** no output.
+61. Run `OPENBOARD_DATA="$data" dist/OpenBoard.app/Contents/MacOS/OpenBoard`.
+    **Expect:** the sample projects show.
+62. Open **Settings…**.
+    **Expect:** **Ask before deleting** is on.
+63. Close Settings. Open the **Project Settings…** of **OpenBoard App** and, on **Labels**, add a label named `Never set`.
+    **Expect:** it is listed.
+64. Choose the minus icon on `Never set`.
+    **Expect:** `Delete the label “Never set”?` shows.
+65. Choose **Cancel**, then **Done**.
+    **Expect:** the sheet closes.
+66. Put **Ask before deleting** back as noted in step 5.
     **Expect:** it is as you found it.
 
 ## Result
