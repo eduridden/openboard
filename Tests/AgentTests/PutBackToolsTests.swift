@@ -48,7 +48,7 @@ private func meaning(_ library: Library) -> [[String]] {
 
 /// Renames, reorders, changes a status to and from Done, and removes To Do, with its live and archived items.
 private let reshaped: JSONValue = ["project": "ACT", "lanes": [
-    ["name": "In Progress", "status": "done"], ["name": "Backlog", "status": "backlog"], ["name": "Done", "status": "doing"],
+    ["name": "In Progress", "status": "done"], ["name": "Later", "status": "backlog"], ["name": "Done", "status": "doing"],
 ]]
 
 @Suite struct PuttingBackToolChanges {
@@ -59,6 +59,7 @@ private let reshaped: JSONValue = ["project": "ACT", "lanes": [
         try board.call("set_lanes", reshaped)
         #expect(try meaning(board.library) != before)
         let record = try #require(board.library.boardHistory.last)
+        #expect(record.summary.localizedCaseInsensitiveContains("renamed lane “Backlog” to “Later”"))
         try board.putBack(record)
         #expect(try meaning(board.library) == before)
         #expect(throws: BoardError.self) { try board.putBack(record) }

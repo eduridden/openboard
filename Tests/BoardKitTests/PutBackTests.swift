@@ -399,6 +399,47 @@ private func revisions<Value>(_ record: BoardChange) -> [BoardChange.Revision<Va
         site.library.refusal(site.library.newest)
     }
 
+    @Test func aPaddedNameIsStillTaken() throws {
+        var site = try Site()
+        let tag = site.tag
+        site.library.acting(as: "claude-code") { $0.deleteTag(tag.id) }
+        var labels: [BoardChange.Revision<BoardKit.Tag>] = revisions(site.library.newest)
+        labels[0].old?.name = " bug "
+        site.library.boardHistory[0].content = .labels(labels)
+        try site.library.addTag(to: site.project.id, name: "Bug", color: "blue")
+        site.library.refusal(site.library.newest)
+    }
+
+    @Test func aCreatedOneInAnotherProjectIsRefused() throws {
+        var (site, _, _) = try creations()
+        let other = try site.library.addProject(name: "Other")
+        var tags: [BoardChange.Revision<BoardKit.Tag>] = revisions(site.library.boardHistory[0])
+        var groups: [BoardChange.Revision<Module>] = revisions(site.library.boardHistory[1])
+        tags[0].new?.projectID = other.id
+        groups[0].new?.projectID = other.id
+        site.library.boardHistory[0].content = .labels(tags)
+        site.library.boardHistory[1].content = .modules(groups)
+        for record in site.library.boardHistory { site.library.refusal(record) }
+    }
+
+    @Test func aRecordThatHoldsNoChangeIsRefused() throws {
+        var site = try Site()
+        try site.rename()
+        let lanes = site.library.meaning(of: site.project.id)
+        let contents: [BoardChange.Content] = [
+            .lanes(old: lanes, new: lanes, items: []),
+            .labels([.init(old: site.tag, new: site.tag)]),
+            .modules([.init(old: site.module, new: site.module)]),
+            .labels([]),
+            .modules([]),
+            .project(name: "Site", wasArchived: false, archived: false),
+        ]
+        for content in contents {
+            site.library.boardHistory[0].content = content
+            site.library.refusal(site.library.newest)
+        }
+    }
+
     @Test(arguments: ["different ids", "other project", "id used elsewhere", "same id twice", "no name"])
     func aCraftedLabelOrModuleRecordIsRefused(_ fault: String) throws {
         var (site, _, _) = try creations()
@@ -542,7 +583,7 @@ private func revisions<Value>(_ record: BoardChange) -> [BoardChange.Revision<Va
         var site = try Site()
         try site.rename(to: "x\n\u{202E}y")
         #expect(site.library.newest.summary.contains("“x y”"))
-        try site.library.acting(as: "claude-code") { try $0.addProject(name: "Other") }
+        _ = try site.library.acting(as: "claude-code") { try $0.addProject(name: "Other") }
         site.library.boardHistory[1].content = .labels([.init(old: nil, new: BoardKit.Tag(
             projectID: site.project.id, name: "\u{202E}\n", color: "red", sortOrder: 0))])
         #expect(site.library.newest.removes == ["(no visible name)"])

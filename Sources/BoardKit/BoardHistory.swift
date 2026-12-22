@@ -296,6 +296,14 @@ extension Library {
         guard let project = projects.firstIndex(where: { $0.id == record.projectID }) else {
             throw BoardError("That project is gone.")
         }
+        // A real record always holds a change. One that doesn't could be "put back" again and again.
+        let holdsAChange = switch record.content {
+        case let .project(_, wasArchived, archived): wasArchived != archived
+        case let .lanes(old, new, _): old != new
+        case let .labels(labels): !labels.isEmpty && labels.allSatisfy { $0.old != $0.new }
+        case let .modules(modules): !modules.isEmpty && modules.allSatisfy { $0.old != $0.new }
+        }
+        guard holdsAChange else { throw BoardError("This record holds no change to put back.") }
         // All of it or none of it.
         var next = self
         next.actor = ""
@@ -441,8 +449,9 @@ extension Library {
             throw BoardError("Items still carry the label “\(name)”. Take it off them first.")
         }
         // Names are checked at the end, so two that swapped can swap back.
-        let count = Dictionary(result.filter { $0.projectID == projectID }.map { ($0.name.lowercased(), 1) }, uniquingKeysWith: +)
-        for old in revisions.compactMap(\.old) where count[old.name.lowercased(), default: 0] > 1 {
+        func key(_ tag: Tag) -> String { tag.name.trimmed.lowercased() }
+        let count = Dictionary(result.filter { $0.projectID == projectID }.map { (key($0), 1) }, uniquingKeysWith: +)
+        for old in revisions.compactMap(\.old) where count[key(old), default: 0] > 1 {
             throw BoardError("This project has another label called “\(BoardChange.shown(old.name))” now.")
         }
         tags = result
