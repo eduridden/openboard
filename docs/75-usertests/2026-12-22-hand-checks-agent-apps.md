@@ -7,7 +7,7 @@
 - **You make every change to an app's settings.** No agent does it.
 - **Those settings files may hold keys.** Do not copy, paste or commit anything in them but the lines this script names.
 - **Make no change to the board until step 13 passes in all three apps.** A mistyped setting can point the sample server at the real board.
-- Stop other agent work first. You will quit the Claude desktop app, and while the test runs its Code sessions cannot reach your real board.
+- Stop other agent work first, and start none until Clean up is done. You will quit the Claude desktop app. Its Code tab also loads Claude Code's saved servers, your real entry among them, so use only **Chat** there.
 
 ## Settings syntax: where it was checked
 
@@ -60,7 +60,8 @@ The real entry is the one whose `command` ends in `openboard-mcp`, usually named
 9. Add `"disabled": true` to the real entry, add the same `openboard-sample` entry as in step 7, and save. If there is no real entry, only add the sample one. If the real one was already disabled, write that down.
    **Expect:** one entry disabled, one new.
 10. Quit the Claude desktop app and Antigravity (⌘Q), then open both again.
-    **Expect:** in each, `openboard-sample` is connected. The real entry is off or fails to start.
+    Then look at each app's server list. Desktop: the add button in the message box, Connectors, Manage connectors. Antigravity: Plugins > Installed > MCP Servers.
+    **Expect:** in each, `openboard-sample` is connected and no other OpenBoard server is. The real entry is off or fails to start. **If any other OpenBoard server is connected, stop and go to Clean up.**
 11. Claude Code: in a second Terminal window, run `cd` to the sample folder (the second path from step 3), then `claude --strict-mcp-config --mcp-config mcp.json`, and type `/mcp`.
     **Expect:** `openboard-sample` is connected and no other OpenBoard server is listed. The flag skips your saved servers for this session only, so nothing needs turning off.
 
@@ -86,7 +87,7 @@ Run steps 14 to 24 once in each app, with its row:
 14. Send `On openboard-sample, read <Read> and tell me its title.`
     **Expect:** it matches the card on the board.
 15. Send `On openboard-sample, claim <Work on>, then append the note "hand check".`
-    **Expect:** on the board, the card is in the lane in the last column and shows the agent's name.
+    **Expect:** on the board, the card is in the lane named in your row's last column and shows the agent's name.
 16. In OpenBoard, open the project, click the card and choose **History** (⌥⌘I shows the inspector).
     **Expect:** entries for the agent, the status and "Edited notes", each "by" the same name. It is not empty, "the user" or "unnamed agent". Write the name down: what each app sends is not verified.
 17. Send `On openboard-sample, use set_lanes on <Project>: add a lane named Check with status doing, just before Done. Keep every other lane's name, status and order.`
@@ -106,7 +107,7 @@ Steps 18 to 21 are written from the [design of that window](../60-plans/2026-12-
 
 22. Send `On openboard-sample, delete <Delete>.`
     **Expect:** the card leaves the board. The agent says it was archived, not deleted.
-23. In OpenBoard choose Project > **Show Archived Items…**.
+23. Click the main OpenBoard window, then choose Project > **Show Archived Items…**.
     **Expect:** the item is listed.
 24. Choose **Restore** beside it, then **Done**, click its card and choose **History**.
     **Expect:** the card is back. "Archived" is "by" the agent's name. "Restored", above it, has no name, because you did it.

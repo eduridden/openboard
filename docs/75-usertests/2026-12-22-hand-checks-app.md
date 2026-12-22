@@ -51,8 +51,8 @@ The app's settings are shared with your everyday copy.
     **Expect:** a **Completed** date shows.
 11. Drag OB-12 back to **In Progress**.
     **Expect:** it moves, and **Completed** is gone from the inspector.
-12. Hold ⌘ and click OB-14, then OB-15.
-    **Expect:** both cards show as selected.
+12. Click OB-14, then hold ⌘ and click OB-15.
+    **Expect:** those two cards, and no other, show as selected.
 13. Drag one of the two into **In Progress**.
     **Expect:** both move. This is to be proven: if only one moves, fail this step and write down which.
 14. Press ⌘Z.
@@ -110,19 +110,19 @@ Notes are saved a second after typing stops. Type the quoted words exactly.
 
 32. Click OB-10, click **Add notes…** and type `first line`.
     **Expect:** the editor holds `first line`.
-33. Press Return, type `typed then left` and at once press ⌘Tab to Terminal.
-    **Expect:** Terminal is in front.
-34. Wait three seconds, then run `note 'agent line one'`.
-    **Expect:** one line of JSON. Its `notes` holds `first line`, `typed then left` and `agent line one`, each once.
-35. Press ⌘Tab back to OpenBoard.
-    **Expect:** the same three, each once, in that order. If the editor closed, the formatted notes show them.
+33. Press ⌘Tab to Terminal and type `note 'agent line one'`, **without** pressing Return.
+    **Expect:** the command waits at the prompt.
+34. Press ⌘Tab to OpenBoard and click **Edit** if it shows. Click at the end of the notes, press Return, type `typed then left`, then press ⌘Tab and Return at once, within a second.
+    **Expect:** Terminal answers with one line of JSON.
+35. Wait three seconds, then press ⌘Tab back to OpenBoard.
+    **Expect:** the notes hold `first line`, `typed then left` and `agent line one`, each once, in that order. If the editor closed, the formatted notes show them.
 36. Press ⌘Tab to Terminal and run `(sleep 8; note 'agent line two' >/dev/null) &`.
     **Expect:** a job number is printed.
 37. Go back to OpenBoard, click **Edit** if it shows, click at the end of the notes, press Return and type `busy` over and over, never pausing for a second, for about 15 seconds. Then, without pausing, press ⌘Tab to Terminal.
     **Expect:** no alert. Write down where the cursor went when the agent's line arrived.
-38. Wait three seconds, then run `note 'agent line three'`.
-    **Expect:** the `notes` in the answer hold `first line`, `typed then left`, `agent line one`, `agent line two`, `agent line three` and every `busy` you typed. No line is repeated or cut.
-39. Go back to OpenBoard, press ⌘Q, then run the last line under Start again and open OB-10.
+38. Wait three seconds, then press ⌘Tab back to OpenBoard.
+    **Expect:** the notes hold the three lines from step 35, `agent line two` and every `busy` you typed. Nothing is repeated or cut.
+39. Press ⌘Q, then run the last line under Start again and open OB-10.
     **Expect:** the same text.
 
 ## Clean up
