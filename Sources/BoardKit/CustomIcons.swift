@@ -29,8 +29,8 @@ extension Store {
             .sorted { CustomIcon.name(of: $0).localizedStandardCompare(CustomIcon.name(of: $1)) == .orderedAscending }
     }
 
-    /// The file for a project's icon, or nil when it isn't a custom one or its file is gone.
-    public func file(forIcon icon: String) -> URL? {
-        customIcons().first { CustomIcon.icon(for: $0) == icon }
+    /// The files by the text a project keeps, so a stored icon is looked up and never made into a path.
+    public func customIconFiles() -> [String: URL] {
+        Dictionary(customIcons().map { (CustomIcon.icon(for: $0), $0) }) { first, _ in first }
     }
 }

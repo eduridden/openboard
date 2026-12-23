@@ -19,16 +19,17 @@ struct CustomIconTests {
     @Test func findsTheFileForAStoredIcon() throws {
         let store = try store(with: ["Paper Kite.svg"])
         defer { try? FileManager.default.removeItem(at: store.folder) }
-        #expect(store.file(forIcon: "custom:Paper Kite")?.lastPathComponent == "Paper Kite.svg")
-        #expect(store.file(forIcon: "custom:Gone") == nil)
-        #expect(store.file(forIcon: "Paper Kite") == nil)
+        let files = store.customIconFiles()
+        #expect(files["custom:Paper Kite"]?.lastPathComponent == "Paper Kite.svg")
+        #expect(files["custom:Gone"] == nil)
+        #expect(files["Paper Kite"] == nil)
     }
 
     @Test func aStoredIconNeverReachesOutsideTheFolder() throws {
         let store = try store(with: [])
         defer { try? FileManager.default.removeItem(at: store.folder) }
         try Data("<svg/>".utf8).write(to: store.folder.appending(path: "outside.svg"))
-        #expect(store.file(forIcon: "custom:../outside") == nil)
+        #expect(store.customIconFiles()["custom:../outside"] == nil)
     }
 
     @Test func noFolderMeansNoIcons() {

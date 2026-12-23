@@ -28,7 +28,7 @@ struct IconView: View {
     }
 }
 
-/// The pictures for the user's own icons, read once. The icon picker reads them again each time it opens.
+/// The pictures for the user's own icons, kept once read. The icon picker reads them again each time it appears.
 enum CustomIconImages {
     private static var cache: [String: NSImage]?
 
@@ -39,11 +39,11 @@ enum CustomIconImages {
     @discardableResult
     static func reload() -> [String: NSImage] {
         var images: [String: NSImage] = [:]
-        for file in Store.standard.customIcons() {
+        for (icon, file) in Store.standard.customIconFiles() {
             guard let image = NSImage(contentsOf: file), image.isValid else { continue }
             // Only its shape is used, so it takes the color around it.
             image.isTemplate = true
-            images[CustomIcon.icon(for: file)] = image
+            images[icon] = image
         }
         cache = images
         return images

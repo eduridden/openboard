@@ -52,9 +52,8 @@ private struct LookSection: View {
         "doc.text", "chart.bar", "lightbulb", "flag", "person.2", "building.columns", "brain", "sparkles", "calendar",
     ]
 
-    /// The user's own icons, read when the form opens.
-    @ViewState private var custom = CustomIconImages.reload().keys
-        .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    /// The user's own icons, read when the form appears.
+    @ViewState private var custom: [String] = []
 
     var body: some View {
         Section("Colors") {
@@ -102,6 +101,9 @@ private struct LookSection: View {
                     .help(CustomIcon.isCustom(symbol) ? CustomIcon.name(ofIcon: symbol) : "")
                     .accessibilityAddTraits(icon == symbol ? .isSelected : [])
                 }
+            }
+            .onAppear {
+                custom = CustomIconImages.reload().keys.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
             }
             Button("Show Icons Folder") {
                 try? FileManager.default.createDirectory(at: Store.standard.icons, withIntermediateDirectories: true)
