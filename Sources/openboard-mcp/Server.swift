@@ -85,8 +85,10 @@ final class Server {
                 fields = ["content": .array(try tools.call(tool, params["arguments"] ?? [:]))]
             } catch {
                 var text = error.localizedDescription
-                if (error as? BoardError)?.kind == .unreadableFile {
-                    text += " Tell the user. Don't open or change the file yourself."
+                switch (error as? BoardError)?.kind {
+                case .unreadableFile: text += " Tell the user. Don't open or change the file yourself."
+                case .missingFile: text += " Tell the user. Don't create, move or restore any file yourself."
+                default: break
                 }
                 fields = ["content": [["type": "text", "text": .string(text)]], "isError": true]
             }

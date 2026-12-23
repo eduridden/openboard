@@ -2,7 +2,7 @@ import Foundation
 
 public struct BoardError: LocalizedError, Equatable {
     /// An ordinary refusal, or why a data file couldn't be read.
-    public enum Kind: Sendable { case refusal, newerFormat, damagedFile, unreadableFile }
+    public enum Kind: Sendable { case refusal, newerFormat, damagedFile, unreadableFile, missingFile }
 
     public let message: String
     public let kind: Kind

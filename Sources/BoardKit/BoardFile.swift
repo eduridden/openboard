@@ -64,7 +64,7 @@ struct BoardFile: Codable {
 
 /// Why the data file couldn't be loaded, and what to tell the user to do about it.
 public struct LoadFailure: Equatable, Sendable {
-    public enum Kind: Sendable { case newer, damaged, other }
+    public enum Kind: Sendable { case newer, damaged, missing, other }
 
     public let kind: Kind
     public let message: String
@@ -74,6 +74,7 @@ public struct LoadFailure: Equatable, Sendable {
         kind = switch (error as? BoardError)?.kind {
         case .newerFormat: .newer
         case .damagedFile: .damaged
+        case .missingFile: .missing
         default: error is DecodingError ? .damaged : .other
         }
         message = error.localizedDescription
@@ -83,6 +84,9 @@ public struct LoadFailure: Equatable, Sendable {
             "This board was saved by a newer OpenBoard. The file hasn't been changed. Quit this copy and open the newer one."
         case .damaged:
             "The file hasn't been changed. Put back a copy from the Backups folder, then open OpenBoard again."
+        case .missing:
+            // The message itself says how to put a backup back and how to start afresh.
+            "OpenBoard won't start an empty board over one that was here."
         case .other:
             "The file hasn't been changed."
         }
@@ -174,6 +178,8 @@ extension Library {
     }
 
     private static let largestNumber = 1_000_000_000
+    /// In the year 9999, the last a date can be written in.
+    private static let latestTime: Int64 = 253_402_000_000_000
 
     /// Fixes what an old or hand-edited file can get wrong, so the rest of the app can rely on it: every project
     /// has a key of its own and a lane, every item is in a lane of its project, and nothing points at a missing thing.
@@ -201,6 +207,7 @@ extension Library {
         for index in pins.indices { limit(&pins[index].sortOrder) }
         for index in items.indices where items[index].number > Self.largestNumber { items[index].number = 0 }
         retiredNumbers = retiredNumbers.filter { $0.value <= Self.largestNumber }
+        limitTimes()
 
         for index in projects.indices {
             let project = projects[index]
@@ -239,6 +246,29 @@ extension Library {
                 items[index].number = number
                 used[item.projectID, default: []].insert(number)
             }
+        }
+    }
+
+    /// Times get subtracted from now, and one near the smallest there is would crash the app.
+    private mutating func limitTimes() {
+        func limited(_ time: Int64) -> Int64 { min(max(time, 0), Self.latestTime) }
+        for index in projects.indices { projects[index].createdAt = limited(projects[index].createdAt) }
+        for index in items.indices {
+            items[index].createdAt = limited(items[index].createdAt)
+            items[index].completedAt = items[index].completedAt.map(limited)
+            items[index].archivedAt = items[index].archivedAt.map(limited)
+            for link in items[index].links.indices { items[index].links[link].createdAt = limited(items[index].links[link].createdAt) }
+            for image in items[index].images.indices { items[index].images[image].createdAt = limited(items[index].images[image].createdAt) }
+        }
+        for index in history.indices { history[index].at = limited(history[index].at) }
+        for index in boardHistory.indices {
+            boardHistory[index].at = limited(boardHistory[index].at)
+            guard case .lanes(let old, let new, var changes) = boardHistory[index].content else { continue }
+            for change in changes.indices {
+                changes[change].before.completedAt = changes[change].before.completedAt.map(limited)
+                changes[change].after.completedAt = changes[change].after.completedAt.map(limited)
+            }
+            boardHistory[index].content = .lanes(old: old, new: new, items: changes)
         }
     }
 }
