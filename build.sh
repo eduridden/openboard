@@ -76,13 +76,20 @@ if (( sample )); then
       echo "Refusing: the sample data folder is, or holds, or is inside the real data folder." >&2; exit 1
     fi
   done
-  # An existing folder is used only if it is empty or holds this script's own marker.
-  if [[ -e $sample_folder ]]; then
-    if [[ ! -d $sample_folder ]]; then echo "Refusing: dist/sample-data is not a folder." >&2; exit 1; fi
-    if [[ ! -e $sample_folder/$marker && -n $(ls -A "$sample_folder") ]]; then
-      echo "Refusing: dist/sample-data has files in it and no sample marker. Move it away first." >&2; exit 1
+  # An existing folder is used only if it is empty or holds this script's own marker. Looked at again before the
+  # seeding, because the build in between takes minutes.
+  check_sample_folder() {
+    if [[ -L dist || -L $sample_folder ]]; then
+      echo "Refusing: dist or dist/sample-data is a symbolic link." >&2; exit 1
     fi
-  fi
+    if [[ -e $sample_folder ]]; then
+      if [[ ! -d $sample_folder ]]; then echo "Refusing: dist/sample-data is not a folder." >&2; exit 1; fi
+      if [[ ! -e $sample_folder/$marker && -n $(ls -A "$sample_folder") ]]; then
+        echo "Refusing: dist/sample-data has files in it and no sample marker. Move it away first." >&2; exit 1
+      fi
+    fi
+  }
+  check_sample_folder
 fi
 
 # What the actions need. Which of the three is missing goes in the closing line.
@@ -195,6 +202,7 @@ if ! out=$(codesign --verify --deep --strict "$new" 2>&1); then echo "The signat
 if (( sample )); then
   # Seeded only now, in a folder that is empty or holds this script's marker, with a copy made beside the file and
   # renamed. The folder itself is never deleted.
+  check_sample_folder
   mkdir -p "$sample_folder"
   touch "$sample_folder/$marker"
   cp Tests/BoardKitTests/Fixtures/sample-data.json "$sample_folder/.Library.json.new"

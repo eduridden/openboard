@@ -16,9 +16,11 @@ public enum BoardActions {
         /// The agent that claimed it, or empty.
         public let claimedBy: String
 
-        /// The line a shortcut passes on.
+        /// The line a shortcut passes on. Each name from the board is in quote marks that nothing inside it can close,
+        /// so a title can't pass for the lane or the claim.
         public var text: String {
-            "\(reference) \(title) (\(project), \(lane))" + (claimedBy.isEmpty ? "" : " claimed by \(claimedBy)")
+            "\(reference) \(quoted(title)) (\(quoted(project)), \(quoted(lane)))"
+                + (claimedBy.isEmpty ? "" : " claimed by \(quoted(claimedBy))")
         }
     }
 

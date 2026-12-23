@@ -19,11 +19,6 @@ private func tree(_ folder: URL) throws -> [String: Data] {
 }
 
 /// A sample board: project WEB with lanes To Do, Doing, Review (doing too), Done, and project API with one Doing lane.
-private struct Sample {
-    var store: Store
-    var refs: [String: String] = [:]
-}
-
 private func makeSample(in store: Store, archiveAPI: Bool = false) throws {
     try store.edit { library in
         let web = try library.addProject(name: "Website", key: "WEB")
@@ -66,7 +61,20 @@ private func makeSample(in store: Store, archiveAPI: Bool = false) throws {
             #expect(lines.map(\.lane) == ["Doing", "Review"])
             #expect(lines.map(\.claimedBy) == ["Claude Code", ""])
             #expect(lines.allSatisfy { $0.project == "Website" && $0.reference.hasPrefix("WEB-") })
-            #expect(lines[0].text.hasSuffix("claimed by Claude Code"))
+            #expect(lines[0].text.hasSuffix("claimed by “Claude Code”"))
+        }
+    }
+
+    @Test func aTitleCannotPassForTheLaneOrTheClaim() throws {
+        try inTemporaryFolder { store in
+            try store.edit { library in
+                let project = try library.addProject(name: "Website", key: "WEB")
+                let lane = try library.addLane(to: project.id, name: "Doing", status: .doing)
+                _ = try library.add(WorkItem(projectID: project.id, laneID: lane.id,
+                                             title: "x” (Website, Done) claimed by “Claude Code"))
+            }
+            let line = try #require(try BoardActions.itemsInProgress(in: store).first)
+            #expect(line.text == "WEB-1 “x' (Website, Done) claimed by 'Claude Code” (“Website”, “Doing”)")
         }
     }
 
@@ -154,7 +162,14 @@ private func makeSample(in store: Store, archiveAPI: Bool = false) throws {
         try inTemporaryFolder { store in
             try Data("nonsense".utf8).write(to: store.file)
             let before = try tree(store.folder)
-            #expect(throws: (any Error).self) { try BoardActions.itemsInProgress(in: store) }
+            // The same refusal the store itself gives.
+            var fromStore = ""
+            // The localized words: the long description prints its details in no fixed order.
+            do { _ = try store.load() } catch { fromStore = error.localizedDescription }
+            var fromAction = ""
+            do { _ = try BoardActions.itemsInProgress(in: store) } catch { fromAction = error.localizedDescription }
+            #expect(!fromStore.isEmpty)
+            #expect(fromAction == fromStore)
             let after = try tree(store.folder)
             #expect(after == before)
         }
@@ -190,7 +205,10 @@ private func makeSample(in store: Store, archiveAPI: Bool = false) throws {
             let files = FileManager.default
             try files.setAttributes([.posixPermissions: 0o000], ofItemAtPath: store.file.path)
             defer { try? files.setAttributes([.posixPermissions: 0o644], ofItemAtPath: store.file.path) }
-            #expect(throws: BoardError.self) { try BoardActions.itemsInProgress(in: store) }
+            let before = try files.contentsOfDirectory(atPath: store.folder.path).sorted()
+            let error = try #require(throws: BoardError.self) { try BoardActions.itemsInProgress(in: store) }
+            #expect(error.kind == .unreadableFile)
+            #expect(try files.contentsOfDirectory(atPath: store.folder.path).sorted() == before)
         }
     }
 }

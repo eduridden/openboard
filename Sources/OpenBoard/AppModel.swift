@@ -111,6 +111,9 @@ final class AppModel {
         let alert = NSAlert()
         alert.messageText = "OpenBoard Sample cannot start"
         alert.informativeText = message
+        // This runs before the app has finished starting, so it is brought forward, and the words are also logged.
+        FileHandle.standardError.write(Data("OpenBoard Sample cannot start: \(message)\n".utf8))
+        NSApplication.shared.activate()
         alert.runModal()
         exit(1)
     }

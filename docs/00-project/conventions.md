@@ -22,7 +22,7 @@ OpenBoard uses no keys, tokens or passwords, and none may live in a file inside 
 
 - **Language:** Swift 6.4, Swift 6 language mode. SwiftUI for the app.
 - **Package manager:** Swift Package Manager (`Package.swift`). There are no outside dependencies.
-- **Platform:** macOS 27 only, built with the Command Line Tools. Xcode is not used, so `@State`, `#Preview` and `@Entry` are not available; use `@ViewState` from `Sources/OpenBoard/Support.swift`.
+- **Platform:** macOS 27 only. The app builds with the Command Line Tools, so write no code that needs Xcode: `@State`, `#Preview` and `@Entry` are not available; use `@ViewState` from `Sources/OpenBoard/Support.swift`. Xcode is used for one build step, the data for Spotlight and Shortcuts actions, and later for the iPhone app. Without it the Mac app still builds, with no actions.
 - **Node.js** is needed only for the three scripts in `scripts/`. The app does not use it.
 
 | Command | What it does |
@@ -30,6 +30,8 @@ OpenBoard uses no keys, tokens or passwords, and none may live in a file inside 
 | `swift test` | Runs the tests: `BoardKitTests` for the data and `AgentTests` for the MCP server |
 | `./build.sh` | Runs the tests first and makes no app if one fails. Then builds `dist/OpenBoard.app` with an ad hoc signature (no developer identity, not notarised). If a later step fails, the app already there is left as it was |
 | `./build.sh --open` | Builds it, then opens it |
+| `./build.sh --actions` | Builds it with Spotlight and Shortcuts actions, signed with the Mac's Apple Development certificate. Needs Xcode. Off by default until the write actions pass their hand checks |
+| `./build.sh --sample` | Builds `dist/OpenBoard Sample.app`, a second app with actions that uses only sample data in `dist/sample-data`. For hand checks |
 
 - `swift build`, `swift test` and `./build.sh` start a sandbox of their own, so they fail inside another command sandbox. Run them outside it.
 - `dist/` is ignored by Git, but it must stay where it is: connected agents run the MCP server from inside `dist/OpenBoard.app`.
