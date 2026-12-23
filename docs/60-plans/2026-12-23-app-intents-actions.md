@@ -32,6 +32,8 @@ It saves clicks on the user's own board. It is a feature alongside the solid wor
 | 2. The user | The change is saved like the app saves, with no name. Simple, but a shell agent that runs a shortcut (see b) would look like Julian. |
 
 Why 1: `BoardChange.actor` is documented as never the user, and `acting(as:)` is built for a named actor. "Shortcuts" names the route, which is true for Julian's own use and for any other caller. It passes `Library.usableName` today. A test will pin that. An MCP agent can call itself "Shortcuts": names are self-declared, as for all agents.
+Option 1 includes one more rule: an MCP agent cannot take the name "Shortcuts". Without it, an agent can give itself that name and its changes look like a shortcut. The server refuses the name when an agent introduces itself; the app's own actions still use it. A test pins both.
+
 Blocks: the build of the write actions (wave 4). No north star change.
 
 ### (b) An agent with a shell can run a shortcut
@@ -66,6 +68,13 @@ What Apple's published pages say (read 2026-12-23):
 - [Apple newsroom, June 2026](https://apple.com/newsroom/2026/06/apple-introduces-siri-ai-a-profoundly-more-capable-and-personal-assistant/): Siri's personal context reaches third-party apps that work with Spotlight. The mechanism is not described.
 
 So it is **unproven** whether board text (item titles) leaves the Mac. Never-line 4 binds the apps, and the app would make no network call. Whether a system feature that sends text counts is Julian's call.
+
+Option 1 below lowers this risk but does not remove it:
+
+- Siri can run any **saved** shortcut by its name, with no phrases from the app.
+- Values typed into a saved shortcut (titles, item references) sync through the Shortcuts app's own iCloud, not through OpenBoard's CloudKit database.
+- The system may remember actions you run, with their values, for Siri suggestions (not proven).
+- A shortcut can pass the list to web or AI actions, if you build it that way.
 
 | Option | Effect |
 |---|---|
@@ -142,6 +151,23 @@ Decision record needed (after Julian answers): `docs/50-decisions/2026-12-23-app
 - **Not covered:** a locked or shared Mac. Whoever can run Spotlight on the Mac can run the actions. The same holds for the app.
 - **Real board:** nothing here touches it before Julian runs the real-app hand check (wave 4, last step).
 
+## Safety rules added by the threat model
+
+The security check of 2026-12-23 rated two risks High: the sample app can fall back to the real board, and the sample build can write to the real folder. These rules are required. Where one differs from the text above or below, the rule wins.
+
+| Rule | What the build must do | Checked by |
+|---|---|---|
+| S1 Sample app fails closed | Before it reads anything, an app with the sample bundle id quits with a message if its data folder is unset or is the real one (or a parent or child of it). The test is a pure function in BoardKit. Without it, a missed `LSEnvironment` makes the sample open the real board, and the app's start-up image clean-up runs on it. | `swift test`; AC-3 also needs proof that the sample content was shown, and that the real `Images` folder did not change |
+| S2 Safe seeding | `--sample` compares resolved paths (not text) before any write. It never deletes the sample folder, and overwrites `Library.json` only in a folder that holds its own marker file. The folder is not in `/tmp` or inside an app. `dist/OpenBoard.app` does not change, and the real app never gets `LSEnvironment`. | AC-8 |
+| S3 No early actions in the real app | Until the write hand checks (AC-20) pass, a plain `./build.sh` makes the app **without** actions. Actions need `./build.sh --actions`, used for proofs only. After AC-20, actions become the default, with `--no-actions` to leave them out. | AC-5, AC-6 |
+| S4 Signing | Use only an identity that starts `Apple Development:`. Never Developer ID or Distribution. Hold back `codesign`'s own error text and print a fixed message. Check the output of a failed run too. | AC-5 |
+| S5 Source guard | The guard also covers `BoardActions.swift`: every write goes through `acting(as:)`, and there is no delete. No logging calls and no donation calls in either place. | AC-17 |
+| S6 Hostile text | Tests put newlines, hidden direction marks and very long text into title, project, lane and claim name, and each comes out as one safe line. A claimed item is in the parity test. | AC-10, AC-14 |
+| S7 Pick by key | A project pick list passes the project key, not the name, so two projects with one name cannot be mixed up. | `swift test` |
+| S8 Say what is left | The cybersecurity docs get rows for: the name "Shortcuts", saved shortcuts that any caller can run, no limit on how many changes a script makes (the daily backup is the way back), text that leaves through system features, and the change from ad hoc to a Development signature. | AC-24 |
+
+If you choose "Always Allow" when macOS asks for the signing key, then every later `codesign` run, agents' builds included, can use the key with no prompt.
+
 ## Acceptance criteria
 
 `swift test` unless marked (hand) = Julian by hand, on the sample app, never the real board.
@@ -155,7 +181,7 @@ Decision record needed (after Julian answers): `docs/50-decisions/2026-12-23-app
 
 **Build (wave 2)**
 
-- **AC-5 (hand)** With Xcode and a certificate, `./build.sh` makes `dist/OpenBoard.app` with `Contents/Resources/Metadata.appintents`, with helper and app signed by the Development identity; `codesign --verify --deep --strict` passes. A grep of the build output for "Apple Development" and for a ten-character team ID finds nothing.
+- **AC-5 (hand)** With Xcode and a certificate, `./build.sh --actions` (rule S3) makes `dist/OpenBoard.app` with `Contents/Resources/Metadata.appintents`, with helper and app signed by the Development identity; `codesign --verify --deep --strict` passes. A grep of the build output for "Apple Development" and for a ten-character team ID finds nothing.
 - **AC-6 (hand)** `./build.sh --no-actions` makes an app like today's (ad hoc, no `Metadata.appintents`) and prints the one-line reason. Without the certificate or the tool, the plain build does the same.
 - **AC-7** The tests still run first and stop the build when one fails. A failed intent data step stops the build and leaves the app in `dist/` as it was.
 - **AC-8 (hand)** `./build.sh --sample` makes `dist/OpenBoard Sample.app` with another bundle id, `LSEnvironment` pointing to a seeded sample folder, and no helper. It refuses if the folder is the real one. `Resources/Info.plist` is unchanged (`git diff` empty).
@@ -207,7 +233,8 @@ No two tasks in a wave share a file. Each builder has its own worktree. The lead
 |---|---|---|---|---|
 | 1 | T1 | node-firebase-builder | throwaway app outside the repo; `docs/10-research/2026-12-23-app-intents-proofs.md` | Build the throwaway apps and the steps Julian runs for AC-1 to AC-4; write the note from his results. Installs on the Mac are Julian's. |
 | 1 | T2 | node-firebase-builder | `Sources/BoardKit/Names.swift` (new), `Sources/openboard-mcp/Names.swift` (remove), `Tests/AgentTests/QuotedNamesTests.swift` and any other test that names the moved helpers (import lines only) | Move the lookups (AC-9). |
-| 2 | T3 | node-firebase-builder | `build.sh` | Signing step, intent data step, `--no-actions`, `--sample` (AC-5 to AC-8). Uses T1's recipe. |
+| 2 | T3 | node-firebase-builder | `build.sh` | Signing step, intent data step, `--actions`, `--no-actions`, `--sample` (AC-5 to AC-8, rules S2 to S4). Uses T1's recipe. |
+| 2 | T10 | node-firebase-builder | `Sources/BoardKit/SampleGuard.swift` (new), `Tests/BoardKitTests/SampleGuardTests.swift` (new), `Sources/OpenBoard/OpenBoardApp.swift`, `Sources/OpenBoard/AppModel.swift` | The sample app fails closed (rule S1). |
 | 2 | T4 | node-firebase-builder | `Sources/BoardKit/BoardActions.swift` (new), `Tests/BoardKitTests/BoardActionsReadTests.swift` (new) | `itemsInProgress` and the name rule (AC-10, partly AC-16). |
 | 3 | T5 | node-firebase-builder | `Sources/OpenBoard/Intents/IntentStore.swift`, `ListInProgressIntent.swift` (new) | The read-only action (AC-19). |
 | 3 | T6 | test-engineer | `Tests/BoardKitTests/IntentSourceGuardTests.swift` (new) | The source guard and the no-network command (AC-17, AC-18). |
@@ -226,6 +253,7 @@ No two tasks in a wave share a file. Each builder has its own worktree. The lead
 | T1 | Proof apps and research note | 1 | see Waves | Julian's hand runs | to do | |
 | T2 | Move the name lookups to BoardKit | 1 | see Waves | none | to do | |
 | T3 | `build.sh`: signing, intent data, `--no-actions`, `--sample` | 2 | `build.sh` | T1 | to do | |
+| T10 | Sample app fails closed | 2 | see Waves | none | to do | |
 | T4 | `BoardActions`: list in progress | 2 | see Waves | T2 | to do | |
 | T5 | The read-only intent | 3 | see Waves | T3, T4 | to do | |
 | T6 | Source guard tests | 3 | see Waves | T5 started | to do | |
