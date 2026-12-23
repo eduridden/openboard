@@ -125,16 +125,29 @@ extension Store {
             guard let date = try? $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate else { return false }
             return date < Date.now.addingTimeInterval(-86_400)
         }
-        guard !old.isEmpty else { return }
-        var used = [String(decoding: library, as: UTF8.self)]
+        var unused = Dictionary(grouping: old, by: { $0.deletingPathExtension().lastPathComponent })
+            .filter { UUID(uuidString: $0.key) != nil }
+        guard !unused.isEmpty else { return }
+        Self.strikeOut(&unused, namedIn: library)
         for copy in copies where copy.pathExtension == "json" {
             // If a backup can't be read, there is no telling what it needs.
             guard let data = try? Data(contentsOf: copy) else { return }
-            used.append(String(decoding: data, as: UTF8.self))
+            Self.strikeOut(&unused, namedIn: data)
         }
-        for file in old {
-            let id = file.deletingPathExtension().lastPathComponent
-            if UUID(uuidString: id) != nil, !used.contains(where: { $0.contains(id) }) { try? files.removeItem(at: file) }
+        for file in unused.values.joined() { try? files.removeItem(at: file) }
+    }
+
+    /// Takes out of `ids` every one written anywhere in `data`. It reads the data once, however many ids there are:
+    /// searching for each in turn held the lock for many seconds.
+    private static func strikeOut(_ ids: inout [String: [URL]], namedIn data: Data) {
+        let dash = UInt8(ascii: "-")
+        data.withUnsafeBytes { (bytes: UnsafeRawBufferPointer) in
+            // An id is 36 characters, with dashes at these four places.
+            guard bytes.count >= 36 else { return }
+            for start in 0...(bytes.count - 36) where bytes[start + 8] == dash && bytes[start + 13] == dash
+                && bytes[start + 18] == dash && bytes[start + 23] == dash {
+                ids[String(decoding: bytes[start..<start + 36], as: UTF8.self)] = nil
+            }
         }
     }
 

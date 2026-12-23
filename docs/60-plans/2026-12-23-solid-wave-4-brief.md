@@ -110,7 +110,11 @@ The code is on `fix/solid-wave-4`, not yet merged to main. Tests were written fo
 
 **Residual, not fixed:**
 
-- Image clean-up holds the lock while it scans the backups. An agent's save waits meanwhile. How long was not measured.
+- Image clean-up holds the lock while it reads the backups, so a save waits meanwhile. Measured by the lead on sample data (2 MB board, 14 backups, 300 old images): the first build took 28 s in a debug build, because it searched every file once per image. It now reads each file once: 0.07 s in release, 4.5 s in debug. `OPENBOARD_MEASURE=1 swift test -c release -Xswiftc -enable-testing --filter ImageCleanupTiming`. No reviewer saw this last change.
+- No test ties the import preview to everything `merge` changes. The automated review found gaps there twice.
+- Asking again after the board changed rests on SwiftUI timing (steps 7 and 8 of the import hand script).
+- An archived item refused at claim says "Restore it first."; the other refusals name `restore_item`.
+- A deleted project's cycles stay on the board, so importing it again says it replaces a cycle nobody can see.
 - A put-back count in the Agent Changes window can be stale for a moment, until the next worked-out result arrives.
 - A project with a bad imported key (taken in another letter case, or not a usable key) cannot be archived by an agent, so `delete_project` is refused too.
 - No size limit on an import file or on an agent's input: the number is Julian's to set.
