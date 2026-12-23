@@ -1,6 +1,6 @@
 # Make it solid: clear the backlog in waves
 
-2026-12-22 · Status: accepted 2026-12-22 (Julian, with the lead's picks for D3, D6 and D7). Wave 1 is merged (69883c3) and Julian has completed its hand checks. Wave 2 is merged (ee9547d), and none of its hand scripts has been run
+2026-12-22 · Status: accepted 2026-12-22 (Julian, with the lead's picks for D3, D6 and D7). Wave 1 is merged (69883c3) and Julian has completed its hand checks. Wave 2 is merged (ee9547d), and none of its hand scripts has been run. Wave 3 is built on `fix/solid-wave-3` and not merged
 
 ## Goal
 
@@ -60,7 +60,7 @@ Julian's answers for wave 2 (2026-12-22, as relayed by the lead):
 - `Sources/BoardKit/`: `Store.swift`, `Library.swift`, `Models.swift`, `BoardFile.swift`, `Attachments.swift`, `Agents.swift`, `Markdown.swift`, `NotesDraft.swift` (new in wave 1), `BoardHistory.swift` (new in wave 2), `ProjectEdit.swift` (new in wave 3)
 - `Sources/openboard-mcp/`: `Tools.swift`, `Server.swift`, `Names.swift`
 - `Sources/OpenBoard/`: `RootView.swift`, `AppModel.swift`, `InspectorView.swift`, `ItemSheets.swift`, `AttachmentViews.swift`, `ProjectSheets.swift`, `OpenBoardApp.swift`, `BoardView.swift`, and `DeleteConfirmation.swift` and `NotesDrafts.swift` (both new in wave 1), `BoardHistoryView.swift` (new in wave 2)
-- `Tests/`: new files only, apart from `MarkdownTests.swift`, `ServerTests.swift` (edited by the wave 1 review fixes), `ActingTests.swift` and the format number in `AttachmentTests.swift` (both edited in wave 2), and the one test in `AttachmentTests.swift` that cannot fail today
+- `Tests/`: new files only, apart from `MarkdownTests.swift`, `ServerTests.swift` (edited by the wave 1 review fixes), `ActingTests.swift` and the format number in `AttachmentTests.swift` (both edited in wave 2), `BoardHistoryTests.swift` (edited in wave 3), and the one test in `AttachmentTests.swift` that cannot fail today
 - `build.sh`, `Resources/Info.plist`, `README.md`, `docs/`
 
 ## Done means
@@ -88,12 +88,12 @@ Julian's answers for wave 2 (2026-12-22, as relayed by the lead):
 | OBD-10 | Say so when an export leaves out an image. Builder B | 2 | `Attachments.swift`, `AppModel.swift`, new test file, a user test script | | merged ee9547d | c481658 |
 | OBD-15 (write) | Write the two hand-check scripts. Builder C | 2 | two files in `docs/75-usertests/` | | merged ee9547d | aa46523 |
 | OBD-29 | The Agent Changes window. Builder D | 2 | `BoardHistoryView.swift`, `OpenBoardApp.swift`, a decision record, a user test script | OBD-2 | merged ee9547d | b56ea85 |
-| OBD-9 | Clamp out-of-range times where a file is read. Builder A | 3 | `BoardFile.swift`, new test file | OBD-2 | proposed | |
-| OBD-25 | A missing board file with backups or images is not an empty board. Builder A | 3 | `Store.swift`, `BoardFile.swift`, `Library.swift`, `Server.swift`, `AppModel.swift` | OBD-1 | proposed | |
-| OBD-26 | Releasing another agent's claim needs `force`. Builder B | 3 | `Tools.swift` | | proposed | |
-| OBD-27, OBD-32 | An agent name cannot look like the user. The length cap waits for D1. Builder B | 3 | `BoardHistory.swift` | OBD-3 | proposed | |
-| OBD-30 | Menu commands act only from the main window. Builder C | 3 | `OpenBoardApp.swift`, `BoardHistoryView.swift`, `RootView.swift` | OBD-29 | proposed | |
-| OBD-22 | Settings sheets do not save an old copy; notes typed just before quitting are saved. Builder D | 3 | `ProjectSheets.swift`, `InspectorView.swift`, `ProjectEdit.swift` (new) | OBD-4, OBD-11 | proposed | |
+| OBD-9 | Clamp out-of-range times where a file is read. Builder A | 3 | `BoardFile.swift`, new test file, `BoardHistoryTests.swift` | OBD-2 | built, not merged | bea4c21 |
+| OBD-25 | A missing board file with backups or images is not an empty board. Builder A | 3 | `Store.swift`, `BoardFile.swift`, `Library.swift`, `Server.swift`, `AppModel.swift`, new test files, a decision record, a user test script | OBD-1 | built, not merged | bea4c21 |
+| OBD-26 | Releasing another agent's claim needs `force`. Builder B | 3 | `Tools.swift`, `Agents.swift`, new test file, a decision record, a user test script | | built, not merged | 8329b5d |
+| OBD-27, OBD-32 | An agent name cannot look like the user. The length cap waits for D1. Builder B | 3 | `BoardHistory.swift`, new test file | OBD-3 | built, not merged; the length cap is not done | 8329b5d |
+| OBD-30 | Menu commands act only from the main window. Builder C | 3 | `OpenBoardApp.swift`, `BoardHistoryView.swift`, `RootView.swift`, a user test script | OBD-29 | built, not merged | c44aada |
+| OBD-22 | Settings sheets do not save an old copy; notes typed just before quitting are saved. Builder D | 3 | `ProjectSheets.swift`, `InspectorView.swift`, `ProjectEdit.swift` (new), new test file, a user test script | OBD-4, OBD-11 | built, not merged | 08c6cff |
 | OBD-5 | Warn before an import replaces newer work | 4 | `BoardFile.swift`, `AppModel.swift`, new test file | OBD-2, OBD-10 | accepted | |
 | OBD-14 | The missing data-safety tests | 4 | new test files, `AttachmentTests.swift`, `Store.swift` only if a test needs a seam | OBD-1, OBD-2 | accepted | |
 | OBD-18 | Show an agent's link edit can be put back | 4 | new test file | OBD-2 | accepted | |
@@ -111,6 +111,8 @@ Wave 6 also holds the last full check on the final commit and the last install.
 Wave 1 is merged (69883c3). Julian has completed its hand checks (reported 2026-12-22); the scripts' result tables are not filled in. Its commit column shows each builder branch's last commit. The review follow-ups 193ff99 and 20676d2 came after. Files and departures are in the [wave 1 scope brief](2026-12-22-solid-wave-1-brief.md#as-built). The app was rebuilt from main (d0d67a8) on 2026-12-23.
 
 Wave 2 is merged (ee9547d). Julian reported testing passed (2026-12-23); the result tables are not filled in. Its commit column shows each builder branch's last commit; the test additions 64d283f and cdd066c came after. File owners are in the [wave 2 scope brief](2026-12-22-solid-wave-2-brief.md#file-ownership). Unlike step 4 above, builder A wrote the two security docs.
+
+Wave 3 is built on `fix/solid-wave-3` (bab81f4) and not merged. Its commit column shows each builder branch's last commit, and for builder A the follow-ups a89fb23 and bea4c21 on top of 68bf616. One departure from the brief's test plan: an existing test in `BoardHistoryTests.swift` now expects clamped times. `swift test` passed on bab81f4 (186 and 50 tests). None of its four hand scripts has been run. File owners are in the [wave 3 brief](2026-12-23-solid-wave-3-brief.md#design-and-file-ownership).
 
 Later follow-ups outside the module: the bugs OBD-25, 26, 27, 30 and 32 are in wave 3. The improvements OBD-28 and OBD-31 are in no wave.
 

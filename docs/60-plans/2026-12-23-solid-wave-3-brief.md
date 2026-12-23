@@ -1,6 +1,6 @@
 # Make it solid, wave 3: the backlog bugs
 
-2026-12-23 · Status: proposed (scope brief for wave 3 of the [accepted plan](2026-12-22-make-it-solid.md))
+2026-12-23 · Status: approved by Julian (2026-12-23); built on `fix/solid-wave-3`, not merged (scope brief for wave 3 of the [accepted plan](2026-12-22-make-it-solid.md))
 
 ## Outcome and why
 

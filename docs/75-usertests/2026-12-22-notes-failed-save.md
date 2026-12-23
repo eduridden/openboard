@@ -98,7 +98,7 @@ Use only this sample board. Run these as your own user, not as root.
 27. Delete the whole title, then click "Edit" in the Notes section.
     **Expect:** the old title comes back.
 
-Text that has not been saved is held in memory only: quitting the app loses it.
+Text that has not been saved is held in memory only. Quitting tries once to save the title and notes in the open inspector. Text that still can't be saved, and drafts for other cards, are lost.
 
 ## Clean up
 
