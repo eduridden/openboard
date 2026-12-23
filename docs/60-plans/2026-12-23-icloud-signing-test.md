@@ -1,6 +1,6 @@
 # Prove that iCloud signing works
 
-2026-12-23 · Status: proposed
+2026-12-23 · Status: accepted 2026-12-23 (Julian: "Yes, start", with Julian's own Apple team)
 
 ## Goal
 
