@@ -31,6 +31,20 @@ public enum BoardActions {
         }
     }
 
+    /// A project as a pick list holds it. The key is the value, so two projects with one name can't be mixed up.
+    public struct ProjectChoice: Equatable, Sendable {
+        public let key: String
+        /// The name on one line and cut, with the key, so the user can tell which project it is.
+        public let title: String
+    }
+
+    /// The active projects, in board order.
+    public static func projectChoices(in store: Store) throws -> [ProjectChoice] {
+        try store.load().library.activeProjects.map {
+            ProjectChoice(key: $0.key, title: "\(BoardChange.cut($0.name)) (\(BoardChange.cut($0.key)))")
+        }
+    }
+
     /// The items not archived that sit in an In Progress lane, in board order, for the named project (its key or its
     /// name) or, with none, for every active project. An unknown or archived project is refused with the real names.
     /// A missing, unreadable, damaged or newer board file is refused with the `Store` message.

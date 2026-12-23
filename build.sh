@@ -87,6 +87,9 @@ if (( sample )); then
       if [[ ! -e $sample_folder/$marker && -n $(ls -A "$sample_folder") ]]; then
         echo "Refusing: dist/sample-data has files in it and no sample marker. Move it away first." >&2; exit 1
       fi
+      if [[ -n $(find "$sample_folder" -type l) ]]; then
+        echo "Refusing: dist/sample-data holds a symbolic link. Move it away first." >&2; exit 1
+      fi
     fi
   }
   check_sample_folder

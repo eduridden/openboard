@@ -38,7 +38,7 @@ private struct ParityBoard {
                 let history = library.history.filter { $0.itemID == item.id }
                     .map { "\($0.field):\($0.old)>\($0.new)" }.sorted()
                 return "\(library.reference(item)) \(item.title) | \(item.notes) | \(lane) | \(item.status) | "
-                    + "\(item.archivedAt != nil) | \(history)"
+                    + "\(item.archivedAt != nil) | \(item.sortOrder) | \(history)"
             }
         }
     }

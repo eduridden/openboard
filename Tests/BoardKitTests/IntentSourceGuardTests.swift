@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import BoardKit
 
 // Source guards for the App Intents work (AC-17, AC-18, rule S5). They read source text only.
 // They hold both when Sources/OpenBoard/Intents/ is absent and when it is full.
@@ -57,6 +58,8 @@ private let bannedInBoardActions = ["delete", "Delete", "removeItem", "FileManag
 private func intentViolations(_ text: String, file: String) -> [String] {
     var found = bannedInIntents.filter { text.contains($0) }
     if file != intentStoreFile, text.contains("Store.standard") { found.append("Store.standard") }
+    // A store built by hand would skip the sample app's check.
+    if file != intentStoreFile, text.contains("Store(") { found.append("Store(") }
     found += bannedLoggingAndDonation.filter { text.contains($0) }
     if file != intentStoreFile, let range = text.range(of: "func perform(") {
         if !text[range.upperBound...].contains("BoardActions.") { found.append("perform without BoardActions") }
@@ -176,6 +179,20 @@ struct IntentSourceGuardTests {
                 .compactMap { $0.components(separatedBy: "\"").first }
             #expect(found == want.parameters, "\(fileName) @Parameter titles are \(found), expected \(want.parameters)")
         }
+    }
+
+    // Rule S1: how the sample guard is wired. Without these, deleting a call or changing the id leaves every test green.
+    @Test func theSampleGuardIsWired() throws {
+        let script = try String(contentsOf: root.appending(path: "build.sh"), encoding: .utf8)
+        #expect(script.contains("sample_id=\(SampleGuard.sampleBundleID)\n"), "build.sh and SampleGuard disagree on the id")
+        let intentStore = try code(root.appending(path: "Sources/OpenBoard/Intents/\(intentStoreFile)"))
+        let check = try #require(intentStore.range(of: "SampleGuard.check("))
+        let read = try #require(intentStore.range(of: "Store.standard"))
+        #expect(check.lowerBound < read.lowerBound, "IntentStore reads the store before the sample check")
+        let model = try code(root.appending(path: "Sources/OpenBoard/AppModel.swift"))
+        let initStart = try #require(model.range(of: "init() {"))
+        let first = model[initStart.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines)
+        #expect(first.hasPrefix("Self.refuseUnsafeSample()"), "AppModel.init must check the sample app first")
     }
 
     // AC-18: no outside dependency, and a network API only in sync code.

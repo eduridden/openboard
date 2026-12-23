@@ -213,11 +213,40 @@ private func refusal(_ body: () throws -> Void) -> String {
         try inTemporaryFolder { store in
             try contents.write(to: store.file)
             let before = try tree(store.folder)
+            let expected = refusal { _ = try store.load() }
+            #expect(!expected.isEmpty)
             for action in everyAction(store) {
-                let message = refusal(action)
-                #expect(!message.isEmpty)
+                #expect(refusal(action) == expected)
                 #expect(try tree(store.folder) == before)
             }
+        }
+    }
+
+    @Test func anUnreadableFile() throws {
+        try inTemporaryFolder { store in
+            try makeSample(in: store)
+            let contents = try Data(contentsOf: store.file)
+            try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: store.file.path)
+            defer { try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: store.file.path) }
+            let expected = refusal { _ = try store.load() }
+            #expect(!expected.isEmpty)
+            for action in everyAction(store) { #expect(refusal(action) == expected) }
+            try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: store.file.path)
+            #expect(try Data(contentsOf: store.file) == contents)
+        }
+    }
+
+    @Test func twoProjectsWithOneNameAreToldApartByKey() throws {
+        try inTemporaryFolder { store in
+            try store.edit { library in
+                _ = try library.addProject(name: "Twin", key: "ONE")
+                _ = try library.addProject(name: "Twin", key: "TWO")
+            }
+            let choices = try BoardActions.projectChoices(in: store)
+            #expect(choices.map(\.key) == ["ONE", "TWO"])
+            #expect(choices.map(\.title) == ["Twin (ONE)", "Twin (TWO)"])
+            let added = try BoardActions.addItem(project: "TWO", title: "x", in: store)
+            #expect(added.reference == "TWO-1")
         }
     }
 

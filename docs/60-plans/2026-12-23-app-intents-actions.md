@@ -132,7 +132,7 @@ The real app gets actions only after wave 3 passes on the sample.
 
 - **BoardKit `BoardActions`** (new file): plain Swift, takes a `Store`. `itemsInProgress(project:)`, `addItem(project:title:lane:notes:)`, `moveItem(_:to:)`, `archiveItem(_:)`. Writes use `store.edit { $0.acting(as: BoardActions.name) { … } }`, the same shape as `Tools.write`. The name constant holds what Julian picks in (a). It returns small value types (reference, title, project, lane, claimed by), flattened to one line with `BoardChange.shown` and cut with the existing display cut. No new input limit.
 - **Names move.** The name lookups (`project(named:)`, `item(named:)`, `lane(named:in:preferring:)`, `refuseIfArchived`, `quoted`, and the private `same` and `real`) move from `Sources/openboard-mcp/Names.swift` to `Sources/BoardKit/Names.swift` as `public`. The app target cannot import an executable target, so it could not call them. The MCP server keeps using them through `import BoardKit`. Text of every refusal stays word for word. Tests change only their `import` line.
-- **App target** `Sources/OpenBoard/Intents/` (new folder): thin `AppIntent` types that call `BoardActions` with `Store.standard`. Parameters are text (project name, item reference like `WEB-12`, lane name), not entities. "List in progress" answers with a list of text lines, so no `AppEntity` is needed. Project and lane names offer a pick list through `DynamicOptionsProvider`, text only. A refusal from `BoardActions` shows in the Shortcuts app as the same message the MCP tools give (including the real list of names).
+- **App target** `Sources/OpenBoard/Intents/` (new folder): thin `AppIntent` types that call `BoardActions` with `Store.standard`. Parameters are text (project name, item reference like `WEB-12`, lane name), not entities. "List in progress" answers with a list of text lines, so no `AppEntity` is needed. Projects offer a pick list through `DynamicOptionsProvider`, text only; a lane is typed (as built). A refusal from `BoardActions` shows in the Shortcuts app as the same message the MCP tools give (including the real list of names).
 - If the board file is missing, unreadable or newer, `Store` refuses and so does the action: nothing is written, the same message.
 - No `AppShortcutsProvider` (decision c, option 1).
 - An action runs inside the app, so a start by the system may open the main window. Checked by hand; not fixed in this plan unless it is a fault.
@@ -251,7 +251,13 @@ No two tasks in a wave share a file. Each builder has its own worktree. The lead
 
 **Lead writes at the end of each wave:** `docs/75-usertests/README.md`, `docs/60-plans/README.md` and `docs/README.md` (status, indexes), `docs/00-project/conventions.md` (wave 2), `docs/cybersecurity.md` and `docs/cybersecurity-controls.md` (wave 4), `docs/50-decisions/` record and README (wave 1, after Julian's answers), OpenBoard items. The lead also runs, after wave 4: the verify hook, the independent reviewer, the security assessor (`npm audit` has no subject: no Node lockfile; the reviewer checks `Package.swift` instead), the test engineer, the docs engineer, `code-simplifier`, then `swift test`, `./build.sh` and the secret scan on the final commit.
 
+## Before T11
+
+Third-party tools say they can run an installed app's actions directly, with no saved shortcut (seen in a web search on 2026-12-24, **not checked**). If so, the shell gap in decision (b) is wider than what was accepted. Check it by hand and ask Julian again before actions become the default.
+
 ## Tasks
+
+T1 to T10 and T12 are built on the branch `feat/app-intents` (2026-12-24); the status column below is the plan as written.
 
 | id | task | wave | files | deps | status | commit |
 |---|---|---|---|---|---|---|

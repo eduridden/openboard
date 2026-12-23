@@ -20,7 +20,7 @@ struct ListInProgressIntent: AppIntent {
     struct ProjectOptions: DynamicOptionsProvider {
         func results() async throws -> ItemCollection<String> {
             let items = IntentStore.projectChoices().map {
-                Item($0.key, title: LocalizedStringResource(stringLiteral: $0.name))
+                Item($0.key, title: "\($0.title)")
             }
             return ItemCollection(sections: [ItemSection(items: items)])
         }

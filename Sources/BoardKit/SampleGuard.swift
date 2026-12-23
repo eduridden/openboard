@@ -26,9 +26,12 @@ public enum SampleGuard {
         guard let dataFolder, !dataFolder.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return .refused("The sample app has no data folder of its own, so it will not open. Build it again with ./build.sh --sample.")
         }
-        let chosen = key(for: URL(filePath: dataFolder, directoryHint: .isDirectory, relativeTo: currentDirectory))
+        let folder = URL(filePath: dataFolder, directoryHint: .isDirectory, relativeTo: currentDirectory)
+        let chosen = key(for: folder)
         let real = key(for: realFolder)
-        if chosen.starts(with: real) || real.starts(with: chosen) {
+        // A link inside the sample folder could lead to the real board's files, which start-up clean-up would then touch.
+        let linksToReal = ["Library.json", "Images", "Backups"].contains { key(for: folder.appending(path: $0)).starts(with: real) }
+        if chosen.starts(with: real) || real.starts(with: chosen) || linksToReal {
             return .refused("The sample app's data folder is the real board's folder, or inside it or around it, so it will not open. Build it again with ./build.sh --sample.")
         }
         return .allowed

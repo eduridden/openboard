@@ -55,8 +55,8 @@ Make one shortcut in the Shortcuts app with the action "Add Item" and these valu
     **Expect:** a second "Hand test item" lands in the first lane, Backlog. Write its reference: `________`.
 15. Run it with the Project box `Nope`.
     **Expect:** a refusal in its own words that names the real projects. Not a general "the operation failed". No card is added.
-16. Run it with the Title box empty.
-    **Expect:** a refusal that says the title is blank. No card is added.
+16. Run it with only spaces in the Title box.
+    **Expect:** a refusal that says "Give the item a name." No card is added.
 
 ## Move Item, app open (AC-20)
 

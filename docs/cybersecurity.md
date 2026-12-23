@@ -75,7 +75,7 @@ Agents' changes to projects, lanes, labels and modules are kept in a second list
 
 - OpenBoard uses no keys, tokens or passwords.
 - `scripts/check-secrets.mjs` scans a commit for secrets, once `scripts/install-hooks.mjs` has installed its Git hook in the clone.
-- There is no build pipeline. `./build.sh` builds the app on the Mac with an ad hoc signature; with `--actions` or `--sample` it signs with the user's Apple Development identity, which is never printed or committed. It runs the tests first, makes no app if one fails, and replaces the old app last.
+- There is no build pipeline. `./build.sh` builds the app on the Mac with an ad hoc signature; with `--actions` or `--sample` it signs with the user's Apple Development identity, which is never printed or committed. When macOS asks for the signing key, "Always Allow" lets every later `codesign` run, agents' builds included, sign with it without asking; choose "Allow". It runs the tests first, makes no app if one fails, and replaces the old app last.
 
 ### 3.9 Source code and documentation
 
@@ -111,7 +111,7 @@ Not applicable in the usual sense: there is no go-live. Tests and live checks us
 | No. | Weakness | Severity | Status |
 |---|---|---|---|
 | W1 | `attach_image` copies any image file the Mac user can read onto the board, at an agent's request. The agent's app asks the user to approve the call; OpenBoard itself does not limit the folder. | Medium | Accepted by Julian, 2026-12-22. |
-| W2 | The app has an ad hoc signature: no developer identity, no hardened runtime, not notarised by Apple. Another Mac will warn before opening a copy. | Low | Open. Fits a personal tool. |
+| W2 | A plain build has an ad hoc signature, and a build with actions an Apple Development one. Neither has the hardened runtime or is notarised by Apple. Another Mac will warn before opening a copy. | Low | Open. Fits a personal tool. |
 | W3 | No outside security review has been done. | Low | Open. |
 | W4 | The data files are not encrypted by OpenBoard. | Low | Open. Relies on the Mac's disk encryption. |
 | W5 | A thing the user deletes cannot be brought back once an agent saves (scan H1). | High | Accepted by Julian, 2026-12-22: the user's delete is final. |
@@ -122,7 +122,6 @@ Not applicable in the usual sense: there is no go-live. Tests and live checks us
 | W10 | An agent's input has no size limit (scan M10, M11). A long heading or fence line no longer slows the reading of notes. | Medium | Partly closed (wave 1, 69883c3). The size limits wait for Julian's numbers. `board_history` has no cap either, and one lanes record holds every item it altered. |
 | W11 | Import replaces newer work without a preview (scan M8). The known crash from a hostile file, an extreme time (scan M12), is closed by clamping. The preview, and the check that the answer still fits the board, are built (wave 4, 42c8ef7). An import file has no size limit. A project with a bad imported key cannot be archived by an agent. | Medium | Partly closed (wave 3, d75c3e1); preview built (wave 4, 42c8ef7). |
 | W12 | The secret scan's Git hook is not installed in the working clone, and the scan can miss some secrets (scan M15). | Medium | Open. The check by eye before each commit is the control. |
-
 | W13 | An agent with a shell can run a saved shortcut, so it writes outside the MCP server and is recorded as `Shortcuts`, not under its own name. | Medium | Accepted by Julian, 2026-12-23 ("Yes, build it"): archive is the most it can do, and it is recorded and reversible. |
 | W14 | No limit on how many changes a script can make through actions. The daily backup is the way back. | Low | Open. The limits wait for Julian's numbers. |
 

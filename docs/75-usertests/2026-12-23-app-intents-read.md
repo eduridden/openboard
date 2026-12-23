@@ -58,7 +58,9 @@ Skip this part if the only checkout you have is one that agents run the server f
     **Expect:** the tests pass. The plain build ends with `Built without actions: not asked for, use --actions.` The second ends with `Built without actions: turned off with --no-actions.`
 19. Run `ls "dist/OpenBoard.app/Contents/Resources/Metadata.appintents"`.
     **Expect:** `No such file or directory`.
-20. Run `codesign -dv dist/OpenBoard.app 2>&1 | grep -i signature`.
+20. Open `dist/OpenBoard.app`, quit it, and search Spotlight for `List Items in Progress`.
+    **Expect:** no action named "OpenBoard" is offered, only the "OpenBoard Sample" one.
+    Then run `codesign -dv dist/OpenBoard.app 2>&1 | grep -i signature`.
     **Expect:** `Signature=adhoc`.
 
 ## Open the app once, then check the name (S9)
@@ -101,4 +103,4 @@ Skip this part if the only checkout you have is one that agents run the server f
 
 | Date | Tester | Pass or fail | Notes |
 |---|---|---|---|
-| | | | |
+| 2026-12-24 | Julian | Pass for the steps run | Ran: sample build (4), sample projects shown (22), list in Spotlight (24, 25), fail closed (17), list in Shortcuts with Project "Personal Website" (27 to 30). Not run: the other steps. The real board's date was not noted first, so step 33 could not be checked. |

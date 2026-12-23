@@ -21,8 +21,8 @@ nonisolated enum IntentStore {
 
     /// The active projects, for a pick list: the key is the value, the name is what is shown. A board that
     /// can't be read gives an empty list, and the action itself then says why when it runs.
-    static func projectChoices() -> [(key: String, name: String)] {
-        guard let store = try? open(), let library = try? store.load().library else { return [] }
-        return library.activeProjects.map { ($0.key, $0.name) }
+    static func projectChoices() -> [BoardActions.ProjectChoice] {
+        guard let store = try? open(), let choices = try? BoardActions.projectChoices(in: store) else { return [] }
+        return choices
     }
 }

@@ -58,6 +58,18 @@ import Testing
         #expect(!verdict(real.path, real: linkedReal).isAllowed)
     }
 
+    @Test func aLinkInsideTheSampleFolderDoesNotGetPast() throws {
+        let root = try temp(); defer { try? FileManager.default.removeItem(at: root) }
+        let real = root.appending(path: "Real", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: real.appending(path: "Images"), withIntermediateDirectories: true)
+        let folder = root.appending(path: "Sample", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        #expect(verdict(folder.path, real: real).isAllowed)
+        try FileManager.default.createSymbolicLink(at: folder.appending(path: "Images"),
+                                                   withDestinationURL: real.appending(path: "Images"))
+        #expect(!verdict(folder.path, real: real).isAllowed)
+    }
+
     @Test func letterCaseDoesNotGetPast() throws {
         let root = try temp(); defer { try? FileManager.default.removeItem(at: root) }
         let real = root.appending(path: "Real Board", directoryHint: .isDirectory)
