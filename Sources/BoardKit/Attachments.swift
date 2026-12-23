@@ -103,7 +103,7 @@ extension Store {
 
     private func write(_ data: Data, for picture: Picture) throws {
         try FileManager.default.createDirectory(at: images, withIntermediateDirectories: true)
-        try data.write(to: file(of: picture), options: .atomic)
+        try writeImage(data, file(of: picture))
     }
 
     /// Deletes files of images that no item has any more. Ones a backup still has are kept, and so are ones from the last
@@ -169,8 +169,28 @@ extension Store {
         return lines.joined(separator: "\n")
     }
 
+    /// Merges an exported file into the board. `save` runs the change inside one locked edit and returns whether it was
+    /// saved. The file is read inside it, so nothing is written for a board that doesn't load. Returns what the file
+    /// held, or `nil` when it wasn't saved, and then the image files this import made are removed: on a new board they
+    /// would be taken for what is left of a lost one.
+    public func importing(_ data: Data, save: (_ change: (inout Library) throws -> Void) -> Bool) -> Library? {
+        var incoming = Library(), made: [URL] = []
+        let isSaved = save { library in
+            incoming = try read(export: data, made: &made)
+            library.merge(incoming)
+        }
+        if !isSaved { made.forEach { try? FileManager.default.removeItem(at: $0) } }
+        return isSaved ? incoming : nil
+    }
+
     /// Reads an exported file and saves the images in it. Pictures whose file is missing are left out.
     public func read(export data: Data) throws -> Library {
+        var made: [URL] = []
+        return try read(export: data, made: &made)
+    }
+
+    /// `made` gets each image file this call creates, also when it throws part of the way through.
+    private func read(export data: Data, made: inout [URL]) throws -> Library {
         var library = try Library(data: data)
         let files = try JSONDecoder().decode(ImageFiles.self, from: data).image_files ?? [:]
         for index in library.items.indices {
@@ -178,6 +198,7 @@ extension Store {
                 if FileManager.default.fileExists(atPath: file(of: picture).path) { return true }
                 guard let data = files[picture.id], Self.accepts(data, for: picture) else { return false }
                 try write(data, for: picture)
+                made.append(file(of: picture))
                 return true
             }
         }

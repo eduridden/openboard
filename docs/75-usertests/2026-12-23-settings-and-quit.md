@@ -24,6 +24,10 @@ open_app
 
 Every `agent` command should answer with two lines of JSON, neither with `"isError":true`.
 
+## Beating the autosave
+
+The inspector saves by itself one second after typing stops. A step that says "within a second" proves the save on quit only if you were faster than that. So first put the text on the clipboard, click where it goes, then press `⌘V` and at once `⌘Q` (or click the red button). If you paused between the two, the step proves nothing: run it again with new text. The same holds for any step that types and then quits or closes.
+
 ## Steps
 
 ### An agent's archive stays
@@ -47,7 +51,7 @@ Every `agent` command should answer with two lines of JSON, neither with `"isErr
 ### A name not yet submitted is saved on quit
 
 7. Open Project Settings for "Learning Japanese" again. Add ` one` to the end of the name. Do not press Return. Press ⌘Q at once.
-   **Expect:** the app quits. If it does not, note that in the result, click "Done", then press ⌘Q.
+   **Expect:** the app quits. If ⌘Q does not quit, the test has **failed** (AC-10 and AC-21): record FAIL in the result and stop this step. Do not click "Done" to get round it, because "Done" saves the name and hides the fault.
 8. Run `open_app`.
    **Expect:** the project is called "Learning Japanese one".
 

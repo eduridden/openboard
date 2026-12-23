@@ -13,6 +13,7 @@
 - `release_item` uses the rule of `claim_item`: a claim this server process did not make is refused, also under its own name, unless `force` is given. An unclaimed item behaves as before.
 - **Each claim has its own id,** stored in the item's `agent_session` (it held the word `working` before). A process remembers the ids of its claims, so a later claim under the same name is not taken for its own.
 - A forced takeover under the same name ends the old claim and makes a new one, so the history has both entries.
+- Put back in Agent Changes compares the claim's id too. An item released and claimed again under the same name after a change of lanes keeps the newer claim and is not restored; its status still follows what its lane counts as.
 
 **Names**
 

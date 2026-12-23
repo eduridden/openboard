@@ -88,6 +88,23 @@ private func arguments(image: String) -> [String: JSONValue] {
         #expect(try desk.tree() == before)
     }
 
+    /// A server whose only call was a refused write has still seen the board.
+    @Test func aRefusedWriteRemembersThatThereWasABoard() throws {
+        let desk = try Desk()
+        #expect(!desk.answer("create_project", ["name": "Site"]).isError)
+        desk.server = Server(store: desk.store)
+        #expect(desk.answer("claim_item", ["id": "SIT-9"]).isError)
+        // One save, so there is no backup and no image to tell of the board.
+        #expect(try FileManager.default.contentsOfDirectory(atPath: desk.store.backups.path).isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: desk.folder.appending(path: "Images").path))
+        try FileManager.default.removeItem(at: desk.store.file)
+
+        let answer = desk.answer("create_project", ["name": "Other"])
+
+        #expect(answer.isError && answer.text.contains("can't find its board file"), "\(answer.text)")
+        #expect(!FileManager.default.fileExists(atPath: desk.store.file.path))
+    }
+
     @Test func timesAtTheEndsOfTheRangeDoNotStopGetItemWithHistory() throws {
         let desk = try Desk()
         try desk.makeBoard()

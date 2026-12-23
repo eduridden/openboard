@@ -124,6 +124,28 @@ private struct Reshaped {
         #expect(board.library.item(board.waiting)?.laneID == board.before.item(board.waiting)?.laneID)
     }
 
+    @Test func aClaimMadeAgainUnderTheSameNameIsNotTheRecordedOne() throws {
+        var site = try Site()
+        let item = WorkItem(projectID: site.project.id, laneID: site.lane(.todo).id, title: "claimed again")
+        let id = try site.library.add(item).id
+        try site.library.claim(id, by: "codex")
+        let first = site.library.item(id)!.agentSession
+        let doing = site.lane(.doing)
+        try site.library.acting(as: "claude-code") { try $0.updateLane(doing.id, name: doing.name, status: .todo) }
+        let record = site.library.newest
+
+        site.library.release(id)
+        try site.library.claim(id, by: "codex")
+        let second = site.library.item(id)!.agentSession
+        #expect(second != first)
+        try site.library.putBack(record)
+
+        #expect(site.library.item(id)?.agentSession == second)
+        #expect(site.library.item(id)?.agent == "codex")
+        // It still follows what its lane counts as.
+        #expect(site.library.item(id)?.status == .doing)
+    }
+
     @Test func aClaimMadeSinceIsKeptEvenWhereTheLaneCountsAsDoneAgain() throws {
         var board = try Reshaped()
         let lane = board.lane("Done").id

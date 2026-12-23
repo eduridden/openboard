@@ -24,9 +24,18 @@ private struct NestedDesk {
         return found
     }
 
-    /// As the app imports: the file is read, images and all, inside the edit.
+    /// As the app imports: the file is read, images and all, inside the edit. Throws what the edit threw.
     func importing(_ export: Data, known: Store.Snapshot = Store.Snapshot()) throws {
-        try store.edit(known: known) { $0.merge(try store.read(export: export)) }
+        var refusal: (any Error)?
+        _ = store.importing(export) { change in
+            do {
+                try store.edit(known: known, change)
+            } catch {
+                refusal = error
+            }
+            return refusal == nil
+        }
+        if let refusal { throw refusal }
     }
 }
 

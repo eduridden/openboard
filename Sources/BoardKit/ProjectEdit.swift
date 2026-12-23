@@ -19,9 +19,16 @@ public struct ProjectEdit: Equatable, Sendable {
     }
 
     /// Saves the changed fields. `save` runs the change inside one locked edit and returns whether it was saved.
-    /// A refused save puts the name and key back, so they don't stop the other fields being saved later.
+    /// A refused save puts the name and key back and saves the other fields at once: this may be the last save, on
+    /// Done or quit.
     public mutating func commit(save: (_ change: (inout Library) throws -> Void) -> Bool) {
-        guard draft != base else { return }
+        guard draft != base, !write(save) else { return }
+        let hadTypedThem = (draft.name, draft.key) != (base.name, base.key)
+        (draft.name, draft.key) = (base.name, base.key)
+        if hadTypedThem, draft != base { _ = write(save) }
+    }
+
+    private mutating func write(_ save: (_ change: (inout Library) throws -> Void) -> Bool) -> Bool {
         var saved: Project?
         let isSaved = save { library in
             guard let current = library.project(draft.id) else { throw BoardError("That project is gone.") }
@@ -30,11 +37,9 @@ public struct ProjectEdit: Equatable, Sendable {
             if next != current { try library.update(next) }
             saved = library.project(next.id)
         }
-        if isSaved, let saved {
-            (draft, base) = (saved, saved)
-        } else {
-            (draft.name, draft.key) = (base.name, base.key)
-        }
+        guard isSaved, let saved else { return false }
+        (draft, base) = (saved, saved)
+        return true
     }
 
     private func applyTyped(to project: inout Project) {

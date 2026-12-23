@@ -21,4 +21,4 @@ This README is the only list of decisions. Add a row in the same commit as the r
 | 2026-12-22 | [Board history, and format 16](2026-12-22-board-history.md) (proposed) |
 | 2026-12-22 | [A window for agents' changes](2026-12-22-board-history-view.md) (proposed) |
 | 2026-12-23 | [Releasing a claim, and names that read as the person](2026-12-23-agent-names-and-release.md) (accepted in part) |
-| 2026-12-23 | [A missing board file is refused, not taken for a new board](2026-12-23-missing-board-file.md) |
+| 2026-12-23 | [A missing board file is refused, not taken for a new board](2026-12-23-missing-board-file.md) (accepted in part) |
