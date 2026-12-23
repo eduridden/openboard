@@ -92,9 +92,9 @@ Write yes or no. Do not paste the answer line here: it holds a home-folder path,
 
 | Check | Location tried | Spotlight lists it | Spotlight runs it | Shortcuts lists it | Shortcuts runs it | Answer line shows the folder under the scratch area |
 |---|---|---|---|---|---|---|
-| AC-2 first try | `dist/ActionsProbe.app` | | | | | |
-| AC-2 second try | link in `~/Applications` | | | | | |
-| AC-2 third try | copy in `~/Applications` | | | | | |
+| AC-2 first try (copied, not opened) | `dist/ActionsProbe.app` | no | no | | | |
+| AC-2 second try (not opened) | link in `~/Applications` | no | no | | | |
+| AC-2 third try (copied and opened once) | copy in `~/Applications` | yes | yes | | | yes |
 | AC-4 refresh | version 2, same place | new title shown: | | | | starts `v2`: |
 
 | Real board file | "Modified" before | "Modified" after | Same? |
