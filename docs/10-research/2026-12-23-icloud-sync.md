@@ -2,7 +2,7 @@
 
 A study of Apple's ways to keep OpenBoard's data the same on a person's devices through iCloud, done at Julian's request. It changes no code.
 
-**Status: research only. Nothing here is decided or planned.** The [north star](../00-project/north-star.md) rules sync out today: never-line 4 says no network and no sync, measure 9 checks that no source file uses a network API, and "Out of scope" says sync needs never-line 4 changed first. It also leaves out other platforms. Only Julian changes that file.
+**Status: research. No code is planned yet.** When it was written the [north star](../00-project/north-star.md) ruled sync and other platforms out. Julian changed that the same day ([decision](../50-decisions/2026-12-23-icloud-sync-and-ios.md)). The design below is still a proposal.
 
 **How it was done.** Apple's pages were read on 2026-12-23 and are linked where a fact comes from them. Nothing was built or run. The real board was not read or changed.
 
@@ -68,6 +68,6 @@ Apple lists them in [Deciding whether CloudKit is right for your app](https://de
 - To be proven: that an iOS app cannot be built without Xcode. Apple's pages above assume Xcode.
 - To be proven: that `./build.sh` can embed the profile and sign with the entitlements without Xcode. Prove it with a throwaway app that saves one record.
 
-## Proposal
+## Next step
 
-PROPOSAL: julian — decide whether sync becomes a goal after the solid-up phase. A yes means new wording for never-line 4, measure 9, the headline and "Out of scope", shown to Julian before any edit. The first step would be the throwaway signing test above.
+The proposal to make sync a goal was accepted on 2026-12-23. The first step would be the throwaway signing test above.
