@@ -65,6 +65,7 @@ private let extremes: [(Int64, Int64)] = [(.min, 0), (-1, 0), (.max, last), (las
         var library = Library()
         library.merge(incoming)
         let found = times(in: library)
+        #expect(found.count == 9 + library.history.count)
         #expect(found.allSatisfy { $0 == kept }, "\(found)")
     }
 

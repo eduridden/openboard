@@ -42,7 +42,7 @@ Run every command below in the same Terminal window. Keep `OPENBOARD_DATA` in ev
 
 ## Start afresh, then import with images
 
-8. Press ⌘Q. Run `cp "$data/moved.json" "$data/Library.json"` and start the app again. Drag a picture onto any item, choose File > Export… and save the file in `$data` as `export.json` (`echo "$data"` prints the folder).
+8. Press ⌘Q. Run `cp "$data/moved.json" "$data/Library.json"` and start the app again. Drag a picture onto any item, choose File > Export Everything… and save the file in `$data` as `export.json` (`echo "$data"` prints the folder).
    **Expect:** `export.json` is written with no message about missing images.
 9. Press ⌘Q. Run `OPENBOARD_DATA="${fresh:?}" dist/OpenBoard.app/Contents/MacOS/OpenBoard &`.
    **Expect:** the app opens with no projects.
