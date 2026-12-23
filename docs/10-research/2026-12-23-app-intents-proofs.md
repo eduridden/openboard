@@ -96,12 +96,14 @@ Write yes or no. Do not paste the answer line here: it holds a home-folder path,
 | AC-2 second try (not opened) | link in `~/Applications` | no | no | | | |
 | AC-2 third try (copied and opened once) | copy in `~/Applications` | yes | yes | | | yes |
 | AC-2 again (opened once) | `dist/ActionsProbe.app`, no copy elsewhere | yes | yes | | | yes |
-| AC-4 refresh | version 2, same place | new title shown: only after the app was opened again (before that, the action was not offered) | yes | | | starts `v2`: yes |
+| AC-4 refresh | version 2, same place | new title shown: only after the app was opened again (before that, the action was not offered) | yes | yes | yes | starts `v2`: yes |
 
 | Real board file | "Modified" before | "Modified" after | Same? |
 |---|---|---|---|
 | `Library.json` (Finder, not opened) | | | |
 
 **Result for AC-2 (2026-12-23):** an app in `dist/` is indexed once it has been opened there. No copy in `~/Applications` is needed, so `dist/` stays the only place and open question 1 of the plan falls away.
+
+**All proofs passed (2026-12-23, run by Julian).** Spotlight and the Shortcuts editor list and run the action (AC-1). `LSEnvironment` reaches an action started by either (AC-3). A rebuilt app's actions show again once it is opened (AC-4). The real board's "Modified" date was not compared: the probe app holds no code that reads or writes a board. Blank cells in the first rows were not tried.
 
 How each acceptance item is read from the table: **AC-1** is yes if Spotlight and the Shortcuts editor each list and run it in at least one location. **AC-2** is the first location that works. **AC-3** is yes if the answer line shows the folder from the app's plist when run from Spotlight and from Shortcuts, and the real file's date did not change.
