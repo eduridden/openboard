@@ -76,6 +76,24 @@ struct ProjectEditTests {
         #expect(try desk.project.icon == "star")
     }
 
+    /// The path the app usually takes: the archive shows in the open sheet before anything is saved.
+    @Test func anArchiveTakenInStaysThroughLaterSaves() throws {
+        let desk = try FormDesk()
+        defer { desk.cleanUp() }
+        var edit = ProjectEdit(try desk.project)
+        edit.draft.notes = "About this"
+        try desk.elsewhere { $0.archived = true }
+
+        edit.takeIn(try desk.project)
+        edit.commit(save: desk.save)
+
+        #expect(try desk.project.archived)
+        #expect(try desk.project.notes == "About this")
+        let before = try desk.bytes
+        edit.commit(save: desk.save)
+        #expect(try desk.bytes == before)
+    }
+
     @Test func closingWithNothingTypedWritesNothing() throws {
         let desk = try FormDesk()
         defer { desk.cleanUp() }
@@ -188,6 +206,24 @@ struct TitleEditTests {
         let before = try desk.bytes
 
         title.commit(to: desk.itemID, save: desk.save)
+
+        #expect(try desk.bytes == before)
+    }
+
+    @Test func untouchedNotesLeaveAnAgentsNotesAlone() throws {
+        let desk = try FormDesk()
+        defer { desk.cleanUp() }
+        var notes = NotesDraft(saved: try desk.item.notes)
+        try desk.store.edit { library in
+            try library.acting(as: "test agent") { library in
+                var item = try #require(library.item(desk.itemID))
+                item.notes = "theirs"
+                try library.update(item)
+            }
+        }
+        let before = try desk.bytes
+
+        notes.commit(to: desk.itemID, save: desk.save)
 
         #expect(try desk.bytes == before)
     }

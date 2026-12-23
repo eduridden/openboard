@@ -32,17 +32,17 @@ Every `agent` command should answer with two lines of JSON, neither with `"isErr
    **Expect:** the sheet shows its name and the key `HOME`.
 2. In the terminal, run `agent delete_project '{"project":"HOME"}'`.
    **Expect:** the answer says archived, not deleted.
-3. In the sheet, click a different icon, then click "Done".
+3. In the sheet, click the star icon, then click "Done".
    **Expect:** the project is not in the sidebar. No alert.
 4. Run `grep -B12 -A12 '"key" : "HOME"' "$data/Library.json" | grep -E '"(archived|icon)"'`.
-   **Expect:** `archived` is true, and `icon` is the one you clicked.
+   **Expect:** `"archived" : true` and `"icon" : "star"`.
 
 ### Refusal: a project can't lose its name
 
 5. Open Project Settings for "Learning Japanese", delete the whole name and press Return.
-   **Expect:** one alert, and the old name comes back.
-6. Click "OK", then "Done".
-   **Expect:** no second alert.
+   **Expect:** the old name comes back. An alert shows now or after step 6.
+6. Click "Done". If an alert shows, click "OK".
+   **Expect:** one alert in all, and the project is still called "Learning Japanese".
 
 ### A name not yet submitted is saved on quit
 
@@ -54,6 +54,7 @@ Every `agent` command should answer with two lines of JSON, neither with `"isErr
 ### Notes and a title are saved on quit
 
 9. Open "Learning Japanese one", click the card JP-3 and, if the inspector is hidden, press ⌥⌘I.
+   **Expect:** the inspector shows the title and a "Notes" section.
 10. Click "Add notes…" (or "Edit"), type `typed before quit`, and press ⌘Q within a second.
     **Expect:** the app quits.
 11. Run `open_app` and open JP-3 again.
