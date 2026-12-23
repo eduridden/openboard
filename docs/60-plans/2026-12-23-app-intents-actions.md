@@ -18,7 +18,7 @@ It saves clicks on the user's own board. It is a feature alongside the solid wor
 - No Spotlight search of items or projects: no `AppEntity`, no `IndexedEntity`, no `OpenIntent`.
 - No Siri phrases, no widget, no control, no Focus filter, no snippet card, no Siri AI tool intents.
 - No iPhone or iPad actions. The logic goes in BoardKit, so a later iOS app can reuse it.
-- No change to the MCP tools. They are not rewritten to use the new code.
+- No change to what the MCP tools do. They are not rewritten to use the new code. The only change to the server is in decision (a) and (b): refuse the name "Shortcuts", and one instruction line.
 - No new size limit. The Mac app's rules stay as they are. Julian has not set limits (north star, "Still to be set by Julian").
 - No push, no pull request, no install on the Mac without Julian's yes.
 
@@ -31,14 +31,14 @@ It saves clicks on the user's own board. It is a feature alongside the solid wor
 | **1. "Shortcuts"** (recommended) | The change goes through `Library.acting(as: "Shortcuts")`. The history says "Shortcuts", not "the user". The archive guard applies. The Agent Changes window and item history show it. |
 | 2. The user | The change is saved like the app saves, with no name. Simple, but a shell agent that runs a shortcut (see b) would look like Julian. |
 
-Why 1: `BoardChange.actor` is documented as never the user, and `acting(as:)` is built for a named actor. "Shortcuts" names the route, which is true for Julian's own use and for any other caller. It passes `Library.usableName` today. A test will pin that. An MCP agent can call itself "Shortcuts": names are self-declared, as for all agents.
+Why 1: `BoardChange.actor` is documented as never the user, and `acting(as:)` is built for a named actor. "Shortcuts" names the route, which is true for Julian's own use and for any other caller. It passes `Library.usableName` today. A test will pin that. Today an MCP agent can call itself "Shortcuts", because agents name themselves.
 Option 1 includes one more rule: an MCP agent cannot take the name "Shortcuts". Without it, an agent can give itself that name and its changes look like a shortcut. The server refuses the name when an agent introduces itself; the app's own actions still use it. A test pins both.
 
 Blocks: the build of the write actions (wave 4). No north star change.
 
 ### (b) An agent with a shell can run a shortcut
 
-`/usr/bin/shortcuts run "<name>"` runs a shortcut from a shell. So an agent with a shell could add, move or archive an item without the MCP server. The change would be recorded as "Shortcuts", not under the agent's own name. That pulls against north star measure 3 (the history names who did it) and the line that agents work only through the MCP server.
+`/usr/bin/shortcuts run "<name>"` runs a shortcut from a shell. It runs only a **saved** shortcut, so the route opens when you save one that uses an OpenBoard action. It is not proven whether a `shortcuts://` link on a web page can run one without asking you; the write hand script records this. So an agent with a shell could add, move or archive an item without the MCP server. The change would be recorded as "Shortcuts", not under the agent's own name. That pulls against north star measure 3 (the history names who did it) and the line that agents work only through the MCP server.
 
 Facts: an agent with a shell can already edit `Library.json` by hand. That breaks never-lines 3 and 7, and nothing in the product stops it. The shortcut route is no wider than that, and it is better: archive only, written through `Store.edit`, recorded, reversible.
 
@@ -157,9 +157,11 @@ The security check of 2026-12-23 rated two risks High: the sample app can fall b
 
 | Rule | What the build must do | Checked by |
 |---|---|---|
-| S1 Sample app fails closed | Before it reads anything, an app with the sample bundle id quits with a message if its data folder is unset or is the real one (or a parent or child of it). The test is a pure function in BoardKit. Without it, a missed `LSEnvironment` makes the sample open the real board, and the app's start-up image clean-up runs on it. | `swift test`; AC-3 also needs proof that the sample content was shown, and that the real `Images` folder did not change |
-| S2 Safe seeding | `--sample` compares resolved paths (not text) before any write. It never deletes the sample folder, and overwrites `Library.json` only in a folder that holds its own marker file. The folder is not in `/tmp` or inside an app. `dist/OpenBoard.app` does not change, and the real app never gets `LSEnvironment`. | AC-8 |
-| S3 No early actions in the real app | Until the write hand checks (AC-20) pass, a plain `./build.sh` makes the app **without** actions. Actions need `./build.sh --actions`, used for proofs only. After AC-20, actions become the default, with `--no-actions` to leave them out. | AC-5, AC-6 |
+| S1 Sample app fails closed | Before it reads anything, an app with the sample bundle id quits with a message if its data folder is unset or is the real one (or a parent or child of it). An action in that app checks the same before it reads the store (`IntentStore.swift`). The test is a pure function in BoardKit. Without it, a missed `LSEnvironment` makes the sample open the real board, and the app's start-up image clean-up runs on it. | `swift test`; AC-3 also needs proof that the sample content was shown, and that the real `Images` folder did not change |
+| S2 Safe seeding | `--sample` compares resolved paths (not text) before any write. It never deletes the sample folder, and overwrites `Library.json` only in a folder that holds its own marker file. The folder is `dist/sample-data/` (ignored by Git, not in `/tmp`, not inside an app). `dist/OpenBoard.app` does not change, and the real app never gets `LSEnvironment`. | AC-8 |
+| S3 No early actions in the real app | Until the write hand checks (AC-20) pass, a plain `./build.sh` makes the app **without** actions. Actions need `./build.sh --actions`, used for proofs only. After AC-20, **and only with your yes**, actions become the default (task T11), with `--no-actions` to leave them out. | AC-5, AC-6 |
+| S9 Test the right app | Each hand script makes you read the app name on the action before you run it. It must say "OpenBoard Sample". | AC-19, AC-20 |
+| S10 Empty folder | A missing board file in a folder that had a board is refused. In a truly empty folder, an action makes a new board, as the app does. | AC-16 |
 | S4 Signing | Use only an identity that starts `Apple Development:`. Never Developer ID or Distribution. Hold back `codesign`'s own error text and print a fixed message. Check the output of a failed run too. | AC-5 |
 | S5 Source guard | The guard also covers `BoardActions.swift`: every write goes through `acting(as:)`, and there is no delete. No logging calls and no donation calls in either place. | AC-17 |
 | S6 Hostile text | Tests put newlines, hidden direction marks and very long text into title, project, lane and claim name, and each comes out as one safe line. A claimed item is in the parity test. | AC-10, AC-14 |
@@ -242,6 +244,9 @@ No two tasks in a wave share a file. Each builder has its own worktree. The lead
 | 4 | T8 | node-firebase-builder | `Sources/BoardKit/BoardActions.swift`, `Tests/BoardKitTests/BoardActionsWriteTests.swift` (new), `Tests/AgentTests/BoardActionsParityTests.swift` (new), `Sources/OpenBoard/Intents/AddItemIntent.swift`, `MoveItemIntent.swift`, `ArchiveItemIntent.swift` (new) | Write functions and the three intents, one task so the intents never run ahead of the tests (AC-11 to AC-16). |
 | 4 | T9 | docs-engineer | `docs/75-usertests/2026-12-23-app-intents-write.md`, `docs/30-components/app-intents.md` (new) | Write hand script and the component doc (AC-20 to AC-22, AC-24). |
 
+| 5 | T11 | node-firebase-builder | `build.sh` | After AC-20 and Julian's yes: actions are the default (rule S3). AC-22 comes after this. |
+| 4 | T12 | node-firebase-builder | `Sources/openboard-mcp/Tools.swift`, `Tests/AgentTests/ShortcutsNameTests.swift` (new) | Only if Julian takes option 1 in (a) and (b): refuse the name "Shortcuts" for an agent, and add the instruction line. |
+
 **Gates:** wave 2 starts when Julian has run the proofs and seen the note. Wave 4 starts when Julian has run the read-only hand script on the sample app. No write code is in the repository before that.
 
 **Lead writes at the end of each wave:** `docs/75-usertests/README.md`, `docs/60-plans/README.md` and `docs/README.md` (status, indexes), `docs/00-project/conventions.md` (wave 2), `docs/cybersecurity.md` and `docs/cybersecurity-controls.md` (wave 4), `docs/50-decisions/` record and README (wave 1, after Julian's answers), OpenBoard items. The lead also runs, after wave 4: the verify hook, the independent reviewer, the security assessor (`npm audit` has no subject: no Node lockfile; the reviewer checks `Package.swift` instead), the test engineer, the docs engineer, `code-simplifier`, then `swift test`, `./build.sh` and the secret scan on the final commit.
@@ -260,6 +265,8 @@ No two tasks in a wave share a file. Each builder has its own worktree. The lead
 | T7 | Read hand script | 3 | see Waves | T3 | to do | |
 | T8 | Write functions, parity tests, three intents | 4 | see Waves | T5, Julian's gate, (a), (b) | to do | |
 | T9 | Write hand script and component doc | 4 | see Waves | T8 | to do | |
+| T12 | Refuse the name "Shortcuts" for agents | 4 | see Waves | (a), (b) | to do | |
+| T11 | Actions on by default | 5 | `build.sh` | AC-20, Julian's yes | to do | |
 
 ## Open questions for Julian (each has a default)
 
