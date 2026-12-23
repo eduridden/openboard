@@ -11,7 +11,7 @@ The sample board: OpenBoard App, Personal Website (key WEB), Home Renovation, Le
 
 ## Before you start
 
-1. Quit OpenBoard Sample if it is open. Your everyday OpenBoard may stay open; leave it alone.
+1. Quit OpenBoard Sample if it is open. Also quit your everyday OpenBoard, and pause every agent session that can write to your board, until step 36. If they stay on, the board's date changes and step 36 means nothing.
 2. In Finder, select your real board's `Library.json` and press `⌘I`. Write down **Modified** now, before any other step: `________`. Do not open the file.
 3. Use a checkout of the build under test. `./build.sh` replaces files in `dist/`, so use one that no agent app runs the server from.
 4. If you copied an older OpenBoard Sample somewhere else (for example in your Applications folder), quit it and move that copy to the Bin first. Two copies make macOS offer the actions twice.
@@ -90,7 +90,7 @@ Make a third shortcut with "Archive Item": Item is the reference from step 12. N
 ## A change by hand and a shortcut at once (AC-20)
 
 27. In the app, start dragging the card "Contact page copy" to Done, and with the other hand run the move shortcut on `WEB-10` with Lane `Backlog` at the same moment. Try it a few times; it is hard to be exact.
-    **Expect:** both cards end where the last save put them. No card is lost, no card is twice on the board, and the app does not show an error.
+    **Expect:** the card ends in Done or in Backlog, whichever saved last, and its history shows the changes. No card is lost, no card is twice on the board, and the app does not show an error.
 28. Open Window > Agent Changes.
     **Expect:** it still lists only changes to projects, lanes, labels and modules, as before. Item moves by a shortcut are in the item's own history, not here.
 
@@ -139,7 +139,7 @@ The plan leaves this open (decision b): an agent with a shell could run a saved 
 
 The real app is "OpenBoard", not "OpenBoard Sample". This is the only place in this script where the real board is used.
 
-38. Quit OpenBoard Sample. Make sure the real board's `Library.json` has a daily copy in `Backups` for today (open the app once if not).
+38. Quit OpenBoard Sample. The first change of the day copies the board to `Backups` before it saves; step 42 makes that copy if there is none yet.
 39. In Finder, write down the real `Library.json` **Modified**: `________`.
 40. Choose one project of your own that you name here: `________`.
 41. In Spotlight, type `List Items in Progress`. **Read the app name: it must say "OpenBoard", not "OpenBoard Sample".** Run it for that project.
