@@ -566,14 +566,24 @@ extension Library {
         return personNames.contains(read)
     }
 
-    /// An agent's name as it goes into a record and is drawn. A name that would draw blank (no letter or digit, like a
-    /// braille blank or a lone accent), and one that reads as the person, are never used. Both are judged by what of the
-    /// name can be seen, and a name that is used is kept as it is.
-    public static func recordedName(_ name: String) -> String {
-        let visible = BoardChange.shown(name)
-        return visible.unicodeScalars.contains(where: isLetterOrDigit) && !readsAsThePerson(visible)
-            ? name.trimmed : unnamedAgent
+    /// The most of an agent's name that is kept, in Unicode scalars: one character can carry any number of accents.
+    private static let longestAgentName = 64
+
+    /// The name to use for an agent, or `nil` when it gives none that can be. A long name is cut, not refused. A name
+    /// that would draw blank (no letter or digit, like a braille blank or a lone accent), and one that reads as the
+    /// person, whole or cut, are never used. Both are judged by what of the name can be seen, and a name that is used is
+    /// otherwise kept as it is.
+    public static func usableName(_ name: String) -> String? {
+        let whole = name.trimmed
+        let cut = String(String.UnicodeScalarView(whole.unicodeScalars.prefix(longestAgentName))).trimmed
+        let visible = BoardChange.shown(cut)
+        guard visible.unicodeScalars.contains(where: isLetterOrDigit), !readsAsThePerson(visible),
+              cut == whole || !readsAsThePerson(BoardChange.shown(whole)) else { return nil }
+        return cut
     }
+
+    /// An agent's name as it goes into a claim or a record, and is drawn.
+    public static func recordedName(_ name: String) -> String { usableName(name) ?? unnamedAgent }
 }
 
 extension Library {

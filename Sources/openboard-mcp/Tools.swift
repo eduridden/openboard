@@ -31,7 +31,7 @@ struct Tools {
         }
         let clean = visible.split(whereSeparator: \.properties.isWhitespace).map { String($0) }.joined(separator: " ")
         // The same rule as for a record, so a claim and the history never name the agent differently.
-        if Library.recordedName(clean) == clean { agent = clean }
+        if let name = Library.usableName(clean) { agent = name }
     }
 
     static let instructions = """
