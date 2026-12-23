@@ -46,5 +46,5 @@ A name is recorded as `unnamed agent` when its letters and digits alone read `th
 - `force` and names are self-declared: these checks stop accidents, not a hostile agent.
 - `update_item` or `set_lanes` moving an item to Done still ends another agent's claim.
 - The cut can end inside a combined character, such as an emoji made of several. Two names that share their first 64 scalars are recorded as one.
-- **Names already stored are not cut.** An item's claim, item history entries and the items inside a board record are read from a file as written, and Put back writes a record's claim back as it is. A claim made before this change keeps its full name until it ends, and releasing it needs `force`.
+- **Of names already stored, only a board record's own name is cut,** when it is read. An item's claim, item history entries and the items inside a board record are read from a file as written, and Put back writes a record's claim back as it is. A claim made before this change keeps its full name until it ends, and releasing it needs `force`.
 - `list_items` with `agent` compares the text as given, so a filter by an agent's full long name finds nothing; `claimed_by` shows the name to use.
