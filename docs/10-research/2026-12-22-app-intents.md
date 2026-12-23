@@ -2,11 +2,11 @@
 
 A study of Apple's App Intents framework, done at Julian's request, to see how Siri, Shortcuts and other system features could reach OpenBoard. It includes one build test. It changes no code.
 
-**Status: research only. Nothing here is decided or planned.** The [north star](../00-project/north-star.md) says this phase adds no new feature, so every idea below is a proposal for after the phase. Julian says yes or no to each.
+**Status: research only. Nothing here is decided or planned.** Every idea below is a proposal. The [north star](../00-project/north-star.md) allows new features alongside the solid work since 2026-12-23. Julian says yes or no to each.
 
 **How it was done.** Apple's documentation pages were read on 2026-12-22 and are linked where a fact comes from them. A throwaway app with one intent was built the way `./build.sh` builds OpenBoard, outside this repository, and Julian checked by hand whether macOS found its action. The real board was not read or changed.
 
-**Result.** An app built the `./build.sh` way cannot offer an App Intent today. macOS does not find the action, because the app has no intent data folder, and the tool that makes that folder comes with Xcode. Any App Intents work must settle that first.
+**Result.** An app built the `./build.sh` way cannot offer an App Intent today. An app built with SwiftPM can offer and run one, with three added things ([second test](#the-second-test-2026-12-23)): Xcode's intent data tool, a signature with an Apple team ID, and a place where macOS indexes apps.
 
 ## What App Intents are
 
@@ -69,14 +69,29 @@ It was built with `swift build -c release`, copied into an `.app` folder with an
 
 Other apps on the same Mac that offer actions carry `Contents/Resources/Metadata.appintents/`, holding `extract.actionsdata` (JSON that lists each action and its parameters) and `version.json`. The throwaway app had neither.
 
+## The second test, 2026-12-23
+
+The same throwaway app, with Xcode 27.3 installed and selected. Julian ran the checks on the Mac.
+
+| Step | Result |
+|---|---|
+| `swift build -c release` alone | No `Metadata.appintents` folder |
+| `xcrun appintentsmetadataprocessor`, run by hand on the `.swiftconstvalues` file, with the output in `Contents/Resources` | The folder is made and lists the action |
+| Ad hoc signature, app in a temporary folder | Not listed. The log of `linkd` (the macOS service that indexes actions) says it could not create an application record (error -10814) |
+| Same app copied to `~/Applications` | Listed, and found by Spotlight. Running it fails with `LinkDaemon.ProcessRegistry.Errors error 0`. The log says it cannot get a team ID |
+| Signed with a free Apple Development certificate (Personal Team) | Spotlight runs the action and shows its answer |
+
+So `./build.sh` would need two added steps: run the intent data tool before signing, and sign with the Apple Development certificate, not ad hoc. The script must find the certificate when it runs. Its name and team ID are personal and are never committed.
+
+Not tested: the action in the Shortcuts editor, Siri by voice, and how long a free certificate lasts before the action stops.
+
 ## To be proven
 
 | Question | The step that proves it |
 |---|---|
-| Does installing Xcode make `swift build` produce the folder for a package product? | Install Xcode, rebuild the throwaway app, look for `Metadata.appintents`, and repeat the Shortcuts check. If the folder is still missing, run the tool by hand on the `.swiftconstvalues` file from `./build.sh`. |
 | Does a hand-written `extract.actionsdata` work without Xcode? | Write one for the throwaway intent, copy it into the app, and repeat the Shortcuts check. The format is Apple's own and is not documented, so a macOS update could break it. |
 | Does Siri send board text off the Mac when it runs an intent? | Find Apple's statement, or measure the network while Siri runs the throwaway intent. Never-line 4 (no network) binds the app and the server. Julian decides if it also rules out a system feature that sends board text. |
-| Can Spotlight on the Mac run an action directly? | Once an action registers, try it from Spotlight. |
+| Can Spotlight on the Mac run an action directly? | Yes, on macOS 27.3 ([second test](#the-second-test-2026-12-23)). |
 | How would a widget or control extension read the board? | An extension is a separate, sandboxed program. Check that it can reach the library file through `Store`, with the same lock, before rating the idea. |
 
 ## Ideas, proposed and not decided
