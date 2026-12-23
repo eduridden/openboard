@@ -478,6 +478,8 @@ struct Tools {
     }
 
     private mutating func write<Value>(_ change: (inout Library) throws -> Value) throws -> (Value, Library) {
+        // Read first, so that a refused change still leaves this process knowing there is a board.
+        _ = try read()
         let done = try store.edit(known: snapshot) { try $0.acting(as: agent, change) }
         snapshot = done.after
         // The same test `Store.edit` saves on, so a call that changed nothing doesn't count.

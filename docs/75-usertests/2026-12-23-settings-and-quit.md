@@ -24,6 +24,10 @@ open_app
 
 Every `agent` command should answer with two lines of JSON, neither with `"isError":true`.
 
+## Beating the autosave
+
+The inspector saves by itself one second after typing stops. A step that says "within a second" proves the save on quit only if you were faster than that. So first put the text on the clipboard, click where it goes, then press `⌘V` and at once `⌘Q` (or click the red button). If you paused between the two, the step proves nothing: run it again with new text. The same holds for any step that types and then quits or closes.
+
 ## Steps
 
 ### An agent's archive stays
@@ -47,7 +51,7 @@ Every `agent` command should answer with two lines of JSON, neither with `"isErr
 ### A name not yet submitted is saved on quit
 
 7. Open Project Settings for "Learning Japanese" again. Add ` one` to the end of the name. Do not press Return. Press ⌘Q at once.
-   **Expect:** the app quits. If it does not, note that in the result, click "Done", then press ⌘Q.
+   **Expect:** the app quits. If ⌘Q does not quit, the test has **failed** (AC-10 and AC-21): record FAIL in the result. Do not click "Done" to get round it, because "Done" saves the name and hides the fault. To go on, run `kill %1` in the terminal (`jobs` shows the number if it is not 1), skip step 8's check, and read "Learning Japanese" for "Learning Japanese one" from step 9.
 8. Run `open_app`.
    **Expect:** the project is called "Learning Japanese one".
 
@@ -55,24 +59,24 @@ Every `agent` command should answer with two lines of JSON, neither with `"isErr
 
 9. Open "Learning Japanese one", click the card JP-3 and, if the inspector is hidden, press ⌥⌘I.
    **Expect:** the inspector shows the title and a "Notes" section.
-10. Click "Add notes…" (or "Edit"), type `typed before quit`, and press ⌘Q within a second.
+10. Copy `typed before quit`, click "Add notes…" (or "Edit"), press ⌘V and at once ⌘Q.
     **Expect:** the app quits.
 11. Run `open_app` and open JP-3 again.
     **Expect:** the notes contain `typed before quit`, once.
-12. Add ` two` to the end of the title and press ⌘Q within a second. Run `open_app`.
+12. Copy ` two`, click at the end of the title, press ⌘V and at once ⌘Q. Run `open_app`.
     **Expect:** the title ends in ` two`.
 
 ### Closing the main window
 
-13. Open JP-3. Add ` three` to the title, and within a second close the window with its red button.
+13. Open JP-3. Copy ` three`, click at the end of the title, press ⌘V and at once close the window with its red button.
     **Expect:** the app quits.
 14. Run `open_app`.
     **Expect:** the title ends in ` two three`.
-15. Press ⌘, to open Settings and click the main window. Open JP-3, click "Edit", type a new line `with settings open`, and within a second close the main window. Then press ⌘Q.
+15. Press ⌘, to open Settings and click the main window. Copy `with settings open`, open JP-3, click "Edit", start a new line, press ⌘V and at once close the main window. Then press ⌘Q.
     **Expect:** the app quits.
 16. Run `open_app` and open JP-3.
     **Expect:** the notes contain `with settings open`, once.
-17. Choose Window > Agent Changes and click the main window. Open JP-3, click "Edit", type a new line `with changes open`, and within a second close the main window. Then press ⌘Q.
+17. Choose Window > Agent Changes and click the main window. Copy `with changes open`, open JP-3, click "Edit", start a new line, press ⌘V and at once close the main window. Then press ⌘Q.
     **Expect:** the app quits.
 18. Run `open_app` and open JP-3.
     **Expect:** the notes contain `with changes open`, once.

@@ -72,6 +72,25 @@ private func message(of store: Store) throws -> String {
         }
     }
 
+    /// What there is to put back differs, and the message has to be true of each.
+    @Test(arguments: ["Images/a.png", "Backups/Before format 16.json", nil])
+    func theMessageDoesNotPromiseABackupThatIsNotThere(trace: String?) throws {
+        try inTemporaryFolder { store in
+            var known = Store.Snapshot()
+            if let trace {
+                try put(at: trace, in: store)
+            } else {
+                known = try store.edit { try addProject(&$0) }.after
+                try FileManager.default.removeItem(at: store.file)
+            }
+            let text = try #require(throws: BoardError.self) { try store.load(known: known) }.message
+            for part in ["If there is a “Library <date>.json” in", "from before that day's first save",
+                         "If there is none, there is no daily backup to put back", "whichever of them is there"] {
+                #expect(text.contains(part), "\(part): \(text)")
+            }
+        }
+    }
+
     @Test func theAdviceIsNotTheOneForADamagedFile() throws {
         try inTemporaryFolder { store in
             try put(at: "Images/a.png", in: store)
@@ -84,11 +103,13 @@ private func message(of store: Store) throws -> String {
         }
     }
 
+    /// An old image that no backup names would go at the app's next start, if a save had made an empty board here.
     @Test func noImageIsRemoved() throws {
         try inTemporaryFolder { store in
             let image = try put(png, at: "Images/\(newID()).png", in: store)
             try put(at: "Backups/Library 2026-01-01.json", in: store)
             try FileManager.default.setAttributes([.modificationDate: Date.now.addingTimeInterval(-200_000)], ofItemAtPath: image.path)
+            #expect(throws: BoardError.self) { try store.edit { try addProject(&$0) } }
             store.removeUnusedImages()
             #expect(FileManager.default.fileExists(atPath: image.path))
         }
@@ -186,9 +207,18 @@ private func message(of store: Store) throws -> String {
     }
 }
 
-/// What the app does to import a file: it reads it, images and all, inside the edit.
+/// What the app does to import a file: it reads it, images and all, inside the edit. Throws what the edit threw.
 private func importing(_ export: Data, into store: Store, known: Store.Snapshot = Store.Snapshot()) throws {
-    try store.edit(known: known) { $0.merge(try store.read(export: export)) }
+    var refusal: (any Error)?
+    _ = store.importing(export) { change in
+        do {
+            try store.edit(known: known, change)
+        } catch {
+            refusal = error
+        }
+        return refusal == nil
+    }
+    if let refusal { throw refusal }
 }
 
 /// An export holding one item with one image, and that image.
@@ -209,6 +239,102 @@ private func export(pictureID: String = newID()) throws -> (Data, Picture) {
             try importing(data, into: store)
             #expect(try store.load().library.items.map(\.images) == [[picture]])
             #expect(try Data(contentsOf: store.file(of: picture)) == png)
+        }
+    }
+
+    /// The app's import: `save` is the locked edit, and `inside` stands in for a fault after the file has been read.
+    private func appImport(
+        _ data: Data, into store: Store, then inside: () throws -> Void = {}
+    ) -> Library? {
+        store.importing(data) { change in
+            (try? store.edit { library in
+                try change(&library)
+                try inside()
+            }) != nil
+        }
+    }
+
+    /// Two items with one image each.
+    private func twoImages() throws -> (Data, [Picture]) {
+        var library = Library()
+        let project = try library.addProject(name: "Site")
+        var pictures: [Picture] = []
+        for title in ["One", "Two"] {
+            let id = try library.add(WorkItem(projectID: project.id, title: title)).id
+            let picture = Picture(id: newID(), name: title, format: .png, createdAt: now())
+            try library.add(picture, to: id)
+            pictures.append(picture)
+        }
+        let files = Dictionary(uniqueKeysWithValues: pictures.map { ($0.id, png) })
+        return (try library.data(version: BoardFile.exported, images: files), pictures)
+    }
+
+    private func imageFiles(_ store: Store) -> [String] {
+        ((try? FileManager.default.contentsOfDirectory(atPath: store.folder.appending(path: "Images").path)) ?? []).sorted()
+    }
+
+    @Test func anImportThatIsSavedKeepsItsImages() throws {
+        try inTemporaryFolder { store in
+            let (data, pictures) = try twoImages()
+            #expect(appImport(data, into: store)?.items.count == 2)
+            #expect(imageFiles(store) == pictures.map { "\($0.id).png" }.sorted())
+        }
+    }
+
+    @Test func aBackupThatFailsLeavesNoImageTheImportMade() throws {
+        try inTemporaryFolder { store in
+            try store.edit { try addProject(&$0) }
+            let (data, pictures) = try twoImages()
+            let mine = png + Data("mine".utf8)
+            try put(mine, at: "Images/\(pictures[0].id).png", in: store)
+            let board = try Data(contentsOf: store.file)
+            let real = store.lookUp
+            var faulty = store
+            faulty.lookUp = { url in
+                if url.deletingLastPathComponent().lastPathComponent == "Backups" { throw POSIXError(.EIO) }
+                return try real(url)
+            }
+
+            #expect(appImport(data, into: faulty) == nil)
+
+            #expect(imageFiles(store) == ["\(pictures[0].id).png"])
+            #expect(try Data(contentsOf: store.file(of: pictures[0])) == mine)
+            #expect(try Data(contentsOf: store.file) == board)
+        }
+    }
+
+    @Test(.enabled(if: getuid() != 0)) func aBoardThatCannotBeWrittenInANewFolderStaysNew() throws {
+        try inTemporaryFolder { store in
+            let (data, _) = try twoImages()
+            let files = FileManager.default
+            defer { try? files.setAttributes([.posixPermissions: 0o755], ofItemAtPath: store.folder.path) }
+
+            let taken = appImport(data, into: store) {
+                // The images are written by now. Only the board's own folder is closed to writing.
+                try files.setAttributes([.posixPermissions: 0o555], ofItemAtPath: store.folder.path)
+            }
+
+            #expect(taken == nil)
+            #expect(!files.fileExists(atPath: store.file.path))
+            #expect(imageFiles(store).isEmpty)
+            #expect(try store.load().library == Library())
+        }
+    }
+
+    @Test func aLaterImageThatCannotBeWrittenTakesTheEarlierOnesWithIt() throws {
+        try inTemporaryFolder { store in
+            let (data, pictures) = try twoImages()
+            let second = "\(pictures[1].id).png"
+            var full = store
+            full.writeImage = { data, url in
+                if url.lastPathComponent == second { throw POSIXError(.ENOSPC) }
+                try data.write(to: url, options: .atomic)
+            }
+
+            #expect(appImport(data, into: full) == nil)
+
+            #expect(imageFiles(store).isEmpty)
+            #expect(try store.load().library == Library())
         }
     }
 

@@ -16,6 +16,9 @@ public struct Store: Sendable {
         try FileManager.default.attributesOfItem(atPath: $0.path)
     }
 
+    /// How an image's file is written. Tests replace it to stand in for a full disk.
+    var writeImage: @Sendable (Data, URL) throws -> Void = { try $0.write(to: $1, options: .atomic) }
+
     /// The folder that messages show as `~`. Tests replace it.
     var home = NSHomeDirectory()
 
@@ -109,9 +112,11 @@ public struct Store: Sendable {
         if let found = try version() { return found }
         throw BoardError("""
             OpenBoard can't find its board file, \(shown(file)), though there was a board here. Nothing has been written. \
-            To put a backup back, copy the newest “Library <date>.json” in \(shown(backups)) to \(shown(file)), then open \
-            OpenBoard again. To start afresh, move \(shown(backups)) and \(shown(images)) somewhere else, quit OpenBoard \
-            and your agent apps, then open OpenBoard again.
+            To put a backup back: If there is a “Library <date>.json” in \(shown(backups)), copy the newest one to \
+            \(shown(file)), then open OpenBoard again. It holds the board from before that day's first save. \
+            If there is none, there is no daily backup to put back. To start afresh, move \(shown(backups)) and \
+            \(shown(images)), whichever of them is there, somewhere else, quit OpenBoard and your agent apps, then open \
+            OpenBoard again.
             """, kind: .missingFile)
     }
 

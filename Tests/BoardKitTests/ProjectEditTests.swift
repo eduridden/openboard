@@ -166,20 +166,55 @@ struct ProjectEditTests {
         #expect(try desk.bytes == before)
     }
 
-    @Test func aRefusedSaveWritesNothingAndPutsTheNameAndKeyBack() throws {
+    /// The save may be the last one, on Done or quit, so what was not refused goes to the file at once.
+    @Test func aRefusedNameIsPutBackAndTheOtherFieldsAreSaved() throws {
         let desk = try FormDesk()
         defer { desk.cleanUp() }
         var edit = ProjectEdit(try desk.project)
-        let start = try desk.project
-        let before = try desk.bytes
+        var expected = try desk.project
 
         edit.draft.name = "   "
+        edit.draft.key = "NEW"
         edit.draft.notes = "kept"
+        expected.notes = "kept"
         edit.commit(save: desk.save)
 
+        #expect(try desk.project == expected)
+        #expect(edit.draft == expected)
+    }
+
+    @Test func aRefusedNameAloneWritesNothingAndIsTriedOnce() throws {
+        let desk = try FormDesk()
+        defer { desk.cleanUp() }
+        var edit = ProjectEdit(try desk.project)
+        let before = try desk.bytes
+        var tries = 0
+
+        edit.draft.name = "   "
+        edit.commit { change in
+            tries += 1
+            return desk.save(change)
+        }
+
+        #expect(tries == 1)
         #expect(try desk.bytes == before)
-        #expect(edit.draft.name == start.name)
-        #expect(edit.draft.key == start.key)
+        #expect(try edit.draft == desk.project)
+    }
+
+    /// A fault that is not about the name or key is not tried a second time.
+    @Test func aFailedSaveOfOtherFieldsIsTriedOnce() throws {
+        let desk = try FormDesk()
+        defer { desk.cleanUp() }
+        var edit = ProjectEdit(try desk.project)
+        var tries = 0
+
+        edit.draft.notes = "kept"
+        edit.commit { _ in
+            tries += 1
+            return false
+        }
+
+        #expect(tries == 1)
         #expect(edit.draft.notes == "kept")
     }
 

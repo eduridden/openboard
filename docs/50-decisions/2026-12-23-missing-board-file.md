@@ -1,6 +1,13 @@
 # A missing board file is refused, not taken for a new board
 
-2026-12-23 · Status: accepted (Julian approved the [wave 3 scope brief](../60-plans/2026-12-23-solid-wave-3-brief.md)) · OBD-25, and the times part of OBD-9
+2026-12-23 · Status: accepted in part — Julian approved the [wave 3 scope brief](../60-plans/2026-12-23-solid-wave-3-brief.md): a missing file is refused, and a time out of range is brought into range, not refused. OBD-25, and the times part of OBD-9
+
+Julian was not asked about these choices. The build took them:
+
+- a file in `Images` alone, with no backup, counts as a trace of a board (the brief's default for its question 5);
+- the range a time is brought into: 0 up to 253402000000000, the year 9999;
+- the wording of the message;
+- a refused new board: a folder that has such a trace is not taken for a new one, even when the person meant to start a board there.
 
 ## Context
 
@@ -25,5 +32,5 @@ The app reads an imported file, images and all, only after the board has loaded,
 
 - After starting afresh, a running app or agent server that had read the board still refuses. Quit OpenBoard and the agent apps, then open them again.
 - A board lost before its first backup, with no images, is still taken for a new one by a process that had not read it.
-- An import onto a new board writes its images before the board file. If the save then fails, the board stays refused until `Images` is moved. A server that looks during such an import is refused once.
+- An import writes its images before the board file. If it is not saved, the image files it made are removed, and no file that was there before. If the app dies in between, or a removal fails, they stay, and on a new board it is then refused until `Images` is moved. A server that looks during an import onto a new board is refused once.
 - Clamped times replace the file's values at the next save. The daily backup keeps the old ones.
