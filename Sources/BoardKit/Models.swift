@@ -47,7 +47,7 @@ public struct Project: Identifiable, Hashable, Codable, Sendable {
     public var createdAt: Int64
     /// Prefix of item references, like `WEB` in `WEB-12`.
     public var key: String
-    /// An SF Symbol name or an emoji.
+    /// An SF Symbol name, an emoji, or `custom:` and the name of one of the user's own icons (`CustomIcon`).
     public var icon = "folder"
     public var color = "indigo"
     /// Up to three `#RRGGBB` colors behind the window.

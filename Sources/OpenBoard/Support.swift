@@ -260,17 +260,12 @@ struct PriorityIcon: View {
     }
 }
 
-/// An SF Symbol or an emoji.
 struct ProjectIcon: View {
     let project: Project
     var size: CGFloat = 16
 
     var body: some View {
-        if project.icon.unicodeScalars.contains(where: { !$0.isASCII }) {
-            Text(project.icon).font(.system(size: size))
-        } else {
-            Image(systemName: project.icon.isEmpty ? "folder" : project.icon).font(.system(size: size, weight: .medium))
-        }
+        IconView(icon: project.icon, size: size)
     }
 }
 

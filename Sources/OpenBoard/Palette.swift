@@ -63,7 +63,7 @@ struct PaletteOverlay: View {
                             run(entries)
                         } label: {
                             HStack(spacing: 10) {
-                                Image(systemName: entry.symbol).frame(width: 22)
+                                IconView(icon: entry.symbol, size: 13).frame(width: 22)
                                 Text(entry.title).lineLimit(1)
                                 Spacer()
                                 Text(entry.detail).foregroundStyle(.secondary).monospacedDigit()
@@ -91,7 +91,7 @@ struct PaletteOverlay: View {
         let projects = model.library.activeProjects.filter { matches($0.name) || matches($0.key) }.map { project in
             // An emoji icon isn't a symbol name.
             Entry(id: project.id, title: project.name, detail: project.key,
-                  symbol: project.icon.allSatisfy(\.isASCII) && !project.icon.isEmpty ? project.icon : "folder") {
+                  symbol: CustomIcon.isCustom(project.icon) || project.icon.allSatisfy(\.isASCII) ? project.icon : "folder") {
                 model.destination = .project(project.id)
             }
         }
