@@ -42,6 +42,83 @@ private func milliseconds(_ work: () throws -> Void) rethrows -> Double {
 
 private let environment = ProcessInfo.processInfo.environment
 
+@Suite struct PutBackEffectsMemo {
+    @Test func aThousandRecordsReadTwiceAreWorkedOutOnceEach() async throws {
+        let library = try sampleBoard(records: 1000)
+        let effects = PutBackEffects()
+        var allowed = 0, refused = 0
+        for record in library.boardHistory {
+            let answer = await effects.effect(of: record, in: library)
+            #expect(answer == library.putBackEffect(record))
+            if answer == nil { refused += 1 } else { allowed += 1 }
+        }
+        // Both kinds are in the sample, so a refusal has to be remembered too.
+        #expect(allowed > 0 && refused > 0)
+        for record in library.boardHistory { _ = await effects.effect(of: record, in: library) }
+        #expect(await effects.workedOut == 1000)
+    }
+
+    @Test func oneEditMakesTheNextReadWorkItOutAgain() async throws {
+        var library = try sampleBoard(records: 5)
+        let record = library.boardHistory[0]
+        let effects = PutBackEffects()
+        let before = await effects.effect(of: record, in: library)
+        #expect(before == PutBackEffect(items: 0, claims: 0))
+        // An equal board that was read separately is the same board.
+        _ = await effects.effect(of: record, in: try Library(data: library.data()))
+        _ = await effects.effect(of: record, in: library)
+        #expect(await effects.workedOut == 1)
+
+        // The edit changes no record, only what putting this one back would do: an item now carries the new label.
+        let label = try #require(library.tags.first { $0.name.hasPrefix("Label ") })
+        var item = try #require(library.items.first { $0.projectID == label.projectID })
+        item.tagIDs.append(label.id)
+        try library.update(item)
+        let after = await effects.effect(of: record, in: library)
+        #expect(after == nil)
+        #expect(after == library.putBackEffect(record))
+        #expect(await effects.workedOut == 2)
+    }
+
+    /// An imported record's id is not to be trusted, so two that share one are still worked out apart.
+    @Test func recordsThatShareAnIDAreToldApart() async throws {
+        var library = try sampleBoard(records: 5)
+        var other = library.boardHistory[1]
+        other.id = library.boardHistory[0].id
+        library.boardHistory[1] = other
+        let effects = PutBackEffects()
+        for record in library.boardHistory {
+            #expect(await effects.effect(of: record, in: library) == library.putBackEffect(record))
+        }
+        #expect(await effects.workedOut == 5)
+    }
+
+    @Test func aReadThatWasCancelledIsNotWorkedOutOrRemembered() async throws {
+        let library = try sampleBoard(records: 5)
+        let effects = PutBackEffects()
+        let cancelled = Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            return await effects.effect(of: library.boardHistory[0], in: library)
+        }
+        #expect(await cancelled.value == nil)
+        #expect(await effects.workedOut == 0)
+        #expect(await effects.effect(of: library.boardHistory[0], in: library) == PutBackEffect(items: 0, claims: 0))
+    }
+}
+
+@Suite struct PutBackEffectsSample {
+    /// Writes the 1,000-record board for the hand check into an empty temporary folder that `OPENBOARD_SAMPLE_BOARD` names.
+    @Test(.enabled(if: environment["OPENBOARD_SAMPLE_BOARD"] != nil))
+    func writeTheSampleBoard() throws {
+        let folder = URL(filePath: try #require(environment["OPENBOARD_SAMPLE_BOARD"]), directoryHint: .isDirectory)
+        let store = Store(folder: folder)
+        // Never over a board that is there.
+        try #require(!FileManager.default.fileExists(atPath: store.file.path))
+        let board = try sampleBoard(records: 1000, extraItems: 1000)
+        _ = try store.edit { $0 = board }
+    }
+}
+
 @Suite struct PutBackEffectsMeasure {
     /// Prints what the Agent Changes window works out on 1,000 records. It asserts no time.
     @Test(.enabled(if: environment["OPENBOARD_MEASURE"] != nil), arguments: [0, 1000])
