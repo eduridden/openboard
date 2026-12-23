@@ -174,12 +174,10 @@ private struct LanesForm: View {
             List {
                 ForEach(lanes) { lane in
                     HStack {
-                        CommitField(text: lane.name) { name in
-                            model.edit("Rename Lane") { try $0.updateLane(lane.id, name: name, status: lane.status) }
-                        }
+                        CommitField(text: lane.name, action: "Rename Lane") { try $0.renameLane(lane.id, to: $1) }
                         Picker("Counts as", selection: Binding(
                             get: { lane.status },
-                            set: { status in model.edit("Change Lane") { try $0.updateLane(lane.id, name: lane.name, status: status) } }
+                            set: { status in model.edit("Change Lane") { try $0.setStatus(status, ofLane: lane.id) } }
                         )) {
                             ForEach(Status.allCases, id: \.self) { Text($0.title) }
                         }
@@ -218,7 +216,7 @@ private struct TagsForm: View {
                 HStack {
                     Menu {
                         ForEach(Color.tokens, id: \.self) { token in
-                            Button(token.capitalized) { update(tag) { $0.color = token } }
+                            Button(token.capitalized) { model.edit("Edit Label") { $0.setColor(token, ofTag: tag.id) } }
                         }
                     } label: {
                         Image(systemName: "circle.fill").foregroundStyle(Color(token: tag.color))
@@ -226,7 +224,7 @@ private struct TagsForm: View {
                     .buttonStyle(.borderless)
                     .fixedSize()
                     .accessibilityLabel("Color: \(tag.color)")
-                    CommitField(text: tag.name) { name in update(tag) { $0.name = name } }
+                    CommitField(text: tag.name, action: "Edit Label") { try $0.renameTag(tag.id, to: $1) }
                     DeleteButton {
                         $pendingDelete.ask("Delete the label “\(tag.name)”?") { model.edit("Delete Label") { $0.deleteTag(tag.id) } }
                     }
@@ -239,13 +237,6 @@ private struct TagsForm: View {
         }
         .confirmsDelete($pendingDelete)
     }
-
-    @discardableResult
-    private func update(_ tag: BoardKit.Tag, _ change: (inout BoardKit.Tag) -> Void) -> Bool {
-        var tag = tag
-        change(&tag)
-        return model.edit("Edit Label") { try $0.update(tag) }
-    }
 }
 
 private struct ModulesForm: View {
@@ -257,11 +248,7 @@ private struct ModulesForm: View {
         VStack(spacing: 0) {
             List(model.library.modules(in: projectID)) { module in
                 HStack {
-                    CommitField(text: module.name) { name in
-                        var module = module
-                        module.name = name
-                        return model.edit("Rename Module") { try $0.update(module) }
-                    }
+                    CommitField(text: module.name, action: "Rename Module") { try $0.renameModule(module.id, to: $1) }
                     DeleteButton {
                         $pendingDelete.ask("Delete the module “\(module.name)”?") {
                             model.edit("Delete Module") { $0.deleteModule(module.id) }
@@ -276,26 +263,40 @@ private struct ModulesForm: View {
     }
 }
 
-/// A name that saves on Return or when focus leaves, and goes back to the old one if it's refused.
+/// A name that saves on Return, when focus leaves, when the field goes away and on quit, and goes back to the old one
+/// if it's refused.
 private struct CommitField: View {
     let text: String
-    let commit: (String) -> Bool
-    @ViewState private var draft = ""
+    /// The edit's name in the Undo menu.
+    let action: String
+    let rename: (inout Library, String) throws -> Void
+    @Environment(AppModel.self) private var model
+    @ViewState private var edit: NameEdit
     @FocusState private var isFocused: Bool
 
+    init(text: String, action: String, rename: @escaping (inout Library, String) throws -> Void) {
+        (self.text, self.action, self.rename) = (text, action, rename)
+        _edit = ViewState(initialValue: NameEdit(saved: text))
+    }
+
     var body: some View {
-        TextField("Name", text: $draft)
+        TextField("Name", text: $edit.typed)
             .labelsHidden()
             .textFieldStyle(.plain)
             .focused($isFocused)
-            .onChange(of: text, initial: true) { draft = text }
+            // A save made elsewhere shows here; what was typed here is kept.
+            .onChange(of: text, initial: true) { edit.takeIn(text) }
             .onSubmit(save)
             .onChange(of: isFocused) { if !isFocused { save() } }
+            .onDisappear(perform: save)
+            // Quitting doesn't take the view down first.
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in save() }
     }
 
     private func save() {
-        guard draft != text else { return }
-        if !commit(draft) { draft = text }
+        var next = edit
+        next.commit(save: { model.edit(action, $0) }, rename: rename)
+        edit = next
     }
 }
 
