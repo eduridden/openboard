@@ -46,7 +46,9 @@ public struct ImportPreview: Sendable {
         let theirs = Dictionary(grouping: incoming.history, by: \.itemID)
         let lines = incoming.items.compactMap { item -> Line? in
             guard let mine = shown.items[item.id] else { return nil }
-            let isNewer = Self.changedAt(mine.item, mine.history) > Self.changedAt(item, theirs[item.id] ?? [])
+            // A time still to come is not believed: it would hide that the board's copy is newer.
+            let time = Self.changedAt(item, theirs[item.id] ?? [])
+            let isNewer = time > now() || Self.changedAt(mine.item, mine.history) > time
             return Line(text: Self.line(board.reference(mine.item), mine.item.title), isNewer: isNewer)
         }
         replaced = lines.filter(\.isNewer) + lines.filter { !$0.isNewer }

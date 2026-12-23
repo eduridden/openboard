@@ -247,7 +247,14 @@ private func export(pictureID: String = newID()) throws -> (Data, Picture) {
     private func appImport(
         _ data: Data, into store: Store, then inside: () throws -> Void = {}
     ) -> Library? {
-        guard let shown = try? ImportPreview(data: data, board: (try? store.load().library) ?? Library()) else { return nil }
+        // Every file these tests give can be previewed, so a failure here is a fault and must not pass as a refusal.
+        let shown: ImportPreview
+        do {
+            shown = try ImportPreview(data: data, board: (try? store.load().library) ?? Library())
+        } catch {
+            Issue.record(error)
+            return nil
+        }
         return store.importing(data, shown: shown) { change in
             (try? store.edit { library in
                 try change(&library)

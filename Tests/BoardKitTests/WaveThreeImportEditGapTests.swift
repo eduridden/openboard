@@ -39,6 +39,8 @@ private struct NestedDesk {
             }
             return refusal == nil
         }
+        // A refusal here must be about the file or the board, never about the preview made above.
+        #expect(!(refusal is ImportPreview.Changed))
         if let refusal { throw refusal }
     }
 }

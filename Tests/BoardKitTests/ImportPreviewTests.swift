@@ -93,6 +93,20 @@ private func rewriting(_ data: Data, _ change: (inout [[String: Any]]) -> Void) 
     }
 }
 
+@Suite struct AFileWithTimesInTheFuture {
+    /// A file can write any time. One that is still to come is not believed, so it can't hide that the board is newer.
+    @Test func cannotHideThatTheBoardIsNewer() throws {
+        let (board, _, ids) = try makeBoard()
+        var incoming = board
+        var item = try #require(incoming.item(ids[0]))
+        item.notes = "from the file"
+        try incoming.update(item)
+        incoming.history[incoming.history.count - 1].at += 86_400_000
+        let preview = try ImportPreview(data: file(incoming), board: board)
+        #expect(preview.replaced.map(\.isNewer) == [true])
+    }
+}
+
 @Suite struct WhatAnImportWouldLeaveOut {
     @Test func aRepeatedIdAndAnItemWithoutAProjectAreListed() throws {
         let (other, _, _) = try makeBoard(["First", "Second"])
