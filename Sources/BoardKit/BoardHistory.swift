@@ -555,7 +555,8 @@ extension Library {
     /// letters they look like. Nothing here depends on the Mac's language.
     private static func readsAsThePerson(_ name: String) -> Bool {
         var read = ""
-        for character in name.unicodeScalars {
+        // ASCII that is no letter or digit can't turn into one, so it is passed over at once.
+        for character in name.unicodeScalars where !character.isASCII || isLetterOrDigit(character) {
             // One at a time: normalizing a long run of accents as a whole can take very long.
             for scalar in String(character).decomposedStringWithCompatibilityMapping.unicodeScalars where isLetterOrDigit(scalar) {
                 read += lookAlikes[scalar] ?? scalar.properties.lowercaseMapping

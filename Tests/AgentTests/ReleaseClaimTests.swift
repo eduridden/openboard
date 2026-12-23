@@ -105,6 +105,19 @@ private struct ReleaseBoard {
     }
 }
 
+@Suite struct AReleaseThatFails {
+    @Test func keepsTheOwnersClaim() throws {
+        let board = try ReleaseBoard()
+        defer { board.remove() }
+        var agent = board.agent("claude-code")
+        try board.call(&agent, "claim_item", ["id": "REL-1"])
+        let bytes = try board.bytes
+        #expect(board.refusal(&agent, "release_item", ["id": "REL-1", "lane": "Nowhere"]).contains("has no lane Nowhere"))
+        #expect(try board.bytes == bytes)
+        #expect(try board.call(&agent, "release_item", ["id": "REL-1"])["claimed_by"] == nil)
+    }
+}
+
 @Suite struct AClaimTakenOverUnderTheSameName {
     /// How the first claim ends before the second process claims under the same name.
     enum Ending: CaseIterable, Sendable { case theUser, force }

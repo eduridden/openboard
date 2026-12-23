@@ -40,4 +40,17 @@ import Testing
         #expect(time < .seconds(5))
         #expect(!recorded.isEmpty)
     }
+
+    /// Few letters in a long name, so the whole of it has to be read.
+    @Test(arguments: [".", "\u{301}", "\u{301}\u{323}", "\u{2800}", " ", "!"])
+    func aMegabyteNameIsReadToItsEndQuickly(_ unit: String) {
+        let filler = String(repeating: unit, count: 1_000_000 / unit.utf8.count)
+        let person = "u" + filler + "ser", other = "ab" + filler + "c"
+        var recorded = ("", "")
+        let time = ContinuousClock().measure { recorded = (Library.recordedName(person), Library.recordedName(other)) }
+        print("1 MB of \(unit.unicodeScalars.map(\.value)): \(time)")
+        #expect(time < .seconds(5))
+        #expect(recorded.0 == Library.unnamedAgent)
+        #expect(recorded.1 == other.trimmed)
+    }
 }
