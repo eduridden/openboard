@@ -26,3 +26,4 @@ This README is the only list of decisions. Add a row in the same commit as the r
 | 2026-12-23 | [An import says what it will change before it writes](2026-12-23-import-preview.md) (accepted in part) |
 | 2026-12-23 | [Quoted names in refusals, and names that draw blank](2026-12-23-quoted-names-and-blanks.md) (proposed) |
 | 2026-12-23 | [iCloud sync, and an iPhone and iPad app](2026-12-23-icloud-sync-and-ios.md) |
+| 2026-12-23 | [Actions in Spotlight and Shortcuts](2026-12-23-app-intents.md) |

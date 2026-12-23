@@ -1,6 +1,6 @@
 # OpenBoard actions in Spotlight and Shortcuts
 
-2026-12-23 · Status: proposed (Julian said "Yes, plan it", 2026-12-23) · Tier: **High**
+2026-12-23 · Status: accepted 2026-12-23 (Julian: "Yes, build it", with the recommended choices; [decision](../50-decisions/2026-12-23-app-intents.md)) · Tier: **High**
 
 Study: [App Intents](../10-research/2026-12-22-app-intents.md). Related: [iCloud sync study](../10-research/2026-12-23-icloud-sync.md), [decision: iCloud sync and iOS](../50-decisions/2026-12-23-icloud-sync-and-ios.md), [plan: prove iCloud signing](2026-12-23-icloud-signing-test.md).
 
