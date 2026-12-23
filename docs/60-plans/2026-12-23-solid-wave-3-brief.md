@@ -1,6 +1,6 @@
 # Make it solid, wave 3: the backlog bugs
 
-2026-12-23 · Status: proposed (scope brief for wave 3 of the [accepted plan](2026-12-22-make-it-solid.md))
+2026-12-23 · Status: approved by Julian (2026-12-23); built on `fix/solid-wave-3`, not merged (scope brief for wave 3 of the [accepted plan](2026-12-22-make-it-solid.md))
 
 ## Outcome and why
 
@@ -95,7 +95,7 @@ Paths without a folder are beside the one before them, under `Sources/`.
 - The missing-file check cannot see a board lost before its first backup if it has no images.
 - `update_item` to Done and a `set_lanes` change to Done can still end another agent's claim. OBD-26 covers `release_item` only.
 - After an agent's app restarts, releasing its own earlier claim needs `force`, as claiming it again does.
-- An import that fails to save after writing images, onto a new board, leaves that board refused until `Images` is moved.
+- An import that fails to save removes the images it wrote. If the app dies during an import onto a new board, that board is refused until `Images` is moved.
 - A save that fails during quit is lost without a message. Drafts held for other items are not retried (OBD-28).
 - Clamped times replace the file's values at the next save; the daily backup keeps the old ones.
 - OBD-27 closes only in part until the length cap has a number.

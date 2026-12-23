@@ -46,57 +46,61 @@ struct AppCommands: Commands {
     let model: AppModel
     @FocusedValue(\.agentChangesInFront) private var agentChangesInFront
 
-    /// The Item and Project commands act on the main window's selection, so they do nothing from Agent Changes.
+    /// Every command here acts on the main window or its selection, so from Settings, Agent Changes or any other
+    /// window it does nothing. Nor while the data can't be read: the window then shows that in place of the board.
     private func onMainWindow(_ action: () -> Void) {
-        guard !AgentChangesWindow.isInFront else { return }
+        guard model.loadFailure == nil, MainWindow.isInFront else { return }
         action()
     }
 
-    /// In a text field ⌘⌫ means "delete to the start of the line", and the menu gets the key first.
+    /// In a text field ⌘⌫ means "delete to the start of the line", and the menu gets the key first. That changes only
+    /// the field, so it works in any window, the export panel included.
     private func delete() {
         if let text = NSApp.keyWindow?.firstResponder as? NSTextView {
             text.deleteToBeginningOfLine(nil)
         } else {
-            model.requestDelete(model.selection)
+            onMainWindow { model.requestDelete(model.selection) }
         }
     }
 
     var body: some Commands {
         SidebarCommands()
         CommandGroup(replacing: .newItem) {
-            Button("New Item…") { model.newItem() }
+            Button("New Item…") { onMainWindow { model.newItem() } }
                 .keyboardShortcut("n")
                 .disabled(model.library.activeProjects.isEmpty)
-            Button("New Project…") { model.sheet = .newProject }
+            Button("New Project…") { onMainWindow { model.sheet = .newProject } }
                 .keyboardShortcut("n", modifiers: [.command, .shift])
         }
         CommandGroup(replacing: .importExport) {
-            Button("Import…") { model.isImporting = true }
+            Button("Import…") { onMainWindow { model.isImporting = true } }
                 .keyboardShortcut("i", modifiers: [.command, .shift])
-            Button("Export Everything…") { model.export() }
+            Button("Export Everything…") { onMainWindow { model.export() } }
                 .keyboardShortcut("e", modifiers: [.command, .shift])
-            Button("Export Project…") { model.export(only: model.project) }
+            Button("Export Project…") { onMainWindow { model.export(only: model.project) } }
                 .disabled(model.project == nil)
         }
         CommandGroup(after: .toolbar) {
             ForEach(Array(Page.allCases.enumerated()), id: \.element) { index, page in
-                Button("Show \(page.title)") { model.page = page }
+                Button("Show \(page.title)") { onMainWindow { model.page = page } }
                     .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")))
                     .disabled(model.project == nil)
             }
-            Button(model.showsInspector ? "Hide Inspector" : "Show Inspector") { model.showsInspector.toggle() }
-                .keyboardShortcut("i", modifiers: [.command, .option])
-                .disabled(model.project == nil)
+            Button(model.showsInspector ? "Hide Inspector" : "Show Inspector") {
+                onMainWindow { model.showsInspector.toggle() }
+            }
+            .keyboardShortcut("i", modifiers: [.command, .option])
+            .disabled(model.project == nil)
             Divider()
         }
         CommandMenu("Go") {
-            Button("Quick Open…") { model.showsPalette.toggle() }
+            Button("Quick Open…") { onMainWindow { model.showsPalette.toggle() } }
                 .keyboardShortcut("k")
-            Button("Home") { model.destination = .home }
+            Button("Home") { onMainWindow { model.destination = .home } }
                 .keyboardShortcut("0")
             Divider()
             ForEach(Array(model.library.activeProjects.prefix(9).enumerated()), id: \.element.id) { index, project in
-                Button(project.name) { model.destination = .project(project.id) }
+                Button(project.name) { onMainWindow { model.destination = .project(project.id) } }
                     .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: .control)
             }
         }
@@ -113,7 +117,7 @@ struct AppCommands: Commands {
                     .keyboardShortcut("c", modifiers: [.command, .shift])
                 Button("Archive") { onMainWindow { model.archive(model.selection) } }
                     .keyboardShortcut("a", modifiers: [.command, .control])
-                Button("Delete…", role: .destructive) { onMainWindow(delete) }
+                Button("Delete…", role: .destructive) { delete() }
                     .keyboardShortcut(.delete)
             }
             .disabled(model.selection.isEmpty || agentChangesInFront == true)

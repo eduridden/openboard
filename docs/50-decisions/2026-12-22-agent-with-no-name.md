@@ -1,6 +1,6 @@
 # An agent with no usable name is recorded under a stand-in
 
-2026-12-22 · Status: proposed — the stand-in over a refusal is accepted (choice D3 (a) of the [accepted plan](../60-plans/2026-12-22-make-it-solid.md): the lead's pick, accepted by Julian). The wording and the rules for cleaning a name are proposed by the lead and builder.
+2026-12-22 · Status: proposed — the stand-in over a refusal is accepted (choice D3 (a) of the [accepted plan](../60-plans/2026-12-22-make-it-solid.md): the lead's pick, accepted by Julian). The wording and the rules for cleaning a name are proposed by the lead and builder. Replaced in part by [releasing a claim, and names that read as the person](2026-12-23-agent-names-and-release.md): the "the user" rule and the claim remembered by name, both marked below.
 
 ## Context
 
@@ -11,9 +11,9 @@ The agent's name is whatever its app sends, and it may be empty. An empty name r
 - **Stand-in, not a refusal.** A name is never refused, and no call fails because of it.
 - **The stand-in is `unnamed agent`** (proposed). It is used for a missing name too, which was `agent` before.
 - **A name is cleaned** (proposed): control, format and other invisible characters go, runs of white space and line breaks become one space, and the ends are trimmed.
-- **Not usable:** a cleaned name that is empty, has no letter or digit (emoji only, for example), or is "the user" in any letter case. The earlier usable name then stays, or the stand-in if there has been none.
+- **Not usable:** a cleaned name that is empty, has no letter or digit (emoji only, for example), or is "the user" in any letter case. The earlier usable name then stays, or the stand-in if there has been none. *(The "the user" part is replaced by the [2026-12-23 record](2026-12-23-agent-names-and-release.md).)*
 - **No length cap.** The size limits are still to be set by Julian.
-- **A claim is remembered with the name it was made under,** so an agent whose name changes keeps its own claim.
+- **A claim is remembered with the name it was made under,** so an agent whose name changes keeps its own claim. *(Replaced by the [2026-12-23 record](2026-12-23-agent-names-and-release.md): a claim is remembered by its own id. An agent whose name changes still keeps it.)*
 
 ## Consequences
 

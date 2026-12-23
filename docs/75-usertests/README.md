@@ -12,3 +12,7 @@ Manual test scripts, one per feature. A person follows the steps by hand on the 
 | [2026-12-22-export-missing-image.md](2026-12-22-export-missing-image.md) | An export says which images it left out (not yet run) |
 | [2026-12-22-hand-checks-app.md](2026-12-22-hand-checks-app.md) | Hand checks in the app: dragging, images, Quick Look, notes (not yet run) |
 | [2026-12-22-hand-checks-agent-apps.md](2026-12-22-hand-checks-agent-apps.md) | The three agent apps on a sample board (not yet run) |
+| [2026-12-23-missing-board-file.md](2026-12-23-missing-board-file.md) | A missing board file is refused, and a new folder still takes an import (not yet run) |
+| [2026-12-23-names-and-release.md](2026-12-23-names-and-release.md) | Agent names that read as you, and releasing a claim (not yet run) |
+| [2026-12-23-menu-keys.md](2026-12-23-menu-keys.md) | Menu commands act only from the main window (not yet run) |
+| [2026-12-23-settings-and-quit.md](2026-12-23-settings-and-quit.md) | Project Settings and quitting keep what an agent saved (not yet run) |

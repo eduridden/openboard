@@ -16,6 +16,9 @@ public struct Store: Sendable {
         try FileManager.default.attributesOfItem(atPath: $0.path)
     }
 
+    /// How an image's file is written. Tests replace it to stand in for a full disk.
+    var writeImage: @Sendable (Data, URL) throws -> Void = { try $0.write(to: $1, options: .atomic) }
+
     /// The folder that messages show as `~`. Tests replace it.
     var home = NSHomeDirectory()
 
@@ -32,6 +35,8 @@ public struct Store: Sendable {
         var version: Version?
         /// The format the file was in.
         var format = BoardFile.current
+        /// Whether there was a file, so that its going is noticed. A save can leave `version` unknown.
+        var wasLoaded = false
 
         public init() {}
     }
@@ -44,10 +49,11 @@ public struct Store: Sendable {
     }
 
     /// `known` if the file hasn't changed since, else the file as it is now. An empty library when there is no file yet.
-    /// Throws when there is one it can't look up or read, and leaves that file alone.
+    /// Throws when there is one it can't look up or read, and leaves that file alone. Throws too when the file is gone
+    /// from a folder that had a board.
     public func load(known: Snapshot = Snapshot()) throws -> Snapshot {
         // The version is taken first: if a save lands between the two lines, the next load reads the file again.
-        let version = try version()
+        let version = try version(orNewBoardAfter: known)
         // No version is either no file or one not known since the last save, so `known` can't stand in for it.
         if version != nil, version == known.version { return known }
         var snapshot = Snapshot()
@@ -57,6 +63,7 @@ public struct Store: Sendable {
             snapshot.library = try Library(data: data)
             snapshot.format = try JSONDecoder().decode(Header.self, from: data).version
             snapshot.version = version
+            snapshot.wasLoaded = true
         }
         return snapshot
     }
@@ -67,6 +74,8 @@ public struct Store: Sendable {
     public func edit<Value>(
         known: Snapshot = Snapshot(), _ change: (inout Library) throws -> Value
     ) throws -> (value: Value, before: Library, after: Snapshot) {
+        // Looked at before anything is made, so a missing file leaves the folder as it was. `load` looks again, locked.
+        _ = try version(orNewBoardAfter: known)
         try FileManager.default.createDirectory(at: backups, withIntermediateDirectories: true)
         return try locked {
             var snapshot = try load(known: known)
@@ -79,6 +88,7 @@ public struct Store: Sendable {
                 // The save is done, so a failed look-up must not fail it: an unknown version makes the next load read.
                 snapshot.version = try? version()
                 snapshot.format = BoardFile.current
+                snapshot.wasLoaded = true
             }
             return (value, before, snapshot)
         }
@@ -91,6 +101,38 @@ public struct Store: Sendable {
         return Version(modified: found[.modificationDate] as? Date,
                        inode: (found[.systemFileNumber] as? NSNumber)?.intValue,
                        size: (found[.size] as? NSNumber)?.intValue)
+    }
+
+    /// The file's version, or `nil` for a board not made yet. A missing file is not that when `known` was read from
+    /// one, or when backups or images are left: saving an empty board over them would lose it, so it throws.
+    private func version(orNewBoardAfter known: Snapshot) throws -> Version? {
+        if let found = try version() { return found }
+        guard try known.wasLoaded || hasTracesOfABoard() else { return nil }
+        // Another process's first save may have landed since the look above.
+        if let found = try version() { return found }
+        throw BoardError("""
+            OpenBoard can't find its board file, \(shown(file)), though there was a board here. Nothing has been written. \
+            To put a backup back: If there is a “Library <date>.json” in \(shown(backups)), copy the newest one to \
+            \(shown(file)), then open OpenBoard again. It holds the board from before that day's first save. \
+            If there is none, there is no daily backup to put back. To start afresh, move \(shown(backups)) and \
+            \(shown(images)), whichever of them is there, somewhere else, quit OpenBoard and your agent apps, then open \
+            OpenBoard again.
+            """, kind: .missingFile)
+    }
+
+    private func hasTracesOfABoard() throws -> Bool {
+        try names(in: backups).contains { $0.lowercased().hasSuffix(".json") }
+            || names(in: images).contains { $0 != ".DS_Store" }
+    }
+
+    /// What is in a folder: nothing only when there is no folder. One that can't be listed is thrown.
+    private func names(in folder: URL) throws -> [String] {
+        guard try attributes(of: folder) != nil else { return [] }
+        do {
+            return try FileManager.default.contentsOfDirectory(atPath: folder.path)
+        } catch {
+            throw readError(folder, error)
+        }
     }
 
     /// `nil` only when there is no such file. Any other failure is thrown, so it is never taken for an empty board.

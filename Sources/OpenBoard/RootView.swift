@@ -2,6 +2,34 @@ import BoardKit
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// The menu commands act on the main window and its selection, so they run only when it is the one in front.
+enum MainWindow {
+    private static weak var window: NSWindow?
+
+    /// Asked of AppKit at the moment a command runs, so no command depends on a menu having been greyed in time.
+    /// The key window must be the main one, or hang from it: a sheet and a dialog on a sheet through `sheetParent`,
+    /// a popover through `parent`. No key window, or one that can't be traced to it, is not the main window.
+    static var isInFront: Bool {
+        guard let window else { return false }
+        return sequence(first: NSApp.keyWindow, next: { $0?.sheetParent ?? $0?.parent })
+            .prefix(8)
+            .contains { $0 === window }
+    }
+
+    /// Tells `MainWindow` which window it is in. Only `RootView` may hold one.
+    struct Reader: NSViewRepresentable {
+        final class ReaderView: NSView {
+            override func viewDidMoveToWindow() {
+                super.viewDidMoveToWindow()
+                if let window { MainWindow.window = window }
+            }
+        }
+
+        func makeNSView(context: Context) -> ReaderView { ReaderView() }
+        func updateNSView(_ view: ReaderView, context: Context) {}
+    }
+}
+
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.undoManager) private var undoManager
@@ -16,6 +44,7 @@ struct RootView: View {
             }
         }
         .frame(minWidth: 820, minHeight: 520)
+        .background { MainWindow.Reader() }
         .containerBackground(for: .window) { Backdrop(theme: Theme(model.project)) }
         .tint(Theme(model.project).accent)
         .onChange(of: undoManager, initial: true) { model.undoManager = undoManager }

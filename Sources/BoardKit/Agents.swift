@@ -63,7 +63,8 @@ extension Library {
         guard let old = item(id)?.agent, old != agent else { return }
         edit(&items, id) {
             $0.agent = agent
-            $0.agentSession = agent.isEmpty ? "" : "working"
+            // A new id for each claim, so that whoever made one can tell it from a later one under the same name.
+            $0.agentSession = agent.isEmpty ? "" : newID()
         }
         record(id, "agent", old, agent)
     }

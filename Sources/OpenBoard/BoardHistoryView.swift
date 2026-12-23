@@ -1,20 +1,10 @@
 import BoardKit
 import SwiftUI
 
-/// What the menu commands need to know about the Agent Changes window. They act on the main window's selection, so
-/// with this window in front they must do nothing.
+/// The Agent Changes window's name, in the app's scenes and its Window menu.
 enum AgentChangesWindow {
     static let title = "Agent Changes"
     static let id = "agent-changes"
-
-    fileprivate static weak var window: NSWindow?
-
-    /// Asked of AppKit at the moment a command runs, so no command depends on a menu having been greyed in time.
-    /// A question or an alert of this window is a sheet, which is then the key window itself.
-    static var isInFront: Bool {
-        guard let window, let key = NSApp.keyWindow else { return false }
-        return key === window || key.sheetParent === window
-    }
 }
 
 /// Set while the Agent Changes window is the active scene, to grey the menus. The SDK's `@Entry` needs Xcode.
@@ -39,7 +29,6 @@ struct BoardHistoryView: View {
     var body: some View {
         content
             .frame(minWidth: 480, minHeight: 320)
-            .background { WindowReader() }
             .focusedSceneValue(\.agentChangesInFront, true)
             .confirmsDelete($pendingDelete)
             .alert("Can't Put Back", item: $refusal) { _ in
@@ -146,17 +135,4 @@ struct BoardHistoryView: View {
         refusal = model.errorMessage
         model.errorMessage = nil
     }
-}
-
-/// Tells `AgentChangesWindow` which window this is.
-private struct WindowReader: NSViewRepresentable {
-    final class Reader: NSView {
-        override func viewDidMoveToWindow() {
-            super.viewDidMoveToWindow()
-            if let window { AgentChangesWindow.window = window }
-        }
-    }
-
-    func makeNSView(context: Context) -> Reader { Reader() }
-    func updateNSView(_ view: Reader, context: Context) {}
 }

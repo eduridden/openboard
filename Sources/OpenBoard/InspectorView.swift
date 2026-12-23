@@ -43,9 +43,7 @@ private struct ItemInspector: View {
 private struct DetailsForm: View {
     let item: WorkItem
     @Environment(AppModel.self) private var model
-    @ViewState private var title: String
-    /// A title that couldn't be saved, not tried again until it changes.
-    @ViewState private var failedTitle: String?
+    @ViewState private var title: TitleEdit
     @ViewState private var draft: NotesDraft
     @ViewState private var isEditingNotes = false
     @FocusState private var focus: Field?
@@ -54,14 +52,14 @@ private struct DetailsForm: View {
 
     init(item: WorkItem) {
         self.item = item
-        _title = ViewState(initialValue: item.title)
+        _title = ViewState(initialValue: TitleEdit(saved: item.title))
         _draft = ViewState(initialValue: NotesDrafts.draft(for: item))
     }
 
     var body: some View {
         Form {
             Section {
-                TextField("Title", text: $title, axis: .vertical)
+                TextField("Title", text: $title.typed, axis: .vertical)
                     .font(.title3.weight(.semibold))
                     .labelsHidden()
                     .focused($focus, equals: .title)
@@ -148,19 +146,25 @@ private struct DetailsForm: View {
         .onChange(of: isEditingNotes) { commit() }
         // Opening the item again takes in what was saved meanwhile, and tries a failed save once more.
         .onAppear {
+            title.takeIn(item.title)
             draft.takeIn(item.notes)
             draft.retry()
         }
         .onDisappear(perform: commit)
+        // Quitting doesn't take the view down first. A save that failed earlier gets one more try.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
+            title.retry()
+            draft.retry()
+            commit()
+        }
         // Saves a second after typing stops.
-        .task(id: [title, draft.typed]) {
+        .task(id: [title.typed, draft.typed]) {
             try? await Task.sleep(for: .seconds(1))
             if !Task.isCancelled { commit() }
         }
         // Undo, or an agent's edit, shows here; what is being typed is kept.
-        .onChange(of: item.title) { old, new in if title.trimmed == old { title = new } }
+        .onChange(of: item.title) { _, new in title.takeIn(new) }
         .onChange(of: item.notes) { _, new in draft.takeIn(new) }
-        .onChange(of: title) { failedTitle = nil }
         .onChange(of: draft) { NotesDrafts.hold(draft, for: item.id) }
     }
 
@@ -171,16 +175,12 @@ private struct DetailsForm: View {
         model.refresh()
         guard let current = model.library.item(item.id) else { return }
         // An item can't lose its title: clearing the field and leaving puts the old one back.
-        if title.trimmed.isEmpty {
-            if focus != .title { title = current.title }
-        } else if title.trimmed != current.title, title != failedTitle {
-            let typed = title
-            let isSaved = model.edit("Edit Title") { library in
-                guard var item = library.item(current.id) else { throw BoardError("That item is gone.") }
-                item.title = typed
-                try library.update(item)
-            }
-            failedTitle = isSaved ? nil : typed
+        if title.typed.trimmed.isEmpty {
+            if focus != .title { title = TitleEdit(saved: current.title) }
+        } else {
+            var next = title
+            next.commit(to: item.id) { model.edit("Edit Title", $0) }
+            title = next
         }
         var next = draft
         next.commit(to: item.id) { model.edit("Edit Notes", $0) }

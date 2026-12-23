@@ -1,7 +1,7 @@
 import BoardKit
 
 /// Notes typed and not yet saved, by item, held here so they outlive the inspector: it goes when the selection changes
-/// or the data file can't be read. In memory only, so quitting loses them.
+/// or the data file can't be read. In memory only: quitting saves only what the open inspector can, so the rest is lost.
 enum NotesDrafts {
     private static var held: [String: NotesDraft] = [:]
 
