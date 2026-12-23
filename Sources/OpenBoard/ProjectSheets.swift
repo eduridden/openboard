@@ -92,7 +92,9 @@ private struct LookSection: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 34))], spacing: 6) {
                 ForEach(custom + Self.symbols, id: \.self) { symbol in
                     Button { icon = symbol } label: {
-                        IconView(icon: symbol, size: 14)
+                        Group {
+                            if CustomIcon.isCustom(symbol) { IconView(icon: symbol, size: 14) } else { Image(systemName: symbol) }
+                        }
                             .frame(width: 32, height: 28)
                             .background(icon == symbol ? AnyShapeStyle(.tint.opacity(0.25)) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 8))
                             .contentShape(.rect)

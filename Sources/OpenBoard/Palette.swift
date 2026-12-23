@@ -63,7 +63,11 @@ struct PaletteOverlay: View {
                             run(entries)
                         } label: {
                             HStack(spacing: 10) {
-                                IconView(icon: entry.symbol, size: 13).frame(width: 22)
+                                Group {
+                                    if CustomIcon.isCustom(entry.symbol) { IconView(icon: entry.symbol, size: 13) }
+                                    else { Image(systemName: entry.symbol) }
+                                }
+                                .frame(width: 22)
                                 Text(entry.title).lineLimit(1)
                                 Spacer()
                                 Text(entry.detail).foregroundStyle(.secondary).monospacedDigit()
