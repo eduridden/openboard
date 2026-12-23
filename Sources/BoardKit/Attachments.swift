@@ -107,8 +107,15 @@ extension Store {
     }
 
     /// Deletes files of images that no item has any more. Ones a backup still has are kept, and so are ones from the last
-    /// day, which an agent may be adding right now.
+    /// day, which an agent may be adding right now. The reading and the deleting happen in one hold of the lock, so no
+    /// save lands between them. It never calls `edit`, which would wait on that same lock.
     public func removeUnusedImages() {
+        // Taking the lock makes its file, so a folder with no board is left as it was.
+        guard FileManager.default.fileExists(atPath: file.path) else { return }
+        try? locked { removeImagesNothingNeeds() }
+    }
+
+    private func removeImagesNothingNeeds() {
         let files = FileManager.default
         guard let library = try? Data(contentsOf: file),
               let copies = try? files.contentsOfDirectory(at: backups, includingPropertiesForKeys: nil),
@@ -172,10 +179,14 @@ extension Store {
     /// Merges an exported file into the board. `save` runs the change inside one locked edit and returns whether it was
     /// saved. The file is read inside it, so nothing is written for a board that doesn't load. Returns what the file
     /// held, or `nil` when it wasn't saved, and then the image files this import made are removed: on a new board they
-    /// would be taken for what is left of a lost one.
-    public func importing(_ data: Data, save: (_ change: (inout Library) throws -> Void) -> Bool) -> Library? {
+    /// would be taken for what is left of a lost one. `shown` is what the user was asked about: if the board has changed
+    /// since, the change throws `ImportPreview.Changed` before anything is written.
+    public func importing(
+        _ data: Data, shown: ImportPreview, save: (_ change: (inout Library) throws -> Void) -> Bool
+    ) -> Library? {
         var incoming = Library(), made: [URL] = []
         let isSaved = save { library in
+            try shown.check(library, importing: data)
             incoming = try read(export: data, made: &made)
             library.merge(incoming)
         }

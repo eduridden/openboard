@@ -38,7 +38,8 @@ import Testing
         let data = try Self.export()
 
         var written = 0
-        let failed = faulty.importing(data) { change in
+        let shown = try ImportPreview(data: data, board: store.load().library)
+        let failed = faulty.importing(data, shown: shown) { change in
             do {
                 try faulty.edit { library in
                     try change(&library)
@@ -56,7 +57,7 @@ import Testing
         #expect(try Data(contentsOf: store.file) == bytes)
         #expect(Self.images(store) == [])
         // A retry once the fault is gone: does it go through, with one image file?
-        let retried = store.importing(data) { change in (try? store.edit(change)) != nil }
+        let retried = store.importing(data, shown: shown) { change in (try? store.edit(change)) != nil }
         #expect(retried != nil)
         #expect(try store.load().library.items.map(\.images.count) == [1])
         #expect(Self.images(store).count == 1)
@@ -73,7 +74,7 @@ import Testing
         let data = try Self.export()
 
         var written = 0
-        let failed = store.importing(data) { change in
+        let failed = store.importing(data, shown: try ImportPreview(data: data, board: store.load().library)) { change in
             do {
                 try store.edit { library in
                     try change(&library)

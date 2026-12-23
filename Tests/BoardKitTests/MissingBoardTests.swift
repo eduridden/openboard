@@ -210,7 +210,8 @@ private func message(of store: Store) throws -> String {
 /// What the app does to import a file: it reads it, images and all, inside the edit. Throws what the edit threw.
 private func importing(_ export: Data, into store: Store, known: Store.Snapshot = Store.Snapshot()) throws {
     var refusal: (any Error)?
-    _ = store.importing(export) { change in
+    let shown = try ImportPreview(data: export, board: (try? store.load().library) ?? Library())
+    _ = store.importing(export, shown: shown) { change in
         do {
             try store.edit(known: known, change)
         } catch {
@@ -246,7 +247,8 @@ private func export(pictureID: String = newID()) throws -> (Data, Picture) {
     private func appImport(
         _ data: Data, into store: Store, then inside: () throws -> Void = {}
     ) -> Library? {
-        store.importing(data) { change in
+        guard let shown = try? ImportPreview(data: data, board: (try? store.load().library) ?? Library()) else { return nil }
+        return store.importing(data, shown: shown) { change in
             (try? store.edit { library in
                 try change(&library)
                 try inside()
