@@ -22,7 +22,7 @@ Choosing a file imported it at once. Items with the same id were replaced, items
 
 **What is asked about.** Every record on the board that the import would replace by id: items, projects, lanes, labels, modules, pins, cycles and links; a project whose next item number it would raise; and items the file would drop (a repeated id after the first, or an item of a project that is not in the file).
 
-**Newer** means the board's copy was changed after the file's. Each side's time is its latest history entry, or the item's creation when it has no history. A change that leaves no history entry, such as a move inside a lane, does not count.
+**Newer** means the board's copy was changed after the file's. Each side's time is its latest history entry, or the item's creation when it has no history. A change that leaves no history entry, such as a move inside a lane, does not count. A file time later than now is not believed: the board's copy then counts as newer.
 
 **The answer counts only for what was shown.** Inside the locked edit, before anything is written, the board is compared again with the bytes being imported. If there is more to replace, or something shown has changed, nothing is imported and the question is asked again. `Store.importing` cannot be called without a preview.
 

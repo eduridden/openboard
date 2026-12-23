@@ -1,6 +1,6 @@
 # Make it solid, wave 4: import, refusals, names, history window
 
-2026-12-23 · Status: proposed (scope for Julian; his go is "Start fixes for: OBD-5, 28, 21, 35, 31 and the no-number parts of OBD-23", 2026-12-23) · Follows the [wave 3 brief](2026-12-23-solid-wave-3-brief.md) and the [codebase scan](../10-research/2026-12-22-codebase-scan.md)
+2026-12-23 · Status: built on `fix/solid-wave-4`, not yet merged to main (his go was "Start fixes for: OBD-5, 28, 21, 35, 31 and the no-number parts of OBD-23", 2026-12-23) · Follows the [wave 3 brief](2026-12-23-solid-wave-3-brief.md) and the [codebase scan](../10-research/2026-12-22-codebase-scan.md)
 
 ## Outcome and why
 
@@ -57,7 +57,7 @@ An import says what it will replace or drop before it writes, and can be cancell
 
 Data stays on the Mac. A hostile import file is read as before, and now only decoded at choice time; it still has no size limit (Julian's number). Text from the file or the board reaches the user's dialog and agents' refusals only flattened, cut and quoted, which lowers, not removes, the injection channel (north star never-line 6). `force` and client names are self-declared: blank folding stops accidents, not a hostile agent. The clean-up now holds the lock while it reads backups, so an agent's save waits a moment; it never takes it twice. No new write path: the import still goes through `Store.edit`.
 
-**Accepted, not fixed here:** the preview is read against the board at choice time, and the board may change before Import is pressed (the same bytes are imported, held in memory); names in imported history records take the `Library.recordedName` path unchanged; a typed title draft is not dropped by an import.
+**Accepted, not fixed here:** names in imported history records take the `Library.recordedName` path unchanged; a typed title draft is not dropped by an import.
 
 ## Design
 
@@ -73,7 +73,8 @@ These are must-haves. Where one differs from the text above, it wins.
 - **A, the dialog** also counts replaced projects, lanes, labels and modules, and items added to projects already on the board. Cancel is the default button. Names are shown as plain text (`Text(verbatim:)`).
 - **A, clean-up.** Keep the one-day grace and the stop on an unreadable backup. A test runs the clean-up and `Store.edit` at the same time and both finish.
 - **B.** The "Projects:/Lanes:/…" lists are capped at 20 names, then "and N more". A link title that tries to close its quote and add a command comes back as one quoted value.
-- **Not in this wave:** item history planted by an import file (OBD-37).
+- **OBD-37 was built in this wave** (item history planted by an import file): without it the import warning could be bypassed, because a file could bring records about items it did not hold. An import now takes history, links and pins only for items the file holds, and cycles and retired numbers only for projects it holds. Julian has not yet confirmed this.
+- **After review (lead):** a file time later than now is treated as newer. A file that dates its copy in the future could otherwise hide that the board's copy is newer. Fixed in f14ed9e.
 
 ## File ownership and waves
 
@@ -101,4 +102,15 @@ By hand, on sample data through `OPENBOARD_DATA`, never the real board: (1) impo
 4. **"Newer":** judged by the last history entry, since items have no edit time. Acceptable (default: yes)?
 5. **OBD-23:** the size limit stays open until you give a number.
 
-PROPOSAL (julian): wave 5 candidates seen here and not built: names in imported history records, a dropped-images notice (unsafe ids), a title draft dropped by an import, and re-checking the preview when Import is pressed.
+PROPOSAL (julian): wave 5 candidates seen here and not built: names in imported history records, a dropped-images notice (unsafe ids), and a title draft dropped by an import. (Re-checking the preview when Import is pressed was built: see the stale-answer check above.)
+
+## As built (docs engineer, 2026-12-23)
+
+The code is on `fix/solid-wave-4`, not yet merged to main. Tests were written for each acceptance criterion (see `Tests/BoardKitTests` and `Tests/AgentTests`). No hand script has been run: [import-confirm](../75-usertests/2026-12-23-import-confirm.md), [archived and blank names](../75-usertests/2026-12-23-archived-and-blank-names.md) and [agent changes at 1,000](../75-usertests/2026-12-23-agent-changes-1000.md) are all unrun. The 1,000-record timing (AC-12, AC-15) has not been judged by eye.
+
+**Residual, not fixed:**
+
+- Image clean-up holds the lock while it scans the backups. An agent's save waits meanwhile. How long was not measured.
+- A put-back count in the Agent Changes window can be stale for a moment, until the next worked-out result arrives.
+- A project with a bad imported key (taken in another letter case, or not a usable key) cannot be archived by an agent, so `delete_project` is refused too.
+- No size limit on an import file or on an agent's input: the number is Julian's to set.
