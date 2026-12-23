@@ -131,8 +131,6 @@ final class AppModel {
         } catch {
             let failure = LoadFailure(error)
             if loadFailure != failure { loadFailure = failure }
-            // A sheet would cover the screen that says so, and could save nothing.
-            if sheet != nil { sheet = nil }
         }
     }
 
