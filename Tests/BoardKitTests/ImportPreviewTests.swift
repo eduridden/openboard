@@ -78,8 +78,10 @@ private func rewriting(_ data: Data, _ change: (inout [[String: Any]]) -> Void) 
     @Test func theLatestHistoryEntryCountsWhereverItStands() throws {
         var (board, _, ids) = try makeBoard()
         var incoming = board
-        incoming.history.insert(Change(itemID: ids[0], at: now() + 100_000, field: "title"), at: 0)
-        board.history.append(Change(itemID: ids[0], at: now() + 50_000, field: "title"))
+        // All in the past. The file's newest stands first, so taking the last one in the list would fail this.
+        incoming.history = [Change(itemID: ids[0], at: now() - 50_000, field: "title"),
+                            Change(itemID: ids[0], at: now() - 200_000, field: "title")]
+        board.history = [Change(itemID: ids[0], at: now() - 100_000, field: "title")]
         #expect(try ImportPreview(data: file(incoming), board: board).replaced.map(\.isNewer) == [false])
     }
 
