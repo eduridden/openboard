@@ -234,11 +234,18 @@ final class AppModel {
             let url = try result.get()
             let isScoped = url.startAccessingSecurityScopedResource()
             defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
-            let incoming = try store.read(export: Data(contentsOf: url))
-            edit("Import") { $0.merge(incoming) }
-            if let first = incoming.activeProjects.first { destination = .project(first.id) }
-        } catch let error as DecodingError {
-            errorMessage = "That file couldn't be read as OpenBoard data. \(error.localizedDescription)"
+            let data = try Data(contentsOf: url)
+            var incoming = Library()
+            // Reading saves the file's images, so it happens inside the edit, once the board has loaded.
+            let saved = edit("Import") { library in
+                do {
+                    incoming = try store.read(export: data)
+                } catch let error as DecodingError {
+                    throw BoardError("That file couldn't be read as OpenBoard data. \(error.localizedDescription)")
+                }
+                library.merge(incoming)
+            }
+            if saved, let first = incoming.activeProjects.first { destination = .project(first.id) }
         } catch {
             errorMessage = error.localizedDescription
         }
