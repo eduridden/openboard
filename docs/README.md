@@ -45,6 +45,7 @@ The index. Every doc is listed here with one line; update this file in the same 
 - [2026-12-22-solid-wave-1-brief.md](60-plans/2026-12-22-solid-wave-1-brief.md) — scope brief for wave 1: seven builders, file owners and acceptance criteria; merged (69883c3), hand checks reported done by Julian, result tables blank
 - [2026-12-22-solid-wave-2-brief.md](60-plans/2026-12-22-solid-wave-2-brief.md) — scope brief for wave 2: recorded agent changes and the Agent Changes window, format 16, export gaps and the hand-check scripts; merged (ee9547d), no hand script run
 - [2026-12-23-solid-wave-3-brief.md](60-plans/2026-12-23-solid-wave-3-brief.md) — scope brief for wave 3: the seven backlog bugs, four builders, acceptance criteria and questions for Julian; approved by Julian, merged (d75c3e1), hand scripts not run
+- [2026-12-23-solid-wave-4-brief.md](60-plans/2026-12-23-solid-wave-4-brief.md) — scope brief for wave 4: import warning, server refusals, blank names and a faster Agent Changes window; in build
 
 ## 30-components
 
