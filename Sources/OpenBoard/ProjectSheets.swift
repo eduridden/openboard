@@ -121,39 +121,45 @@ struct ProjectSheet: View {
 
 private struct ProjectGeneralForm: View {
     @Environment(AppModel.self) private var model
-    @ViewState private var draft: Project
-    @ViewState private var colors: [String]
+    @ViewState private var edit: ProjectEdit
 
     init(project: Project) {
-        _draft = ViewState(initialValue: project)
-        // A project from an older file has a named color and no theme; start from the look it has.
-        _colors = ViewState(initialValue: project.themeColors.isEmpty ? [Color(token: project.color).hex ?? "#6E5BF0"] : project.themeColors)
+        _edit = ViewState(initialValue: ProjectEdit(project))
     }
 
     var body: some View {
         Form {
             Section {
-                TextField("Name", text: $draft.name).onSubmit(save)
-                TextField("Key", text: $draft.key).onSubmit(save)
-                TextField("Notes", text: $draft.notes, axis: .vertical).lineLimit(2...6)
+                TextField("Name", text: $edit.draft.name).onSubmit(save)
+                TextField("Key", text: $edit.draft.key).onSubmit(save)
+                TextField("Notes", text: $edit.draft.notes, axis: .vertical).lineLimit(2...6)
             }
-            LookSection(icon: $draft.icon, colors: $colors)
+            LookSection(icon: $edit.draft.icon, colors: colors)
         }
         .formStyle(.grouped)
-        .onChange(of: draft.icon) { save() }
-        .onChange(of: colors) {
-            draft.themeColors = colors
-            save()
+        .onChange(of: edit.draft.icon) { save() }
+        .onChange(of: edit.draft.themeColors) { save() }
+        // A save made elsewhere shows here; what was changed here is kept.
+        .onChange(of: model.library.project(edit.draft.id)) { _, saved in
+            if let saved { edit.takeIn(saved) }
         }
         .onDisappear(perform: save)
+        // Quitting doesn't take the view down first, so a name not yet submitted is saved here.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in save() }
+    }
+
+    /// A project from an older file has a named color and no theme; show the look it has, and write it only if changed.
+    private var colors: Binding<[String]> {
+        let shown = edit.draft.themeColors.isEmpty ? [Color(token: edit.draft.color).hex ?? "#6E5BF0"] : edit.draft.themeColors
+        return Binding(get: { shown }, set: { if $0 != shown { edit.draft.themeColors = $0 } })
     }
 
     private func save() {
-        guard let current = model.library.project(draft.id), current != draft else { return }
-        if !model.edit("Edit Project", { try $0.update(draft) }) {
-            draft.name = current.name
-            draft.key = current.key
-        }
+        // An agent may have saved in the last second.
+        model.refresh()
+        var next = edit
+        next.commit { model.edit("Edit Project", $0) }
+        edit = next
     }
 }
 
