@@ -67,8 +67,26 @@ private func intentViolations(_ text: String, file: String) -> [String] {
 private func boardActionsViolations(_ text: String) -> [String] {
     var found = bannedInBoardActions.filter { text.contains($0) }
     found += bannedLoggingAndDonation.filter { text.contains($0) }
-    if (text.contains(".edit(") || text.contains(".edit {")) && !text.contains("acting(as:") { found.append("edit without acting(as:)") }
+    if unpairedEdits(text) > 0 { found.append("edit without acting(as:)") }
     return found
+}
+
+/// How many `.edit` calls are not followed by an `acting(as:)` before the next `.edit`. Each edit needs its own, so one
+/// paired edit can't cover another.
+private func unpairedEdits(_ text: String) -> Int {
+    var starts: [String.Index] = []
+    for word in [".edit(", ".edit {"] {
+        var from = text.startIndex
+        while let found = text.range(of: word, range: from..<text.endIndex) {
+            starts.append(found.lowerBound)
+            from = found.upperBound
+        }
+    }
+    starts.sort()
+    return starts.enumerated().filter { number, start in
+        let end = number + 1 < starts.count ? starts[number + 1] : text.endIndex
+        return !text[start..<end].contains("acting(as:")
+    }.count
 }
 
 @Suite("Intent source guards")
@@ -116,6 +134,27 @@ struct IntentSourceGuardTests {
         #expect(boardActionsViolations("store.edit { $0 }").contains("edit without acting(as:)"))
         #expect(boardActionsViolations("store.edit { lib in lib.acting(as: name) { } }").isEmpty)
         #expect(boardActionsViolations("print(x)").contains("print("))
+    }
+
+    // Each edit needs its own acting(as:): a second, paired edit must not hide an unpaired one, in either order.
+    @Test func guardCatchesAnUnpairedEdit() {
+        let paired = "store.edit { l in try l.acting(as: name) { $0 } }"
+        let unpaired = "store.edit { l in l.setArchived([], true) }"
+        #expect(boardActionsViolations(paired + "\n" + unpaired).contains("edit without acting(as:)"))
+        #expect(boardActionsViolations(unpaired + "\n" + paired).contains("edit without acting(as:)"))
+        #expect(boardActionsViolations(paired + "\n" + paired).isEmpty)
+        #expect(boardActionsViolations("store.edit(known: s) { try $0.acting(as: name) { $0 } }").isEmpty)
+        #expect(boardActionsViolations("let a = 1").isEmpty)
+    }
+
+    @Test func intentTitlesAreExact() throws {
+        let expected = ["AddItemIntent.swift": "Add Item", "MoveItemIntent.swift": "Move Item", "ArchiveItemIntent.swift": "Archive Item"]
+        for file in swiftFiles(under: "Sources/OpenBoard/Intents") {
+            guard let title = expected[file.lastPathComponent] else { continue }
+            let text = try code(file)
+            #expect(text.contains(": AppIntent {"), "\(file.lastPathComponent) must declare AppIntent on the type's line")
+            #expect(text.contains("static let title: LocalizedStringResource = \"\(title)\""))
+        }
     }
 
     // AC-18: no outside dependency, and a network API only in sync code.
