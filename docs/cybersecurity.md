@@ -1,6 +1,6 @@
 # OpenBoard — cybersecurity overview
 
-*For Julian's own use: OpenBoard is a personal tool and needs no outside review (Julian, 2026-12-22). Status: short form, filled from the code on 2026-12-22, and updated for wave 1 as built (merged 69883c3; Julian completed its hand checks) for the board history of wave 2, and for the wave 3 bug fixes as built (branch `fix/solid-wave-3`, not yet merged; its hand scripts have not been run).*
+*For Julian's own use: OpenBoard is a personal tool and needs no outside review (Julian, 2026-12-22). Status: short form, filled from the code on 2026-12-22, and updated for wave 1 as built (merged 69883c3; Julian completed its hand checks) for the board history of wave 2, and for the wave 3 bug fixes as built (merged d75c3e1; Julian merged without running its hand scripts, 2026-12-23).*
 
 **Kept current:** every change to a security boundary (the MCP tools, what agents may do, the data file and its lock, links, images, import and export, secrets) updates this file and [cybersecurity-controls.md](cybersecurity-controls.md) in the same commit.
 
@@ -107,11 +107,11 @@ Not applicable in the usual sense: there is no go-live. Tests and live checks us
 | W4 | The data files are not encrypted by OpenBoard. | Low | Open. Relies on the Mac's disk encryption. |
 | W5 | A thing the user deletes cannot be brought back once an agent saves (scan H1). | High | Accepted by Julian, 2026-12-22: the user's delete is final. |
 | W6 | `set_lanes` can change the status of every item in a project with no history entry (scan M2). | Medium | Closed (wave 2, 7d90b5a). |
-| W7 | The agent's name is whatever the agent's app sends (scan M3). Empty, blank, zero-width and no-letter-or-digit names are not used, nor names that read as "the user", "user" or "you", including the listed look-alikes (§3.1). Names are still unverified and have no length cap. Other look-alikes and longer phrases are accepted. Names in imported item history are not re-checked. | Medium | Partly closed (wave 1, 69883c3; wave 3, not yet merged). |
+| W7 | The agent's name is whatever the agent's app sends (scan M3). Empty, blank, zero-width and no-letter-or-digit names are not used, nor names that read as "the user", "user" or "you", including the listed look-alikes (§3.1). Names are still unverified and have no length cap. Other look-alikes and longer phrases are accepted. Names in imported item history are not re-checked. | Medium | Partly closed (wave 1, 69883c3; wave 3, d75c3e1). |
 | W8 | Every tool is marked as not destructive, so an agent's app may not ask the user first (scan M4). | Medium | Open. |
 | W9 | `edit_link` can point a link at a new address and keep its title (scan M5). | Medium | Open. |
 | W10 | An agent's input has no size limit (scan M10, M11). A long heading or fence line no longer slows the reading of notes. | Medium | Partly closed (wave 1, 69883c3). The size limits wait for Julian's numbers. `board_history` has no cap either, and one lanes record holds every item it altered. |
-| W11 | Import replaces newer work without a preview (scan M8). The known crash from a hostile file, an extreme time (scan M12), is closed by clamping. | Medium | Partly closed (wave 3, not yet merged). |
+| W11 | Import replaces newer work without a preview (scan M8). The known crash from a hostile file, an extreme time (scan M12), is closed by clamping. | Medium | Partly closed (wave 3, d75c3e1). |
 | W12 | The secret scan's Git hook is not installed in the working clone, and the scan can miss some secrets (scan M15). | Medium | Open. The check by eye before each commit is the control. |
 
 W1 is scan gap M6. The full list, with file paths and the gaps that are not about security, is in the [codebase scan](10-research/2026-12-22-codebase-scan.md).
