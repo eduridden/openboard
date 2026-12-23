@@ -95,10 +95,13 @@ Write yes or no. Do not paste the answer line here: it holds a home-folder path,
 | AC-2 first try (copied, not opened) | `dist/ActionsProbe.app` | no | no | | | |
 | AC-2 second try (not opened) | link in `~/Applications` | no | no | | | |
 | AC-2 third try (copied and opened once) | copy in `~/Applications` | yes | yes | | | yes |
+| AC-2 again (opened once) | `dist/ActionsProbe.app`, no copy elsewhere | yes | yes | | | yes |
 | AC-4 refresh | version 2, same place | new title shown: | | | | starts `v2`: |
 
 | Real board file | "Modified" before | "Modified" after | Same? |
 |---|---|---|---|
 | `Library.json` (Finder, not opened) | | | |
+
+**Result for AC-2 (2026-12-23):** an app in `dist/` is indexed once it has been opened there. No copy in `~/Applications` is needed, so `dist/` stays the only place and open question 1 of the plan falls away.
 
 How each acceptance item is read from the table: **AC-1** is yes if Spotlight and the Shortcuts editor each list and run it in at least one location. **AC-2** is the first location that works. **AC-3** is yes if the answer line shows the folder from the app's plist when run from Spotlight and from Shortcuts, and the real file's date did not change.
