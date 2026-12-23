@@ -314,6 +314,33 @@ private struct Desk {
     func preview(_ data: Data) throws -> ImportPreview { try ImportPreview(data: data, board: store.load().library) }
 }
 
+@Suite struct ARawFileOfNewThingsThatReachesForTheBoard {
+    @Test func asksAndLeavesAnExistingItemsHistoryAlone() throws {
+        let desk = try Desk()
+        defer { desk.remove() }
+        try desk.store.edit { $0.togglePin(desk.itemID) }
+        let before = try desk.store.load().library
+
+        let other = try makeBoard(["New"]).0
+        var json = try #require(try JSONSerialization.jsonObject(with: file(other)) as? [String: Any])
+        var history = try #require(json["history"] as? [[String: Any]])
+        history.append(["task_id": desk.itemID, "at": now(), "field": "title", "old_value": "planted",
+                        "new_value": "planted", "actor": "you"])
+        json["history"] = history
+        json["pins"] = [["id": before.pins[0].id, "project_id": other.projects[0].id, "kind": "task",
+                         "item_id": other.items[0].id, "sort_order": 0]]
+        let data = try JSONSerialization.data(withJSONObject: json)
+
+        let preview = try desk.preview(data)
+        #expect(preview.needsConfirmation)
+        #expect(try desk.importing(data, shown: preview) != nil)
+
+        let after = try desk.store.load().library
+        #expect(after.history(of: desk.itemID) == before.history(of: desk.itemID))
+        #expect(after.items(in: desk.projectID) == before.items(in: desk.projectID))
+    }
+}
+
 @Suite struct ABoardThatChangedWhileTheQuestionWasOpen {
     enum Meanwhile: CaseIterable, Sendable { case notes, history, newMatch, lane }
 
