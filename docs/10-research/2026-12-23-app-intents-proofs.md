@@ -88,7 +88,7 @@ If an action is listed but fails to run, write down the message. The study's ear
 
 ### Result table
 
-Write yes or no, and the answer line for AC-3.
+Write yes or no. Do not paste the answer line here: it holds a home-folder path, and this repository is public.
 
 | Check | Location tried | Spotlight lists it | Spotlight runs it | Shortcuts lists it | Shortcuts runs it | Answer line shows the folder under the scratch area |
 |---|---|---|---|---|---|---|
