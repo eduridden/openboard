@@ -95,7 +95,7 @@ Paths without a folder are beside the one before them, under `Sources/`.
 - The missing-file check cannot see a board lost before its first backup if it has no images.
 - `update_item` to Done and a `set_lanes` change to Done can still end another agent's claim. OBD-26 covers `release_item` only.
 - After an agent's app restarts, releasing its own earlier claim needs `force`, as claiming it again does.
-- An import that fails to save after writing images, onto a new board, leaves that board refused until `Images` is moved.
+- An import that fails to save removes the images it wrote. If the app dies during an import onto a new board, that board is refused until `Images` is moved.
 - A save that fails during quit is lost without a message. Drafts held for other items are not retried (OBD-28).
 - Clamped times replace the file's values at the next save; the daily backup keeps the old ones.
 - OBD-27 closes only in part until the length cap has a number.
