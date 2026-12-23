@@ -62,7 +62,7 @@ Data stays on the Mac. A hostile import file is read as before, and now only dec
 ## Design
 
 - **A.** `Library(data:)` splits into an internal decode step and `repair()`; the public init is both, so loading is unchanged. A new BoardKit `ImportPreview` (new file) takes the data and the board, uses the decode step, and returns replaced, newer and dropped lists; dropped = raw items not kept, computed by comparing with a repaired copy. It never touches `Store`'s folders. `AppModel` holds the file's `Data` and the preview as `pendingImport`; `RootView` shows the dialog; Import then runs today's `Store.importing` unchanged. Drafts: a BoardKit `HeldDrafts` (new file) replaces the dictionary inside `NotesDrafts`, with `discard(ids)`. `AppModel` publishes the ids it discarded after a saved import, and `InspectorView` resets its own draft to the saved notes when its item is in that set. `Store.locked` becomes internal; the clean-up takes one hold. Decision record needed for the preview rule and the drafts rule.
-- **B.** One `archivedRefusal(for:in:)` and one `quoted(_:)` in `Names.swift`; `Tools.swift` calls them. Blank folding goes in `introduce` only, because `BoardHistory.swift` is C's file this wave.
+- **B.** One `Library.refuseIfArchived(_:)` and one `quoted(_:)` in `Names.swift`; `Tools.swift` calls them. Blank folding goes in `introduce` only, because `BoardHistory.swift` is C's file this wave.
 - **C.** `PutBackEffects` (new BoardKit file), used by a row view in `BoardHistoryView.swift`. C must keep `BoardChange.shown` (public) and `BoardChange.cut` (internal) as they are: B and A use them.
 
 ## Added from the threat model (lead, 2026-12-23)
