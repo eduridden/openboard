@@ -50,7 +50,7 @@ The index. Every doc is listed here with one line; update this file in the same 
 - [2026-12-23-solid-wave-3-brief.md](60-plans/2026-12-23-solid-wave-3-brief.md) — scope brief for wave 3: the seven backlog bugs, four builders, acceptance criteria and questions for Julian; approved by Julian, merged (d75c3e1), hand scripts not run
 - [2026-12-23-solid-wave-4-brief.md](60-plans/2026-12-23-solid-wave-4-brief.md) — scope brief for wave 4: import warning, server refusals, blank names and a faster Agent Changes window; merged (42c8ef7), testing reported passed by Julian (2026-12-23)
 - [2026-12-23-icloud-signing-test.md](60-plans/2026-12-23-icloud-signing-test.md) — done 2026-12-23: a throwaway app proved iCloud signing before sync is designed (OBD-36)
-- [2026-12-23-icloud-sync-ios-brief.md](60-plans/2026-12-23-icloud-sync-ios-brief.md) — proposed scope brief: iCloud sync and an iPhone and iPad app, with the threat model (OBD-36)
+- [2026-12-23-icloud-sync-ios-brief.md](60-plans/2026-12-23-icloud-sync-ios-brief.md) — accepted scope brief: iCloud sync and an iPhone and iPad app, with the threat model (OBD-36)
 - [2026-12-23-icloud-sync-ios-criteria.md](60-plans/2026-12-23-icloud-sync-ios-criteria.md) — its acceptance criteria, AC-1 to AC-42
 - [2026-12-23-icloud-sync-ios-parity.md](60-plans/2026-12-23-icloud-sync-ios-parity.md) — its list of each Mac feature on iPad and iPhone
 - [2026-12-23-app-intents-actions.md](60-plans/2026-12-23-app-intents-actions.md) — accepted plan: add, move, archive and list-in-progress actions in Spotlight and Shortcuts; High tier

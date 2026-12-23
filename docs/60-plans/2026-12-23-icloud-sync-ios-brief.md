@@ -1,6 +1,8 @@
 # iCloud sync, and an iPhone and iPad app: scope brief
 
-2026-12-23 · Status: proposed, waiting for Julian · Tier: **High** · OBD-36
+2026-12-23 · Status: accepted 2026-12-23 (Julian: "Approve my picks") · Tier: **High** · OBD-36
+
+Julian's answers: decisions 1 to 5 as recommended, and decision 6 (b), a second container for samples, which Julian makes. The other open questions take their defaults.
 
 Read first: [north star](../00-project/north-star.md), [sync study](../10-research/2026-12-23-icloud-sync.md), [signing proof](../10-research/2026-12-23-icloud-signing-proof.md), [decision: iCloud sync and iOS](../50-decisions/2026-12-23-icloud-sync-and-ios.md). Parts of this brief: the [acceptance criteria](2026-12-23-icloud-sync-ios-criteria.md) (AC-1 to AC-42) and the [parity list](2026-12-23-icloud-sync-ios-parity.md). Another plan in progress shares files with this one: [App Intents](2026-12-23-app-intents-actions.md).
 
