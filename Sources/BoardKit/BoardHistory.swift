@@ -528,22 +528,50 @@ extension Library {
     /// What an agent that gives no usable name is recorded as.
     public static let unnamedAgent = "unnamed agent"
 
-    /// Without a letter or a digit a name can look blank, like a braille blank or a lone accent.
-    private static func isReadable(_ name: String) -> Bool {
-        name.unicodeScalars.contains { scalar in
-            switch scalar.properties.generalCategory {
-            case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter,
-                 .decimalNumber, .letterNumber, .otherNumber: true
-            default: false
-            }
+    private static func isLetterOrDigit(_ scalar: Unicode.Scalar) -> Bool {
+        switch scalar.properties.generalCategory {
+        case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter,
+             .decimalNumber, .letterNumber, .otherNumber: true
+        default: false
         }
     }
 
-    /// An agent's name as it goes into a record and is drawn. A name that would draw blank, and "the user", which is
-    /// what the history calls the person, are never used. Both are judged by what of the name can be seen.
+    /// What the history and the app call the person, as letters and digits only.
+    private static let personNames: Set<String> = ["theuser", "user", "you"]
+
+    /// Cyrillic and Greek letters that look like a Latin letter of those names. The list can't be complete.
+    private static let lookAlikes: [Unicode.Scalar: String] = [
+        "\u{422}": "t", "\u{442}": "t", "\u{3A4}": "t", "\u{3C4}": "t",
+        "\u{41D}": "h", "\u{43D}": "h", "\u{4BA}": "h", "\u{4BB}": "h", "\u{397}": "h",
+        "\u{415}": "e", "\u{435}": "e", "\u{395}": "e", "\u{3B5}": "e",
+        "\u{3C5}": "u",
+        "\u{405}": "s", "\u{455}": "s",
+        "\u{433}": "r",
+        "\u{423}": "y", "\u{443}": "y", "\u{4AE}": "y", "\u{4AF}": "y", "\u{3A5}": "y", "\u{3B3}": "y",
+        "\u{41E}": "o", "\u{43E}": "o", "\u{39F}": "o", "\u{3BF}": "o",
+    ]
+
+    /// Only the letters and digits count, without their width, style, accents or case, and with look-alikes read as the
+    /// letters they look like. Nothing here depends on the Mac's language.
+    private static func readsAsThePerson(_ name: String) -> Bool {
+        var read = ""
+        for character in name.unicodeScalars {
+            // One at a time: normalizing a long run of accents as a whole can take very long.
+            for scalar in String(character).decomposedStringWithCompatibilityMapping.unicodeScalars where isLetterOrDigit(scalar) {
+                read += lookAlikes[scalar] ?? scalar.properties.lowercaseMapping
+                if read.utf8.count > "theuser".utf8.count { return false }
+            }
+        }
+        return personNames.contains(read)
+    }
+
+    /// An agent's name as it goes into a record and is drawn. A name that would draw blank (no letter or digit, like a
+    /// braille blank or a lone accent), and one that reads as the person, are never used. Both are judged by what of the
+    /// name can be seen, and a name that is used is kept as it is.
     public static func recordedName(_ name: String) -> String {
         let visible = BoardChange.shown(name)
-        return isReadable(visible) && visible.lowercased() != "the user" ? name.trimmed : unnamedAgent
+        return visible.unicodeScalars.contains(where: isLetterOrDigit) && !readsAsThePerson(visible)
+            ? name.trimmed : unnamedAgent
     }
 }
 
