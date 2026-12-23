@@ -108,6 +108,25 @@ private let heldReference = held
         #expect(board.refusal("create_project", ["name": "New", "key": "bad"]) == "\(held) already uses the key BAD.")
     }
 
+    /// An imported file can hold keys that differ only by case, and saving the lower one finds the other.
+    @Test(arguments: [("restore_project", true), ("archive_project", false), ("delete_project", false)])
+    func aKeyTakenWhenAProjectIsSaved(_ tool: String, _ archived: Bool) throws {
+        let board = try HostileBoard(hostileKey: false)
+        defer { board.remove() }
+        try board.edit { library in
+            var project = try library.addProject(name: "Target", key: "CAT")
+            project.archived = archived
+            try library.update(project)
+        }
+        let text = String(decoding: try Data(contentsOf: board.store.file), as: UTF8.self)
+        try Data(text.replacingOccurrences(of: "\"CAT\"", with: "\"bad\"").utf8).write(to: board.store.file)
+        let bytes = try Data(contentsOf: board.store.file)
+        let message = board.refusal(tool, ["project": "Target"])
+        #expect(message == "\(held) already uses the key BAD.", "\(message)")
+        expectSafe(message, 1)
+        #expect(try Data(contentsOf: board.store.file) == bytes)
+    }
+
     @Test(arguments: [("lane", "Lanes"), ("labels", "Labels"), ("module", "Modules")])
     func aNameThatIsNotThere(_ field: String, _ list: String) throws {
         let board = try HostileBoard()

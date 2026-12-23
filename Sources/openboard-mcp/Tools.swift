@@ -423,11 +423,8 @@ struct Tools {
              ]) { tools, arguments in
             let specs = try arguments.optionalList("lanes").map(parseLanes)
             let (id, library) = try tools.write { library in
-                // The library refuses a taken key too, but with the other project's name as it is stored.
-                let key = try arguments.text("key")?.trimmed.uppercased() ?? ""
-                if !key.isEmpty, let other = library.projects.first(where: { $0.key == key }) {
-                    throw BoardError("\(quoted(other.name)) already uses the key \(key).")
-                }
+                let key = try arguments.text("key") ?? ""
+                try refuseTakenKey(key, in: library)
                 let project = try library.addProject(name: arguments.required("name"), key: key)
                 if let specs { try applyLanes(specs, to: project, in: &library) }
                 return project.id
@@ -528,6 +525,15 @@ struct Tools {
         return .object(fields)
     }
 
+    /// The library refuses a taken key too, but with the other project's name as it is stored.
+    private static func refuseTakenKey(_ key: String, in library: Library, except id: String? = nil) throws {
+        let key = key.trimmed.uppercased()
+        // Only a key in the right form is repeated back. The library refuses any other without naming anything.
+        guard (try? Library().validatedKey(key)) != nil,
+              let other = library.projects.first(where: { $0.key == key && $0.id != id }) else { return }
+        throw BoardError("\(quoted(other.name)) already uses the key \(key).")
+    }
+
     private mutating func setProjectArchived(_ archived: Bool, _ arguments: Arguments) throws -> JSONValue {
         let (project, library) = try write { library in
             let name = try arguments.required("project")
@@ -535,6 +541,7 @@ struct Tools {
             if archived, let known = try? library.project(named: name, archived: true) { return known }
             var project = try library.project(named: name, archived: !archived)
             project.archived = archived
+            try Self.refuseTakenKey(project.key, in: library, except: project.id)
             try library.update(project)
             return project
         }
