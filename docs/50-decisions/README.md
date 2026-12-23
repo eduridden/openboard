@@ -23,4 +23,6 @@ This README is the only list of decisions. Add a row in the same commit as the r
 | 2026-12-23 | [Releasing a claim, and names that read as the person](2026-12-23-agent-names-and-release.md) (accepted in part) |
 | 2026-12-23 | [A missing board file is refused, not taken for a new board](2026-12-23-missing-board-file.md) (accepted in part) |
 | 2026-12-23 | [A user's own project icons live outside the repository](2026-12-23-custom-icons.md) |
+| 2026-12-23 | [An import says what it will change before it writes](2026-12-23-import-preview.md) (accepted in part) |
+| 2026-12-23 | [Quoted names in refusals, and names that draw blank](2026-12-23-quoted-names-and-blanks.md) (proposed) |
 | 2026-12-23 | [iCloud sync, and an iPhone and iPad app](2026-12-23-icloud-sync-and-ios.md) |
