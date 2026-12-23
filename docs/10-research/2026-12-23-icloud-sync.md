@@ -65,8 +65,8 @@ Apple lists them in [Deciding whether CloudKit is right for your app](https://de
 - CloudKit, iCloud Documents, key-value storage and push are available to a paid Apple Developer Program member and to Developer ID signing, per [Supported capabilities (macOS)](https://developer.apple.com/help/account/reference/supported-capabilities-macos). A free account has none of them. The key-value store page says App Store distribution only, which disagrees; it does not matter if that option is dropped.
 - The app needs an App ID and an iCloud container ([Configuring iCloud services](https://developer.apple.com/documentation/xcode/configuring-icloud-services)).
 - A Mac app with restricted entitlements needs a provisioning profile, embedded at `Contents/embedded.provisionprofile` ([TN3125](https://developer.apple.com/documentation/technotes/tn3125-inside-code-signing-provisioning-profiles)). Taking the iCloud entitlements to be restricted is our reading; the signing test below proves it.
-- To be proven: that an iOS app cannot be built without Xcode. Apple's pages above assume Xcode.
-- To be proven: that `./build.sh` can embed the profile and sign with the entitlements without Xcode. Prove it with a throwaway app that saves one record.
+- To be proven: that an iOS app cannot be built without Xcode. Apple's pages above assume Xcode. The [signing proof](2026-12-23-icloud-signing-proof.md) used Xcode for the iPhone app.
+- A script can embed a profile and sign a Mac app with the entitlements, but it cannot make the profile ([signing proof](2026-12-23-icloud-signing-proof.md)). `./build.sh` itself is not changed yet.
 
 ## Next step
 

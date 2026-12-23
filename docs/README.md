@@ -33,6 +33,7 @@ The index. Every doc is listed here with one line; update this file in the same 
 - [2026-12-22-codebase-scan.md](10-research/2026-12-22-codebase-scan.md) — read-only scan of the whole codebase before the north star: the gaps found, graded, and what has no test
 - [2026-12-22-app-intents.md](10-research/2026-12-22-app-intents.md) — study of Apple's App Intents (Siri, Shortcuts, Spotlight) with a build test: an app built without Xcode cannot offer an action today; ideas proposed, none decided
 - [2026-12-23-icloud-sync.md](10-research/2026-12-23-icloud-sync.md) — study of Apple's ways to sync through iCloud: CKSyncEngine fits best and needs a paid membership; sync accepted as a goal, design still proposed
+- [2026-12-23-icloud-signing-proof.md](10-research/2026-12-23-icloud-signing-proof.md) — signing test results: a script-signed Mac app saves to iCloud and an iPhone reads it; the profile must come from Xcode (OBD-36)
 
 ## 50-decisions
 
@@ -48,7 +49,7 @@ The index. Every doc is listed here with one line; update this file in the same 
 - [2026-12-22-solid-wave-2-brief.md](60-plans/2026-12-22-solid-wave-2-brief.md) — scope brief for wave 2: recorded agent changes and the Agent Changes window, format 16, export gaps and the hand-check scripts; merged (ee9547d), no hand script run
 - [2026-12-23-solid-wave-3-brief.md](60-plans/2026-12-23-solid-wave-3-brief.md) — scope brief for wave 3: the seven backlog bugs, four builders, acceptance criteria and questions for Julian; approved by Julian, merged (d75c3e1), hand scripts not run
 - [2026-12-23-solid-wave-4-brief.md](60-plans/2026-12-23-solid-wave-4-brief.md) — scope brief for wave 4: import warning, server refusals, blank names and a faster Agent Changes window; merged (42c8ef7), testing reported passed by Julian (2026-12-23)
-- [2026-12-23-icloud-signing-test.md](60-plans/2026-12-23-icloud-signing-test.md) — proposed plan: a throwaway app proves iCloud signing before sync is designed (OBD-36)
+- [2026-12-23-icloud-signing-test.md](60-plans/2026-12-23-icloud-signing-test.md) — done 2026-12-23: a throwaway app proved iCloud signing before sync is designed (OBD-36)
 - [2026-12-23-app-intents-actions.md](60-plans/2026-12-23-app-intents-actions.md) — accepted plan: add, move, archive and list-in-progress actions in Spotlight and Shortcuts; High tier
 - [2026-12-23-app-intents.md](50-decisions/2026-12-23-app-intents.md) — decision: a shortcut's change is recorded as "Shortcuts"; no Siri phrases
 
