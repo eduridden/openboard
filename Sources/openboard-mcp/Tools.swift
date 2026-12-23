@@ -235,7 +235,7 @@ struct Tools {
             let (id, library) = try tools.write { library in
                 var item = try library.item(named: arguments.required("id"))
                 guard let project = library.project(item.projectID) else { throw BoardError("That project is gone.") }
-                if let refusal = archivedRefusal(for: item, in: library) { throw refusal }
+                try library.refuseIfArchived(item)
                 if let title = try arguments.text("title") { item.title = title }
                 try fill(&item, from: arguments, in: library)
                 if let more = try arguments.text("append_notes")?.trimmed, !more.isEmpty {
@@ -272,7 +272,7 @@ struct Tools {
              ]) { tools, arguments in
             let (id, library) = try tools.write { library in
                 let item = try library.item(named: arguments.required("id"))
-                if let refusal = archivedRefusal(for: item, in: library) { throw refusal }
+                try library.refuseIfArchived(item)
                 var link = try library.link(named: arguments.required("link"), on: item)
                 if let address = try arguments.text("url") { link.url = try WebLink(address).url }
                 if let title = try arguments.text("title") { link.title = title.trimmed }
@@ -305,7 +305,7 @@ struct Tools {
             let file = URL(filePath: (try arguments.required("path") as NSString).expandingTildeInPath).resolvingSymlinksInPath()
             // Checked before anything is read or saved, so a refusal leaves nothing behind.
             let before = try tools.read()
-            if let refusal = archivedRefusal(for: try before.item(named: arguments.required("id")), in: before) { throw refusal }
+            try before.refuseIfArchived(before.item(named: arguments.required("id")))
             let found = try? FileManager.default.attributesOfItem(atPath: file.path)
             guard found?[.type] as? FileAttributeType == .typeRegular else { throw BoardError("There is no file at \(file.path).") }
             guard ((found?[.size] as? NSNumber)?.intValue ?? 0) <= Store.largestImage else { throw BoardError("That file is larger than 25 MB.") }
@@ -315,7 +315,7 @@ struct Tools {
                 (id, library) = try tools.write { library in
                     let item = try library.item(named: arguments.required("id"))
                     // Again, under the lock: it may have been archived since.
-                    if let refusal = archivedRefusal(for: item, in: library) { throw refusal }
+                    try library.refuseIfArchived(item)
                     try library.add(picture, to: item.id)
                     return item.id
                 }
@@ -334,7 +334,7 @@ struct Tools {
              ]) { tools, arguments in
             let (id, library) = try tools.write { library in
                 var item = try library.item(named: arguments.required("id"))
-                if let refusal = archivedRefusal(for: item, in: library) { throw refusal }
+                try library.refuseIfArchived(item)
                 let picture = try library.picture(named: arguments.required("image"), on: item)
                 let name = try arguments.required("name").trimmed
                 guard !name.isEmpty else { throw BoardError("Give the image a name.") }

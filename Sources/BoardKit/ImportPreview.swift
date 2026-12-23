@@ -161,29 +161,29 @@ public struct ImportPreview: Sendable {
 
         init(by file: Library, on board: Library) {
             let incoming = file.limitedToWhatItHolds
-            for (project, number) in incoming.retiredNumbers where board.project(project) != nil {
-                let mine = board.retiredNumbers[project] ?? 0
-                if number > mine { retiredNumbers[project] = mine }
+            func matching<T: Identifiable>(_ mine: [T], _ theirs: [T]) -> [String: T] where T.ID == String {
+                let ids = Set(theirs.map(\.id))
+                return Dictionary(mine.filter { ids.contains($0.id) }.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             }
             func records(_ mine: [JSONValue], _ theirs: [JSONValue]) -> [String: [JSONValue]] {
                 func id(_ record: JSONValue) -> String { record["id"] ?? "" }
                 let ids = Set(theirs.map(id))
                 return Dictionary(grouping: mine.filter { ids.contains(id($0)) }, by: id)
             }
-            pins = matching(board.pins, incoming.pins)
-            cycles = records(board.cycles, incoming.cycles)
-            links = records(board.links, incoming.links)
-            outsideLinks = records(board.outsideLinks, incoming.outsideLinks)
-            func matching<T: Identifiable>(_ mine: [T], _ theirs: [T]) -> [String: T] where T.ID == String {
-                let ids = Set(theirs.map(\.id))
-                return Dictionary(mine.filter { ids.contains($0.id) }.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-            }
+            let history = Dictionary(grouping: board.history, by: \.itemID)
+            items = matching(board.items, incoming.items).mapValues { Item(item: $0, history: history[$0.id] ?? []) }
             projects = matching(board.projects, incoming.projects)
             lanes = matching(board.lanes, incoming.lanes)
             tags = matching(board.tags, incoming.tags)
             modules = matching(board.modules, incoming.modules)
-            let history = Dictionary(grouping: board.history, by: \.itemID)
-            items = matching(board.items, incoming.items).mapValues { Item(item: $0, history: history[$0.id] ?? []) }
+            pins = matching(board.pins, incoming.pins)
+            cycles = records(board.cycles, incoming.cycles)
+            links = records(board.links, incoming.links)
+            outsideLinks = records(board.outsideLinks, incoming.outsideLinks)
+            for (project, number) in incoming.retiredNumbers where board.project(project) != nil {
+                let mine = board.retiredNumbers[project] ?? 0
+                if number > mine { retiredNumbers[project] = mine }
+            }
         }
 
         var isEmpty: Bool {
