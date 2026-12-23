@@ -13,7 +13,7 @@ OpenBoard is a personal tool with one user on one Mac. It has no sign-in, no ser
 - **The app** (`Sources/OpenBoard`) is a native macOS app. It reads and writes one library file on the Mac.
 - **The MCP server** (`Sources/openboard-mcp`) is a small program that an AI agent's app starts on the same Mac. It talks to that app over stdin and stdout only. It opens no network port.
 - **The data rules** (`Sources/BoardKit`) are shared by both. The code has no outside dependencies.
-- **The data** is one `Library.json`, daily copies in `Backups`, and image files in `Images`, all in the user's Application Support folder.
+- **The data** is one `Library.json`, daily copies in `Backups`, and image files in `Images`, all in the user's Application Support folder. The app also reads the user's own SVG icons from `Icons` there; a `custom:` icon name, which can arrive in an imported file, is only compared with the names in that folder.
 
 ## 3. Strengths
 

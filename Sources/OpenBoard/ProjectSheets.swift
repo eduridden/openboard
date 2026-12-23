@@ -52,6 +52,9 @@ private struct LookSection: View {
         "doc.text", "chart.bar", "lightbulb", "flag", "person.2", "building.columns", "brain", "sparkles", "calendar",
     ]
 
+    /// The user's own icons, read when the form appears.
+    @ViewState private var custom: [String] = []
+
     var body: some View {
         Section("Colors") {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 40))], spacing: 10) {
@@ -87,16 +90,26 @@ private struct LookSection: View {
         }
         Section("Icon") {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 34))], spacing: 6) {
-                ForEach(Self.symbols, id: \.self) { symbol in
+                ForEach(custom + Self.symbols, id: \.self) { symbol in
                     Button { icon = symbol } label: {
-                        Image(systemName: symbol)
+                        Group {
+                            if CustomIcon.isCustom(symbol) { IconView(icon: symbol, size: 14) } else { Image(systemName: symbol) }
+                        }
                             .frame(width: 32, height: 28)
                             .background(icon == symbol ? AnyShapeStyle(.tint.opacity(0.25)) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 8))
                             .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
+                    .help(CustomIcon.isCustom(symbol) ? CustomIcon.name(ofIcon: symbol) : "")
                     .accessibilityAddTraits(icon == symbol ? .isSelected : [])
                 }
+            }
+            .onAppear {
+                custom = CustomIconImages.reload().keys.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+            }
+            Button("Show Icons Folder") {
+                try? FileManager.default.createDirectory(at: Store.standard.icons, withIntermediateDirectories: true)
+                NSWorkspace.shared.open(Store.standard.icons)
             }
         }
     }
