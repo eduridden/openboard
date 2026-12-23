@@ -45,6 +45,8 @@ private struct DetailsForm: View {
     @Environment(AppModel.self) private var model
     @ViewState private var title: TitleEdit
     @ViewState private var draft: NotesDraft
+    /// How many times an import had dropped this item's typed notes when `draft` was last brought up to date.
+    @ViewState private var seenDiscards: Int
     @ViewState private var isEditingNotes = false
     @FocusState private var focus: Field?
 
@@ -54,6 +56,7 @@ private struct DetailsForm: View {
         self.item = item
         _title = ViewState(initialValue: TitleEdit(saved: item.title))
         _draft = ViewState(initialValue: NotesDrafts.draft(for: item))
+        _seenDiscards = ViewState(initialValue: NotesDrafts.discards(of: item.id))
     }
 
     var body: some View {
@@ -147,8 +150,10 @@ private struct DetailsForm: View {
         // Opening the item again takes in what was saved meanwhile, and tries a failed save once more.
         .onAppear {
             title.takeIn(item.title)
-            draft.takeIn(item.notes)
-            draft.retry()
+            var next = dropImported()
+            next.takeIn(item.notes)
+            next.retry()
+            draft = next
         }
         .onDisappear(perform: commit)
         // Quitting doesn't take the view down first. A save that failed earlier gets one more try.
@@ -165,12 +170,24 @@ private struct DetailsForm: View {
         // Undo, or an agent's edit, shows here; what is being typed is kept.
         .onChange(of: item.title) { _, new in title.takeIn(new) }
         .onChange(of: item.notes) { _, new in draft.takeIn(new) }
-        .onChange(of: draft) { NotesDrafts.hold(draft, for: item.id) }
+        .onChange(of: draft) { NotesDrafts.hold(dropImported(), for: item.id) }
+        .onChange(of: model.discardedDrafts) { _ = dropImported() }
+    }
+
+    /// The draft to work with. If an import has dropped this item's typing since, that is the saved notes, and `draft`
+    /// is set to them. Call this before the draft is held or saved.
+    private func dropImported() -> NotesDraft {
+        let count = NotesDrafts.discards(of: item.id)
+        let saved = model.library.item(item.id)?.notes ?? item.notes
+        let next = NotesDrafts.current(draft, for: item.id, seen: seenDiscards, saved: saved)
+        if count != seenDiscards { (draft, seenDiscards) = (next, count) }
+        return next
     }
 
     private func commit() {
         // Held first: the view may be on its way out, and the item or the file may be unreadable just now.
-        NotesDrafts.hold(draft, for: item.id)
+        var next = dropImported()
+        NotesDrafts.hold(next, for: item.id)
         // An agent may have saved in the last second.
         model.refresh()
         guard let current = model.library.item(item.id) else { return }
@@ -178,11 +195,10 @@ private struct DetailsForm: View {
         if title.typed.trimmed.isEmpty {
             if focus != .title { title = TitleEdit(saved: current.title) }
         } else {
-            var next = title
-            next.commit(to: item.id) { model.edit("Edit Title", $0) }
-            title = next
+            var edited = title
+            edited.commit(to: item.id) { model.edit("Edit Title", $0) }
+            title = edited
         }
-        var next = draft
         next.commit(to: item.id) { model.edit("Edit Notes", $0) }
         draft = next
         // State set while the view is going is not sure to be seen by `onChange`.
@@ -190,7 +206,7 @@ private struct DetailsForm: View {
     }
 
     private func toggleTask(line: Int, text: String) {
-        var next = draft
+        var next = dropImported()
         if next.toggleUnsavedTask(line: line, text: text, of: item.id, save: { model.edit("Check Off", $0) }) {
             draft = next
             NotesDrafts.hold(next, for: item.id)
