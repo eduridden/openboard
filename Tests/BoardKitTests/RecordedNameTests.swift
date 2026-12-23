@@ -51,6 +51,7 @@ import Testing
         print("1 MB of \(unit.unicodeScalars.map(\.value)): \(time)")
         #expect(time < .seconds(5))
         #expect(recorded.0 == Library.unnamedAgent)
-        #expect(recorded.1 == other.trimmed)
+        // Cut to 64 scalars since OBD-27's length limit; it was the whole name before.
+        #expect(recorded.1 == String(String.UnicodeScalarView(other.unicodeScalars.prefix(64))).trimmed)
     }
 }
