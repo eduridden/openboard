@@ -2,8 +2,9 @@ import Foundation
 import Testing
 @testable import BoardKit
 
-/// The sample fixture with agent changes on top: labels and modules made and renamed, lanes renamed and, now and then,
-/// counted differently. Some can still be put back and some are refused. `extraItems` makes the board larger.
+/// The sample fixture with agent changes on top: labels and modules made and renamed, and lanes renamed. Some can still
+/// be put back and some are refused. The newest makes a lane with a claimed item count as Done, so putting it back
+/// changes items and a claim. `extraItems` makes the board larger.
 private func sampleBoard(records: Int, extraItems: Int = 0) throws -> Library {
     let url = try #require(Bundle.module.url(forResource: "sample-data", withExtension: "json", subdirectory: "Fixtures"))
     var library = try Library(data: Data(contentsOf: url))
@@ -13,7 +14,7 @@ private func sampleBoard(records: Int, extraItems: Int = 0) throws -> Library {
         _ = try library.add(WorkItem(projectID: project, laneID: lanes[index % lanes.count].id, title: "Sample \(index)"))
     }
     var step = 0
-    while library.boardHistory.count < records {
+    while library.boardHistory.count < records - 1 {
         let project = projects[step % projects.count]
         try library.acting(as: "sample-agent") { library in
             switch (step / projects.count) % 5 {
@@ -21,9 +22,7 @@ private func sampleBoard(records: Int, extraItems: Int = 0) throws -> Library {
             case 1: _ = try library.addModule(to: project, name: "Module \(step)")
             case 2, 4:
                 let lanes = library.lanes(in: project), lane = lanes[step % lanes.count]
-                let status: Status = step % 100 < projects.count
-                    ? (lane.status == .doing ? .todo : .doing) : lane.status
-                try library.updateLane(lane.id, name: "Lane \(step)", status: status)
+                try library.updateLane(lane.id, name: "Lane \(step)", status: lane.status)
             default:
                 var tag = library.tags(in: project)[0]
                 tag.name = "Renamed \(step)"
@@ -32,6 +31,11 @@ private func sampleBoard(records: Int, extraItems: Int = 0) throws -> Library {
         }
         step += 1
     }
+    let project = projects[0]
+    let doing = try #require(library.lanes(in: project).first { $0.status == .doing })
+    let claimed = try library.add(WorkItem(projectID: project, laneID: doing.id, title: "Sample claimed item")).id
+    try library.claim(claimed, by: "sample-agent")
+    try library.acting(as: "sample-agent") { try $0.updateLane(doing.id, name: doing.name, status: .done) }
     return library
 }
 
@@ -46,14 +50,19 @@ private let environment = ProcessInfo.processInfo.environment
     @Test func aThousandRecordsReadTwiceAreWorkedOutOnceEach() async throws {
         let library = try sampleBoard(records: 1000)
         let effects = PutBackEffects()
-        var allowed = 0, refused = 0
+        var allowed = 0, refused = 0, altering = 0
         for record in library.boardHistory {
             let answer = await effects.effect(of: record, in: library)
             #expect(answer == library.putBackEffect(record))
-            if answer == nil { refused += 1 } else { allowed += 1 }
+            if let answer {
+                allowed += 1
+                if answer.items > 0, answer.claims > 0 { altering += 1 }
+            } else {
+                refused += 1
+            }
         }
-        // Both kinds are in the sample, so a refusal has to be remembered too.
-        #expect(allowed > 0 && refused > 0)
+        // All kinds are in the sample: a refusal has to be remembered too, and counts that aren't nothing told apart.
+        #expect(allowed > 0 && refused > 0 && altering > 0)
         for record in library.boardHistory { _ = await effects.effect(of: record, in: library) }
         #expect(await effects.workedOut == 1000)
     }
@@ -116,6 +125,8 @@ private let environment = ProcessInfo.processInfo.environment
         try #require(!FileManager.default.fileExists(atPath: store.file.path))
         let board = try sampleBoard(records: 1000, extraItems: 1000)
         _ = try store.edit { $0 = board }
+        let newest = board.newestBoardChanges[0]
+        print("TOP ROW \(newest.summary) / \(String(describing: board.putBackEffect(newest)))")
     }
 }
 
