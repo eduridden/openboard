@@ -95,13 +95,17 @@ Julian's answers for wave 2 (2026-12-22, as relayed by the lead):
 | OBD-33 | The Lanes, Labels and Modules tabs, and the lane header, write only what changed | 3 | `ProjectSheets.swift`, `ProjectEdit.swift`, `BoardView.swift`, new test file, a user test script | OBD-22 | merged 81690f4 | 39ff639 |
 | OBD-30 | Menu commands act only from the main window. Builder C | 3 | `OpenBoardApp.swift`, `BoardHistoryView.swift`, `RootView.swift`, a user test script | OBD-29 | merged d75c3e1 | c44aada |
 | OBD-22 | Settings sheets do not save an old copy; notes typed just before quitting are saved. Builder D | 3 | `ProjectSheets.swift`, `InspectorView.swift`, `ProjectEdit.swift` (new), new test file, a user test script | OBD-4, OBD-11 | merged d75c3e1 | 08c6cff |
-| OBD-5 | Warn before an import replaces newer work | 4 | `BoardFile.swift`, `AppModel.swift`, new test file | OBD-2, OBD-10 | accepted | |
+| OBD-5 | Warn before an import replaces newer work | 4 | `BoardFile.swift`, `AppModel.swift`, `RootView.swift`, `ImportPreview.swift` (new), new test files, a decision record, a user test script | OBD-2, OBD-10 | built, on `fix/solid-wave-4`; not merged to main | 841f69c |
 | OBD-14 | The missing data-safety tests | 4 | new test files, `AttachmentTests.swift`, `Store.swift` only if a test needs a seam | OBD-1, OBD-2 | accepted | |
 | OBD-18 | Show an agent's link edit can be put back | 4 | new test file | OBD-2 | accepted | |
 | OBD-20 | `Library.update` and `add` check link schemes and image ids; the comment says format 16 | 4 | `Library.swift`, new test file | OBD-2 | accepted | |
-| OBD-21 | Archived items refuse `edit_link`, `rename_image` and `attach_image`; refusals quote board names | 4 | `Tools.swift`, `Names.swift`, new test file | OBD-2 | accepted | |
+| OBD-21 | Archived items refuse `edit_link`, `rename_image` and `attach_image`; refusals quote board names | 4 | `Tools.swift`, `Names.swift`, new test files, a decision record, a user test script | OBD-2 | built, on `fix/solid-wave-4`; not merged to main | 08a48b6 |
+| OBD-28 | An import drops the typing held for the items it brings in | 4 | `HeldDrafts.swift` (new), `NotesDrafts.swift`, `InspectorView.swift`, `AppModel.swift` | OBD-5 | built, on `fix/solid-wave-4`; not merged to main | d5e1b0f |
+| OBD-31 | The Agent Changes window works out put-back counts once, off the main actor | 4 | `PutBackEffects.swift` (new), `BoardHistoryView.swift`, new test file, a user test script | OBD-29 | built, on `fix/solid-wave-4`; not merged to main. Not yet timed by hand | 26ed644 |
+| OBD-35 | Names that draw blank count as a space | 4 | `Tools.swift`, `Names.swift`, new test file | OBD-21 | built, on `fix/solid-wave-4`; not merged to main | fdfde5b |
+| OBD-37 | An import takes records only about what the file holds, and always asks before changing the board. Built in wave 4 because without it the import warning could be bypassed. Julian confirmed it stays (2026-12-23) | 4 | `BoardFile.swift`, `ImportPreview.swift` | OBD-5 | built, on `fix/solid-wave-4`; not merged to main | b14ac9f |
 | OBD-8 | Limit agent input and cap the history, `board_history` too | 5 | `Tools.swift`, `Library.swift`, new test file | D1, OBD-20, OBD-21 | accepted | |
-| OBD-23 | Import size limit and a notice for dropped items; image clean-up under the lock | 5 | `BoardFile.swift`, `Attachments.swift`, `Store.swift`, new test file | D1, OBD-5 | accepted | |
+| OBD-23 | Import size limit and a notice for dropped items; image clean-up under the lock | 5 | `BoardFile.swift`, `Attachments.swift`, `Store.swift`, new test file | D1, OBD-5 | partly built in wave 4 (the dropped-items notice and the clean-up under the lock, on `fix/solid-wave-4`, not merged to main); the size limit waits for Julian's number | 3622419 |
 | OBD-24 | The version number in one place; the README line about overwriting | 5 | `Resources/Info.plist`, `build.sh`, `Server.swift`, `README.md` | D5 | accepted | |
 | OBD-17 | How tools describe themselves | 5 | a decision record; `Tools.swift` only if D2 is (b), done by the OBD-8 builder | D2, OBD-8 | accepted | |
 | OBD-16 | The secret scan's misses | 5 | `scripts/check-secrets.mjs`, `scripts/install-hooks.mjs` | D4 | accepted | |
@@ -115,7 +119,7 @@ Wave 2 is merged (ee9547d). Julian reported testing passed (2026-12-23); the res
 
 Wave 3 is merged (d75c3e1). Julian merged it without its hand checks (2026-12-23). Its commit column shows each builder branch's last commit, and for builder A the follow-ups a89fb23 and bea4c21 on top of 68bf616. One departure from the brief's test plan: an existing test in `BoardHistoryTests.swift` now expects clamped times. These came after: more tests (a54b05e, e081e81); the review fixes (890e364), which also added a test to `PutBackTests.swift`; the hand-script updates (ce7bcef); and d7cc06d with bd7721d, after which board commands do nothing while the screen says the data can't be read. A sheet already open stays open, so what was typed in it is kept. `swift test` passed on bd7721d (208 and 67 tests). None of its four hand scripts has been run. File owners are in the [wave 3 brief](2026-12-23-solid-wave-3-brief.md#design-and-file-ownership).
 
-Later follow-ups outside the module: the bugs OBD-25, 26, 27, 30 and 32 are in wave 3. The improvements OBD-28 and OBD-31 are in no wave.
+Later follow-ups outside the module: the bugs OBD-25, 26, 27, 30 and 32 are in wave 3. OBD-28, 31, 35 and 37 are in wave 4, with OBD-5, 21 and part of 23.
 
 ## Open questions
 

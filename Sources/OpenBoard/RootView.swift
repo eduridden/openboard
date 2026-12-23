@@ -52,6 +52,17 @@ struct RootView: View {
             SheetContent(sheet: sheet).tint(Theme(model.project).accent)
         }
         .fileImporter(isPresented: $model.isImporting, allowedContentTypes: [.json]) { model.importFile($0) }
+        .confirmationDialog(importTitle, item: $model.pendingImport) { pending in
+            // On the next turn, so that a question asked again is not closed along with this one.
+            Button("Import", role: .destructive) { Task { model.confirmImport(pending) } }
+            Button("Cancel", role: .cancel) {}
+                .keyboardShortcut(.defaultAction)
+        } message: { pending in
+            // Verbatim: a name from a file is never read as Markdown or as a key to translate.
+            Text(verbatim: pending.isAgain
+                ? "The board changed while this was open, so nothing was imported.\n\(pending.preview.message)"
+                : pending.preview.message)
+        }
         .confirmationDialog(deleteTitle, item: $model.pendingDelete) { ids in
             Button("Delete", role: .destructive) { model.delete(ids) }
         } message: { _ in
@@ -69,6 +80,10 @@ struct RootView: View {
         } message: { message in
             Text(message)
         }
+    }
+
+    private var importTitle: String {
+        model.pendingImport?.preview.replacesSomething == true ? "Import and Replace?" : "Import This File?"
     }
 
     private var deleteTitle: String {

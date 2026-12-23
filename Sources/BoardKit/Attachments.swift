@@ -107,8 +107,15 @@ extension Store {
     }
 
     /// Deletes files of images that no item has any more. Ones a backup still has are kept, and so are ones from the last
-    /// day, which an agent may be adding right now.
+    /// day, which an agent may be adding right now. The reading and the deleting happen in one hold of the lock, so no
+    /// save lands between them. It never calls `edit`, which would wait on that same lock.
     public func removeUnusedImages() {
+        // Taking the lock makes its file, so a folder with no board is left as it was.
+        guard FileManager.default.fileExists(atPath: file.path) else { return }
+        try? locked { removeImagesNothingNeeds() }
+    }
+
+    private func removeImagesNothingNeeds() {
         let files = FileManager.default
         guard let library = try? Data(contentsOf: file),
               let copies = try? files.contentsOfDirectory(at: backups, includingPropertiesForKeys: nil),
@@ -118,16 +125,29 @@ extension Store {
             guard let date = try? $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate else { return false }
             return date < Date.now.addingTimeInterval(-86_400)
         }
-        guard !old.isEmpty else { return }
-        var used = [String(decoding: library, as: UTF8.self)]
+        var unused = Dictionary(grouping: old, by: { $0.deletingPathExtension().lastPathComponent })
+            .filter { UUID(uuidString: $0.key) != nil }
+        guard !unused.isEmpty else { return }
+        Self.strikeOut(&unused, namedIn: library)
         for copy in copies where copy.pathExtension == "json" {
             // If a backup can't be read, there is no telling what it needs.
             guard let data = try? Data(contentsOf: copy) else { return }
-            used.append(String(decoding: data, as: UTF8.self))
+            Self.strikeOut(&unused, namedIn: data)
         }
-        for file in old {
-            let id = file.deletingPathExtension().lastPathComponent
-            if UUID(uuidString: id) != nil, !used.contains(where: { $0.contains(id) }) { try? files.removeItem(at: file) }
+        for file in unused.values.joined() { try? files.removeItem(at: file) }
+    }
+
+    /// Takes out of `ids` every one written anywhere in `data`. It reads the data once, however many ids there are:
+    /// searching for each in turn held the lock for many seconds.
+    private static func strikeOut(_ ids: inout [String: [URL]], namedIn data: Data) {
+        let dash = UInt8(ascii: "-")
+        data.withUnsafeBytes { (bytes: UnsafeRawBufferPointer) in
+            // An id is 36 characters, with dashes at these four places.
+            guard bytes.count >= 36 else { return }
+            for start in 0...(bytes.count - 36) where bytes[start + 8] == dash && bytes[start + 13] == dash
+                && bytes[start + 18] == dash && bytes[start + 23] == dash {
+                ids[String(decoding: bytes[start..<start + 36], as: UTF8.self)] = nil
+            }
         }
     }
 
@@ -172,10 +192,14 @@ extension Store {
     /// Merges an exported file into the board. `save` runs the change inside one locked edit and returns whether it was
     /// saved. The file is read inside it, so nothing is written for a board that doesn't load. Returns what the file
     /// held, or `nil` when it wasn't saved, and then the image files this import made are removed: on a new board they
-    /// would be taken for what is left of a lost one.
-    public func importing(_ data: Data, save: (_ change: (inout Library) throws -> Void) -> Bool) -> Library? {
+    /// would be taken for what is left of a lost one. `shown` is what the user was asked about: if the board has changed
+    /// since, the change throws `ImportPreview.Changed` before anything is written.
+    public func importing(
+        _ data: Data, shown: ImportPreview, save: (_ change: (inout Library) throws -> Void) -> Bool
+    ) -> Library? {
         var incoming = Library(), made: [URL] = []
         let isSaved = save { library in
+            try shown.check(library, importing: data)
             incoming = try read(export: data, made: &made)
             library.merge(incoming)
         }

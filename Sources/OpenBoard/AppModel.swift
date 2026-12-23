@@ -40,6 +40,19 @@ struct Filter: Equatable {
     }
 }
 
+struct PendingImport {
+    let data: Data
+    let preview: ImportPreview
+    /// Asked a second time, because the board changed.
+    var isAgain = false
+}
+
+struct DiscardedDrafts: Equatable {
+    var ids: Set<String> = []
+    /// Tells one import from the next, when both hold the same items.
+    var count = 0
+}
+
 @Observable
 final class AppModel {
     private(set) var library = Library()
@@ -65,6 +78,10 @@ final class AppModel {
     var pendingDelete: Set<String>?
     var pendingProjectDelete: Project?
     var errorMessage: String?
+    /// A chosen file waiting for the user's answer. Nothing of it has been written.
+    var pendingImport: PendingImport?
+    /// The items whose typed notes the last import dropped, for an inspector that has one of them open.
+    private(set) var discardedDrafts = DiscardedDrafts()
 
     @ObservationIgnored var undoManager: UndoManager?
     @ObservationIgnored let store = Store.standard
@@ -235,19 +252,60 @@ final class AppModel {
             let isScoped = url.startAccessingSecurityScopedResource()
             defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
             let data = try Data(contentsOf: url)
-            let incoming = store.importing(data) { change in
-                edit("Import") { library in
-                    do {
-                        try change(&library)
-                    } catch let error as DecodingError {
-                        throw BoardError("That file couldn't be read as OpenBoard data. \(error.localizedDescription)")
-                    }
-                }
+            // The preview is made against the board as it is now.
+            refresh()
+            let pending = try PendingImport(data: data, preview: ImportPreview(data: data, board: library))
+            if pending.preview.needsConfirmation {
+                pendingImport = pending
+            } else {
+                confirmImport(pending)
             }
-            if let first = incoming?.activeProjects.first { destination = .project(first.id) }
+        } catch let error as DecodingError {
+            errorMessage = unreadableMessage(error)
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    /// Imports what the user chose. If the board has changed since they were asked, nothing is written and they are asked
+    /// again.
+    func confirmImport(_ pending: PendingImport) {
+        var isOutOfDate = false
+        let incoming = store.importing(pending.data, shown: pending.preview) { change in
+            edit("Import") { library in
+                do {
+                    try change(&library)
+                } catch let error as DecodingError {
+                    throw BoardError(unreadableMessage(error))
+                } catch let error as ImportPreview.Changed {
+                    isOutOfDate = true
+                    throw error
+                }
+            }
+        }
+        if isOutOfDate {
+            askAgain(pending.data)
+        } else if let incoming {
+            let ids = Set(incoming.items.map(\.id))
+            NotesDrafts.discard(ids)
+            discardedDrafts = DiscardedDrafts(ids: ids, count: discardedDrafts.count + 1)
+            if let first = incoming.activeProjects.first { destination = .project(first.id) }
+        }
+    }
+
+    private func askAgain(_ data: Data) {
+        // The question itself says why it is back, so no alert goes up over it.
+        errorMessage = nil
+        refresh()
+        do {
+            pendingImport = try PendingImport(data: data, preview: ImportPreview(data: data, board: library), isAgain: true)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func unreadableMessage(_ error: DecodingError) -> String {
+        "That file couldn't be read as OpenBoard data. \(error.localizedDescription)"
     }
 
     func export(only project: Project? = nil) {

@@ -119,10 +119,10 @@ private final class Desk {
         _ = desk.send("initialize", ["clientInfo": ["name": "claude-code"]], on: sameApp)
         _ = try desk.call("claim_item", ["id": "PW-1"])
         _ = try desk.call("claim_item", ["id": "PW-1"])
-        #expect(desk.refusal("claim_item", ["id": "PW-1"], on: other).hasPrefix("claude-code has claimed PW-1"))
+        #expect(desk.refusal("claim_item", ["id": "PW-1"], on: other).hasPrefix("“claude-code” has claimed “PW-1”"))
         #expect(desk.refusal("claim_item", ["id": "PW-1"], on: sameApp).hasPrefix("Another claude-code conversation"))
         #expect(try desk.call("claim_item", ["id": "PW-1", "force": true], on: other)["claimed_by"] == "antigravity")
-        #expect(desk.refusal("claim_item", ["id": "PW-1"]).hasPrefix("antigravity has"))
+        #expect(desk.refusal("claim_item", ["id": "PW-1"]).hasPrefix("“antigravity” has"))
         let released = try desk.call("release_item", ["id": "PW-1", "lane": "todo"], on: other)
         #expect(released["claimed_by"] == nil && released["status"] == "todo")
     }
@@ -130,9 +130,9 @@ private final class Desk {
     @Test func refusalsSayWhatToDoAndChangeNothing() throws {
         let desk = try Desk()
         let before = try desk.library
-        #expect(desk.refusal("list_items", ["project": "NOPE"]) == "There is no project NOPE. Projects: PW (Personal Website).")
-        #expect(desk.refusal("update_item", ["id": "PW-1", "lane": "Review"]).hasSuffix("Lanes: Backlog, To Do, In Progress, Done."))
-        #expect(desk.refusal("update_item", ["id": "PW-1", "title": "New", "add_labels": ["Nope"]]).hasSuffix("Labels: Bug."))
+        #expect(desk.refusal("list_items", ["project": "NOPE"]) == "There is no project NOPE. Projects: “PW” (“Personal Website”).")
+        #expect(desk.refusal("update_item", ["id": "PW-1", "lane": "Review"]).hasSuffix("Lanes: “Backlog”, “To Do”, “In Progress”, “Done”."))
+        #expect(desk.refusal("update_item", ["id": "PW-1", "title": "New", "add_labels": ["Nope"]]).hasSuffix("Labels: “Bug”."))
         #expect(desk.refusal("update_item", ["id": "PW-1", "status": "done"]).hasPrefix("There is no argument status."))
         #expect(desk.refusal("update_item", ["id": "PW-1", "due": "soon"]).contains("YYYY-MM-DD"))
         #expect(desk.refusal("update_item", ["id": "PW-1", "priority": "huge"]).hasPrefix("priority is one of: none"))
@@ -292,7 +292,7 @@ private final class Desk {
         let edited = try desk.call("edit_link", ["id": "PW-4", "link": "example.org/a", "title": "Second"])
         #expect(edited["links"] == [["title": "Home", "url": "https://example.net"], ["title": "Second", "url": "https://example.org/a"]])
         #expect(desk.refusal("edit_link", ["id": "PW-4", "link": "Second", "url": "example.net"]).contains("already has"))
-        #expect(desk.refusal("edit_link", ["id": "PW-4", "link": "nope"]).hasSuffix("Links: https://example.net, https://example.org/a."))
+        #expect(desk.refusal("edit_link", ["id": "PW-4", "link": "nope"]).hasSuffix("Links: “https://example.net”, “https://example.org/a”."))
         #expect(desk.refusal("update_item", ["id": "PW-4", "add_links": [["url": "file:///etc/hosts"]]]).contains("isn't a web address"))
     }
 
@@ -308,7 +308,7 @@ private final class Desk {
         #expect(shown == [["type": "image", "data": .string(png.base64EncodedString()), "mimeType": "image/png"]])
         #expect(desk.refusal("attach_image", ["id": "PW-1", "path": .string(text.path)]).contains("isn't an image"))
         #expect(desk.refusal("attach_image", ["id": "PW-1", "path": .string(desk.folder.path)]).hasPrefix("There is no file"))
-        #expect(desk.refusal("view_image", ["id": "PW-1", "image": "2"]).hasSuffix("Images: Before."))
+        #expect(desk.refusal("view_image", ["id": "PW-1", "image": "2"]).hasSuffix("Images: “Before”."))
         #expect(try desk.library.history(of: desk.library.items[0].id).filter { $0.field == "image" }.count == 2)
     }
 }

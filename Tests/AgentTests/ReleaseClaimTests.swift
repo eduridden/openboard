@@ -48,7 +48,7 @@ private struct ReleaseBoard {
 }
 
 @Suite struct ReleasingAClaim {
-    @Test(arguments: [("antigravity", "claude-code has claimed REL-1"), ("claude-code", "Another claude-code conversation")])
+    @Test(arguments: [("antigravity", "“claude-code” has claimed “REL-1”"), ("claude-code", "Another claude-code conversation")])
     func aClaimThisProcessDidNotMakeIsRefused(_ name: String, _ start: String) throws {
         let board = try ReleaseBoard()
         defer { board.remove() }

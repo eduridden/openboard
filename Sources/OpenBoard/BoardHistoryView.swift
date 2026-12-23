@@ -25,6 +25,7 @@ struct BoardHistoryView: View {
     @Environment(AppModel.self) private var model
     @ViewState private var pendingDelete: PendingDelete?
     @ViewState private var refusal: String?
+    @ViewState private var effects = PutBackEffects()
 
     var body: some View {
         content
@@ -65,13 +66,7 @@ struct BoardHistoryView: View {
                 Text(verbatim: summary)
                     .lineLimit(6)
                     .help(Text(verbatim: summary))
-                // A record that can't go back now has no count; pressing its button says why.
-                if let effect = model.library.putBackEffect(record) {
-                    Text(verbatim: "Put back would change \(Self.count(effect.items, "item")) and "
-                        + Self.count(effect.claims, "claim"))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
+                PutBackLine(effects: effects, asked: .init(record: record, library: model.library))
                 HStack(spacing: 12) {
                     Text(date(record), format: .dateTime.day().month().year().hour().minute())
                     Text(verbatim: "by \(actor(record))")
@@ -92,8 +87,6 @@ struct BoardHistoryView: View {
         let cut = text.prefix(length)
         return cut.endIndex == text.endIndex ? text : "\(cut)…"
     }
-
-    private static func count(_ number: Int, _ word: String) -> String { "\(number) \(word)\(number == 1 ? "" : "s")" }
 
     private func projectName(_ record: BoardChange) -> String {
         let name = BoardChange.shown(model.library.project(record.projectID)?.name ?? "")
@@ -135,4 +128,38 @@ struct BoardHistoryView: View {
         refusal = model.errorMessage
         model.errorMessage = nil
     }
+}
+
+/// What putting one record back would change, asked for when its row appears and again when the board changes.
+private struct PutBackLine: View {
+    struct Asked: Equatable {
+        var record: BoardChange
+        var library: Library
+    }
+
+    let effects: PutBackEffects
+    let asked: Asked
+    @ViewState private var answer: (record: BoardChange, effect: PutBackEffect?)?
+
+    var body: some View {
+        // The task hangs on the stack, which holds a view even while there is nothing to say.
+        VStack(alignment: .leading, spacing: 0) {
+            // Rows go by position, so an answer is shown only for the record it was worked out for. A record that
+            // can't go back now has no count; pressing its button says why.
+            if let answer, answer.record == asked.record, let effect = answer.effect {
+                Text(verbatim: "Put back would change \(Self.count(effect.items, "item")) and "
+                    + Self.count(effect.claims, "claim"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                Color.clear.frame(height: 0)
+            }
+        }
+        .task(id: asked) {
+            let effect = await effects.effect(of: asked.record, in: asked.library)
+            if !Task.isCancelled { answer = (asked.record, effect) }
+        }
+    }
+
+    private static func count(_ number: Int, _ word: String) -> String { "\(number) \(word)\(number == 1 ? "" : "s")" }
 }
