@@ -53,7 +53,7 @@ extension Library {
         if item.status != .doing, let doing = lanes(in: item.projectID).first(where: { $0.status == .doing }) {
             moveToTop(id, ofLane: doing.id)
         }
-        setAgent(id, agent)
+        setAgent(id, Self.recordedName(agent))
     }
 
     /// Ends a claim. The item stays in its lane.

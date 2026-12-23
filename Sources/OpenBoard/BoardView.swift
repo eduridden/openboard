@@ -125,7 +125,7 @@ private struct LaneHeader: View {
         .confirmsDelete($pendingDelete)
         .alert("Rename Lane", isPresented: $isRenaming) {
             TextField("Name", text: $name)
-            Button("Rename") { model.edit("Rename Lane") { try $0.updateLane(lane.id, name: name, status: lane.status) } }
+            Button("Rename") { model.edit("Rename Lane") { try $0.renameLane(lane.id, to: name) } }
             Button("Cancel", role: .cancel) {}
         }
     }
@@ -139,7 +139,7 @@ private struct LaneHeader: View {
         }
         Picker("Counts As", selection: Binding(
             get: { lane.status },
-            set: { status in model.edit("Change Lane") { try $0.updateLane(lane.id, name: lane.name, status: status) } }
+            set: { status in model.edit("Change Lane") { try $0.setStatus(status, ofLane: lane.id) } }
         )) {
             ForEach(Status.allCases, id: \.self) { Text($0.title).tag($0) }
         }
