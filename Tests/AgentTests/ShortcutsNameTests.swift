@@ -55,6 +55,19 @@ import Testing
         #expect(actor == name)
     }
 
+    // The cut name ("Short" and 59 marks) does not read as Shortcuts; only the whole name the app sent does. This is the
+    // whole-name branch of readsAsShortcuts.
+    @Test(arguments: [true, false])
+    func aNameThatReadsAsShortcutsOnlyWhole(_ viaMeta: Bool) throws {
+        let whole = "Short" + String(repeating: "\u{301}", count: 60) + "cuts"
+        // 64 is the length kept for an agent's name (private in BoardKit).
+        #expect(whole.unicodeScalars.count > 64)
+        let cut = String(String.UnicodeScalarView(whole.unicodeScalars.prefix(64)))
+        #expect(!cut.lowercased().contains("cuts"))
+        let actor = try recordedActor(afterIntroducing: whole, viaMeta: viaMeta)
+        #expect(actor == Tools.standIn)
+    }
+
     @Test func aRefusedNameKeepsTheEarlierOne() {
         var tools = Tools(store: Store(folder: FileManager.default.temporaryDirectory.appending(path: newID())))
         tools.introduce("claude-code")

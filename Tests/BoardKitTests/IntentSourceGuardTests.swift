@@ -47,7 +47,7 @@ private func code(_ url: URL) throws -> String {
 }
 
 /// Words banned from every intent file.
-private let bannedInIntents = [".edit(", ".edit {", "Library(", "FileManager", "URLSession", "Network",
+private let bannedInIntents = [".edit(", ".edit {", ".edit{", ".edit (", "Library(", "FileManager", "URLSession", "Network",
                                "AppShortcutsProvider", "AppEntity", "IndexedEntity"]
 /// Words banned from intent files and BoardActions alike: logging and donation (rule S5).
 private let bannedLoggingAndDonation = ["print(", "NSLog", "os_log", "Logger(", "import OSLog", "debugPrint(", "dump(",
@@ -71,21 +71,17 @@ private func boardActionsViolations(_ text: String) -> [String] {
     return found
 }
 
-/// How many `.edit` calls are not followed by an `acting(as:)` before the next `.edit`. Each edit needs its own, so one
-/// paired edit can't cover another.
+/// How many `.edit` calls (with or without a space before the bracket) are not followed by `acting(as: name)`, the
+/// actor BoardActions is recorded under, before the next `.edit`. Each edit needs its own, so one paired edit can't
+/// cover another, and `acting(as:)` with some other name does not count.
 private func unpairedEdits(_ text: String) -> Int {
-    var starts: [String.Index] = []
-    for word in [".edit(", ".edit {"] {
-        var from = text.startIndex
-        while let found = text.range(of: word, range: from..<text.endIndex) {
-            starts.append(found.lowerBound)
-            from = found.upperBound
-        }
-    }
-    starts.sort()
+    let edit = try! NSRegularExpression(pattern: #"\.edit\s*[({]"#)
+    let pairing = try! NSRegularExpression(pattern: #"acting\(as:\s*name\s*\)"#)
+    let whole = NSRange(text.startIndex..., in: text)
+    let starts = edit.matches(in: text, range: whole).map(\.range.location)
     return starts.enumerated().filter { number, start in
-        let end = number + 1 < starts.count ? starts[number + 1] : text.endIndex
-        return !text[start..<end].contains("acting(as:")
+        let end = number + 1 < starts.count ? starts[number + 1] : whole.length
+        return pairing.firstMatch(in: text, range: NSRange(location: start, length: end - start)) == nil
     }.count
 }
 
@@ -147,13 +143,38 @@ struct IntentSourceGuardTests {
         #expect(boardActionsViolations("let a = 1").isEmpty)
     }
 
+    // An edit written without a space before the bracket, or paired with another actor's name, is still caught.
+    @Test func guardCatchesEditsWithoutASpaceOrWithAnotherName() {
+        let flagged = "edit without acting(as:)"
+        #expect(boardActionsViolations("store.edit{ l in l.setArchived([], true) }").contains(flagged))
+        #expect(boardActionsViolations("store.edit { l in l.setArchived([], true) }").contains(flagged))
+        #expect(boardActionsViolations("store.edit (known: s) { l in l.setArchived([], true) }").contains(flagged))
+        #expect(boardActionsViolations("store.edit{ l in try l.acting(as: name) { $0 } }").isEmpty)
+        #expect(boardActionsViolations("store.edit { l in try l.acting(as: \"Claude\") { $0 } }").contains(flagged))
+        #expect(boardActionsViolations("store.edit { l in try l.acting(as: other) { $0 } }").contains(flagged))
+        #expect(boardActionsViolations("store.edit { l in try l.acting(as: name) { $0 } }\nstore.edit{ l in try l.acting(as: user) { $0 } }")
+            .contains(flagged))
+        #expect(intentViolations("store.edit{ _ in }", file: "X.swift").contains(".edit{"))
+        #expect(intentViolations("store.edit (known: s) { _ in }", file: "X.swift").contains(".edit ("))
+    }
+
+    // Every intent file must exist (a missing one used to pass) and carry the exact title and @Parameter titles.
     @Test func intentTitlesAreExact() throws {
-        let expected = ["AddItemIntent.swift": "Add Item", "MoveItemIntent.swift": "Move Item", "ArchiveItemIntent.swift": "Archive Item"]
-        for file in swiftFiles(under: "Sources/OpenBoard/Intents") {
-            guard let title = expected[file.lastPathComponent] else { continue }
+        let expected: [String: (title: String, parameters: [String])] = [
+            "AddItemIntent.swift": ("Add Item", ["Project", "Title", "Lane", "Notes"]),
+            "MoveItemIntent.swift": ("Move Item", ["Item", "Lane"]),
+            "ArchiveItemIntent.swift": ("Archive Item", ["Item"]),
+        ]
+        for (fileName, want) in expected.sorted(by: { $0.key < $1.key }) {
+            let file = root.appending(path: "Sources/OpenBoard/Intents/\(fileName)")
+            #expect(FileManager.default.fileExists(atPath: file.path), "\(fileName) is missing")
+            guard FileManager.default.fileExists(atPath: file.path) else { continue }
             let text = try code(file)
-            #expect(text.contains(": AppIntent {"), "\(file.lastPathComponent) must declare AppIntent on the type's line")
-            #expect(text.contains("static let title: LocalizedStringResource = \"\(title)\""))
+            #expect(text.contains(": AppIntent {"), "\(fileName) must declare AppIntent on the type's line")
+            #expect(text.contains("static let title: LocalizedStringResource = \"\(want.title)\""), "\(fileName) has the wrong title")
+            let found = text.components(separatedBy: "@Parameter(title: \"").dropFirst()
+                .compactMap { $0.components(separatedBy: "\"").first }
+            #expect(found == want.parameters, "\(fileName) @Parameter titles are \(found), expected \(want.parameters)")
         }
     }
 

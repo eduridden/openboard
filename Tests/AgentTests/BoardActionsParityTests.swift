@@ -85,6 +85,29 @@ private struct ParityBoard {
         #expect(try tools.shape == actions.shape)
     }
 
+    // AC-13: restore_item brings back an item that BoardActions archived, and the restore is in the history.
+    @Test func restoreItemBringsBackAnItemArchivedByAnAction() throws {
+        let board = try ParityBoard()
+        defer { board.remove() }
+        try board.tool("create_items", ["project": "PAR", "items": [["title": "One"], ["title": "Two"]]])
+        try BoardActions.archiveItem("PAR-1", in: board.store)
+        let archived = try board.store.load().library
+        let item = try #require(archived.items.first { $0.title == "One" })
+        #expect(item.archivedAt != nil)
+        let archiving = archived.history.filter { $0.itemID == item.id }
+        #expect(archiving.contains { $0.actor == BoardActions.name })
+
+        try board.tool("restore_item", ["id": "PAR-1"])
+        let restored = try board.store.load().library
+        let back = try #require(restored.items.first { $0.id == item.id })
+        #expect(back.archivedAt == nil)
+        #expect(restored.items.count == 2)
+        let entries = restored.history.filter { $0.itemID == item.id }
+        #expect(entries.count > archiving.count, "restoring left no history entry")
+        #expect(entries.suffix(entries.count - archiving.count).allSatisfy { $0.actor == "test-agent" })
+        #expect(restored.items.first { $0.title == "Two" }?.archivedAt == nil)
+    }
+
     @Test func aClaimedItemKeepsItsClaimThroughActions() throws {
         let board = try ParityBoard()
         defer { board.remove() }
