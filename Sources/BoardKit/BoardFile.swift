@@ -95,6 +95,12 @@ public struct LoadFailure: Equatable, Sendable {
 
 extension Library {
     public init(data: Data) throws {
+        try self.init(decoding: data)
+        repair()
+    }
+
+    /// The file as it is written, before `repair()`. Only for looking at what `repair()` would drop.
+    init(decoding data: Data) throws {
         let file = try JSONDecoder().decode(BoardFile.self, from: data)
         projects = file.projects
         lanes = file.lanes
@@ -114,7 +120,6 @@ extension Library {
         }
         outsideLinks = file.outsideLinks
         retiredNumbers = file.retiredNumbers
-        repair()
     }
 
     /// All of it, or one project.

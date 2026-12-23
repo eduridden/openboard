@@ -172,10 +172,14 @@ extension Store {
     /// Merges an exported file into the board. `save` runs the change inside one locked edit and returns whether it was
     /// saved. The file is read inside it, so nothing is written for a board that doesn't load. Returns what the file
     /// held, or `nil` when it wasn't saved, and then the image files this import made are removed: on a new board they
-    /// would be taken for what is left of a lost one.
-    public func importing(_ data: Data, save: (_ change: (inout Library) throws -> Void) -> Bool) -> Library? {
+    /// would be taken for what is left of a lost one. `shown` is what the user was asked about: if the board has changed
+    /// since, the change throws `ImportPreview.Changed` before anything is written.
+    public func importing(
+        _ data: Data, shown: ImportPreview? = nil, save: (_ change: (inout Library) throws -> Void) -> Bool
+    ) -> Library? {
         var incoming = Library(), made: [URL] = []
         let isSaved = save { library in
+            try shown?.check(library)
             incoming = try read(export: data, made: &made)
             library.merge(incoming)
         }
