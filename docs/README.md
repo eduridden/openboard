@@ -40,10 +40,10 @@ The index. Every doc is listed here with one line; update this file in the same 
 ## 60-plans
 
 - [README.md](60-plans/README.md) — the plan format and the list of plans
-- [2026-12-22-make-it-solid.md](60-plans/2026-12-22-make-it-solid.md) — accepted 2026-12-22: clear the 19 backlog items (OBD-1 to OBD-19) in six waves, with the decisions Julian must still make; waves 1 (69883c3) and 2 (ee9547d) merged; wave 3 is now the bug wave
+- [2026-12-22-make-it-solid.md](60-plans/2026-12-22-make-it-solid.md) — accepted 2026-12-22: clear the 19 backlog items (OBD-1 to OBD-19) in six waves, with the decisions Julian must still make; waves 1 (69883c3) and 2 (ee9547d) merged; wave 3, the bug wave, built and not merged
 - [2026-12-22-solid-wave-1-brief.md](60-plans/2026-12-22-solid-wave-1-brief.md) — scope brief for wave 1: seven builders, file owners and acceptance criteria; merged (69883c3), hand checks reported done by Julian, result tables blank
 - [2026-12-22-solid-wave-2-brief.md](60-plans/2026-12-22-solid-wave-2-brief.md) — scope brief for wave 2: recorded agent changes and the Agent Changes window, format 16, export gaps and the hand-check scripts; merged (ee9547d), no hand script run
-- [2026-12-23-solid-wave-3-brief.md](60-plans/2026-12-23-solid-wave-3-brief.md) — scope brief for wave 3: the seven backlog bugs, four builders, acceptance criteria and questions for Julian; proposed
+- [2026-12-23-solid-wave-3-brief.md](60-plans/2026-12-23-solid-wave-3-brief.md) — scope brief for wave 3: the seven backlog bugs, four builders, acceptance criteria and questions for Julian; approved by Julian, built on `fix/solid-wave-3`, not merged
 
 ## 30-components
 
@@ -64,3 +64,7 @@ The index. Every doc is listed here with one line; update this file in the same 
 - [2026-12-22-export-missing-image.md](75-usertests/2026-12-22-export-missing-image.md) — test script: an export says which images it left out
 - [2026-12-22-hand-checks-app.md](75-usertests/2026-12-22-hand-checks-app.md) — test script: dragging cards, images, Quick Look and the notes editor
 - [2026-12-22-hand-checks-agent-apps.md](75-usertests/2026-12-22-hand-checks-agent-apps.md) — test script: the three agent apps read and change a sample board
+- [2026-12-23-missing-board-file.md](75-usertests/2026-12-23-missing-board-file.md) — test script: a missing board file is refused, and a new folder still takes an import
+- [2026-12-23-names-and-release.md](75-usertests/2026-12-23-names-and-release.md) — test script: agent names that read as you, and releasing a claim
+- [2026-12-23-menu-keys.md](75-usertests/2026-12-23-menu-keys.md) — test script: menu commands act only from the main window
+- [2026-12-23-settings-and-quit.md](75-usertests/2026-12-23-settings-and-quit.md) — test script: Project Settings and quitting keep what an agent saved
