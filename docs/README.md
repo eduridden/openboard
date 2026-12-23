@@ -68,3 +68,4 @@ The index. Every doc is listed here with one line; update this file in the same 
 - [2026-12-23-names-and-release.md](75-usertests/2026-12-23-names-and-release.md) — test script: agent names that read as you, and releasing a claim
 - [2026-12-23-menu-keys.md](75-usertests/2026-12-23-menu-keys.md) — test script: menu commands act only from the main window
 - [2026-12-23-settings-and-quit.md](75-usertests/2026-12-23-settings-and-quit.md) — test script: Project Settings and quitting keep what an agent saved
+- [2026-12-23-settings-tabs.md](75-usertests/2026-12-23-settings-tabs.md) — test script: the Lanes, Labels and Modules tabs keep what an agent saved

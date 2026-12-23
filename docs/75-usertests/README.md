@@ -16,3 +16,4 @@ Manual test scripts, one per feature. A person follows the steps by hand on the 
 | [2026-12-23-names-and-release.md](2026-12-23-names-and-release.md) | Agent names that read as you, and releasing a claim (not yet run) |
 | [2026-12-23-menu-keys.md](2026-12-23-menu-keys.md) | Menu commands act only from the main window (not yet run) |
 | [2026-12-23-settings-and-quit.md](2026-12-23-settings-and-quit.md) | Project Settings and quitting keep what an agent saved (not yet run) |
+| [2026-12-23-settings-tabs.md](2026-12-23-settings-tabs.md) | The Lanes, Labels and Modules tabs keep what an agent saved (not yet run) |
