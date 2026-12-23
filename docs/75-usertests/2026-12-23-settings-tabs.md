@@ -4,14 +4,14 @@ These tabs write only what you changed, so an agent's change made meanwhile stay
 
 ## Start
 
-1. Branch: `fix/obd-33`.
+1. Branch: `main`, or `fix/obd-27-33` before the merge.
 2. Quit your everyday OpenBoard.
-3. Follow steps 3 of [Project Settings and quitting](2026-12-23-settings-and-quit.md#start): build in a worktree (never the main checkout), start on sample data, and define `open_app` and `agent`.
+3. Follow step 3 of [Project Settings and quitting](2026-12-23-settings-and-quit.md#start): build in a worktree (never the main checkout), start on sample data, and define `open_app` and `agent`.
 4. Right-click "Home Renovation" in the sidebar, choose "Project Settings…", and on the Modules tab add a module called `Plumbing`. Click "Done". The project already has lanes and labels.
 
 ## Steps
 
-Do steps 1 to 4 once on each of the three tabs: Lanes, Labels, Modules.
+Do steps 1 to 4 once on each of the three tabs: Lanes, Labels, Modules. On the Lanes tab, use the lane "Backlog" (steps 5 and 6 need the others unchanged).
 
 1. **Done keeps a typed name.** Open Project Settings, click a name, add ` one`, do not press Return, click "Done". Open the sheet again.
    **Expect:** the name ends in ` one`.
