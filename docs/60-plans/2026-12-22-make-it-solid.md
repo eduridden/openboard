@@ -60,7 +60,7 @@ Julian's answers for wave 2 (2026-12-22, as relayed by the lead):
 - `Sources/BoardKit/`: `Store.swift`, `Library.swift`, `Models.swift`, `BoardFile.swift`, `Attachments.swift`, `Agents.swift`, `Markdown.swift`, `NotesDraft.swift` (new in wave 1), `BoardHistory.swift` (new in wave 2), `ProjectEdit.swift` (new in wave 3)
 - `Sources/openboard-mcp/`: `Tools.swift`, `Server.swift`, `Names.swift`
 - `Sources/OpenBoard/`: `RootView.swift`, `AppModel.swift`, `InspectorView.swift`, `ItemSheets.swift`, `AttachmentViews.swift`, `ProjectSheets.swift`, `OpenBoardApp.swift`, `BoardView.swift`, and `DeleteConfirmation.swift` and `NotesDrafts.swift` (both new in wave 1), `BoardHistoryView.swift` (new in wave 2)
-- `Tests/`: new files only, apart from `MarkdownTests.swift`, `ServerTests.swift` (edited by the wave 1 review fixes), `ActingTests.swift` and the format number in `AttachmentTests.swift` (both edited in wave 2), `BoardHistoryTests.swift` (edited in wave 3), and the one test in `AttachmentTests.swift` that cannot fail today
+- `Tests/`: new files only, apart from `MarkdownTests.swift`, `ServerTests.swift` (edited by the wave 1 review fixes), `ActingTests.swift` and the format number in `AttachmentTests.swift` (both edited in wave 2), `BoardHistoryTests.swift` (edited in wave 3), `PutBackTests.swift` (edited by the wave 3 review fixes), and the one test in `AttachmentTests.swift` that cannot fail today
 - `build.sh`, `Resources/Info.plist`, `README.md`, `docs/`
 
 ## Done means
@@ -112,7 +112,7 @@ Wave 1 is merged (69883c3). Julian has completed its hand checks (reported 2026-
 
 Wave 2 is merged (ee9547d). Julian reported testing passed (2026-12-23); the result tables are not filled in. Its commit column shows each builder branch's last commit; the test additions 64d283f and cdd066c came after. File owners are in the [wave 2 scope brief](2026-12-22-solid-wave-2-brief.md#file-ownership). Unlike step 4 above, builder A wrote the two security docs.
 
-Wave 3 is built on `fix/solid-wave-3` (bab81f4) and not merged. Its commit column shows each builder branch's last commit, and for builder A the follow-ups a89fb23 and bea4c21 on top of 68bf616. One departure from the brief's test plan: an existing test in `BoardHistoryTests.swift` now expects clamped times. `swift test` passed on bab81f4 (186 and 50 tests). None of its four hand scripts has been run. File owners are in the [wave 3 brief](2026-12-23-solid-wave-3-brief.md#design-and-file-ownership).
+Wave 3 is built on `fix/solid-wave-3` (d7cc06d) and not merged. Its commit column shows each builder branch's last commit, and for builder A the follow-ups a89fb23 and bea4c21 on top of 68bf616. One departure from the brief's test plan: an existing test in `BoardHistoryTests.swift` now expects clamped times. The test additions, the review fixes (890e364, ce7bcef, e081e81) and d7cc06d, which keeps board commands and sheets off the screen that says the data can't be read, came after. `swift test` passed on d7cc06d (208 and 67 tests). None of its four hand scripts has been run. File owners are in the [wave 3 brief](2026-12-23-solid-wave-3-brief.md#design-and-file-ownership).
 
 Later follow-ups outside the module: the bugs OBD-25, 26, 27, 30 and 32 are in wave 3. The improvements OBD-28 and OBD-31 are in no wave.
 
