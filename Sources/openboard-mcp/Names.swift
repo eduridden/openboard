@@ -75,12 +75,12 @@ extension Library {
         guard let item = item(id), item.links.contains(where: { $0.url == url && $0.id != link }) else { return }
         throw BoardError("\(quoted(reference(item))) already has the link \(url.absoluteString).")
     }
-}
 
-/// What a change to an archived item is refused with.
-func archivedRefusal(for item: WorkItem, in library: Library) -> BoardError? {
-    item.archivedAt == nil ? nil
-        : BoardError("\(quoted(library.reference(item))) is archived. Bring it back with restore_item first.")
+    /// Refuses a change to an archived item.
+    func refuseIfArchived(_ item: WorkItem) throws {
+        guard item.archivedAt != nil else { return }
+        throw BoardError("\(quoted(reference(item))) is archived. Bring it back with restore_item first.")
+    }
 }
 
 /// A name from the board as a refusal holds it, so that one can't pass for the server's own words: on one line, cut,
