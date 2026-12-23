@@ -107,8 +107,15 @@ extension Store {
     }
 
     /// Deletes files of images that no item has any more. Ones a backup still has are kept, and so are ones from the last
-    /// day, which an agent may be adding right now.
+    /// day, which an agent may be adding right now. The reading and the deleting happen in one hold of the lock, so no
+    /// save lands between them. It never calls `edit`, which would wait on that same lock.
     public func removeUnusedImages() {
+        // Taking the lock makes its file, so a folder with no board is left as it was.
+        guard FileManager.default.fileExists(atPath: file.path) else { return }
+        try? locked { removeImagesNothingNeeds() }
+    }
+
+    private func removeImagesNothingNeeds() {
         let files = FileManager.default
         guard let library = try? Data(contentsOf: file),
               let copies = try? files.contentsOfDirectory(at: backups, includingPropertiesForKeys: nil),

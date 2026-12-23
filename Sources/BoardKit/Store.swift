@@ -157,7 +157,7 @@ public struct Store: Sendable {
     }
 
     /// The lock is on a file of its own, because saving replaces the library's file. The system drops it if a process dies.
-    private func locked<Value>(_ body: () throws -> Value) throws -> Value {
+    func locked<Value>(_ body: () throws -> Value) throws -> Value {
         let descriptor = open(folder.appending(path: "Library.lock").path, O_CREAT | O_RDWR | O_CLOEXEC, 0o600)
         guard descriptor >= 0 else { throw BoardError("OpenBoard can't write to \(shown(folder)).") }
         defer { close(descriptor) }
