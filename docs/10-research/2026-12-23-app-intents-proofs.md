@@ -96,7 +96,7 @@ Write yes or no. Do not paste the answer line here: it holds a home-folder path,
 | AC-2 second try (not opened) | link in `~/Applications` | no | no | | | |
 | AC-2 third try (copied and opened once) | copy in `~/Applications` | yes | yes | | | yes |
 | AC-2 again (opened once) | `dist/ActionsProbe.app`, no copy elsewhere | yes | yes | | | yes |
-| AC-4 refresh | version 2, same place | new title shown: | | | | starts `v2`: |
+| AC-4 refresh | version 2, same place | new title shown: only after the app was opened again (before that, the action was not offered) | not run | | | starts `v2`: not run |
 
 | Real board file | "Modified" before | "Modified" after | Same? |
 |---|---|---|---|
