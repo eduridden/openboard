@@ -60,7 +60,7 @@ Julian's answers for wave 2 (2026-12-22, as relayed by the lead):
 - `Sources/BoardKit/`: `Store.swift`, `Library.swift`, `Models.swift`, `BoardFile.swift`, `Attachments.swift`, `Agents.swift`, `Markdown.swift`, `NotesDraft.swift` (new in wave 1), `BoardHistory.swift` (new in wave 2), `ProjectEdit.swift` (new in wave 3)
 - `Sources/openboard-mcp/`: `Tools.swift`, `Server.swift`, `Names.swift`
 - `Sources/OpenBoard/`: `RootView.swift`, `AppModel.swift`, `InspectorView.swift`, `ItemSheets.swift`, `AttachmentViews.swift`, `ProjectSheets.swift`, `OpenBoardApp.swift`, `BoardView.swift`, and `DeleteConfirmation.swift` and `NotesDrafts.swift` (both new in wave 1), `BoardHistoryView.swift` (new in wave 2)
-- `Tests/`: new files only, apart from `MarkdownTests.swift`, `ServerTests.swift` (edited by the wave 1 review fixes), `ActingTests.swift` and the format number in `AttachmentTests.swift` (both edited in wave 2), and the one test in `AttachmentTests.swift` that cannot fail today
+- `Tests/`: new files only, apart from `MarkdownTests.swift`, `ServerTests.swift` (edited by the wave 1 review fixes), `ActingTests.swift` and the format number in `AttachmentTests.swift` (both edited in wave 2), `BoardHistoryTests.swift` (edited in wave 3), and the one test in `AttachmentTests.swift` that cannot fail today
 - `build.sh`, `Resources/Info.plist`, `README.md`, `docs/`
 
 ## Done means
