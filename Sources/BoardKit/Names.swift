@@ -1,9 +1,8 @@
-import BoardKit
 import Foundation
 
 // Finding things by the names people see. A name that isn't there is refused with the list of real ones.
 extension Library {
-    func project(named name: String, archived: Bool = false) throws -> Project {
+    public func project(named name: String, archived: Bool = false) throws -> Project {
         func find(_ projects: [Project]) -> Project? {
             projects.first { same($0.key, name) } ?? projects.first { same($0.name, name) }
         }
@@ -15,7 +14,7 @@ extension Library {
         throw BoardError("There is no project \(name). \(real("Projects", projects.map { "\(quoted($0.key)) (\(quoted($0.name)))" }))")
     }
 
-    func item(named reference: String) throws -> WorkItem {
+    public func item(named reference: String) throws -> WorkItem {
         let parts = reference.trimmed.split(separator: "-")
         if parts.count == 2, let number = Int(parts[1]), let project = projects.first(where: { same($0.key, String(parts[0])) }),
            let found = items.first(where: { $0.projectID == project.id && $0.number == number }) {
@@ -25,7 +24,7 @@ extension Library {
     }
 
     /// The lane with that name, else the first one with that status. An item already in a lane of that status stays there.
-    func lane(named name: String, in project: Project, preferring current: String? = nil) throws -> Lane {
+    public func lane(named name: String, in project: Project, preferring current: String? = nil) throws -> Lane {
         let lanes = lanes(in: project.id)
         if let found = lanes.first(where: { same($0.name, name) }) { return found }
         let matches = lanes.filter { same($0.status.rawValue, name) }
@@ -35,7 +34,7 @@ extension Library {
 
     /// The lane with that name, else every lane with that status. When several projects are being listed, one that has
     /// neither just has no matches; the same goes for labels and modules.
-    func lanes(named name: String, in project: Project, strict: Bool) throws -> Set<String> {
+    public func lanes(named name: String, in project: Project, strict: Bool) throws -> Set<String> {
         let lanes = lanes(in: project.id)
         if let found = lanes.first(where: { same($0.name, name) }) { return [found.id] }
         let matches = lanes.filter { same($0.status.rawValue, name) }
@@ -43,27 +42,27 @@ extension Library {
         return Set(matches.map(\.id))
     }
 
-    func link(named name: String, on item: WorkItem) throws -> WebLink {
+    public func link(named name: String, on item: WorkItem) throws -> WebLink {
         // The address may be given the way the user wrote it, without https://.
         let address = try? WebLink(name).url
         if let found = item.links.first(where: { $0.url == address }) ?? item.links.first(where: { same($0.title, name) }) { return found }
         throw BoardError("\(quoted(reference(item))) has no link \(name). \(real("Links", item.links.map { quoted($0.url.absoluteString) }))")
     }
 
-    func picture(named name: String, on item: WorkItem) throws -> Picture {
+    public func picture(named name: String, on item: WorkItem) throws -> Picture {
         if let found = item.images.first(where: { same($0.name, name) }) { return found }
         if let number = Int(name), number > 0, item.images.indices.contains(number - 1) { return item.images[number - 1] }
         throw BoardError("\(quoted(reference(item))) has no image \(name). \(real("Images", item.images.map { quoted($0.name) }))")
     }
 
-    func tag(named name: String, in project: Project, strict: Bool = true) throws -> String? {
+    public func tag(named name: String, in project: Project, strict: Bool = true) throws -> String? {
         let tags = tags(in: project.id)
         if let found = tags.first(where: { same($0.name, name) }) { return found.id }
         guard strict else { return nil }
         throw BoardError("\(quoted(project.name)) has no label \(name). \(real("Labels", tags.map { quoted($0.name) }))")
     }
 
-    func module(named name: String, in project: Project, strict: Bool = true) throws -> String? {
+    public func module(named name: String, in project: Project, strict: Bool = true) throws -> String? {
         let modules = modules(in: project.id)
         if let found = modules.first(where: { same($0.name, name) }) { return found.id }
         guard strict else { return nil }
@@ -71,13 +70,13 @@ extension Library {
     }
 
     /// The library refuses a second link to one address too, but with the reference as it is stored.
-    func refuseSecondLink(to url: URL, on id: String, except link: String? = nil) throws {
+    public func refuseSecondLink(to url: URL, on id: String, except link: String? = nil) throws {
         guard let item = item(id), item.links.contains(where: { $0.url == url && $0.id != link }) else { return }
         throw BoardError("\(quoted(reference(item))) already has the link \(url.absoluteString).")
     }
 
     /// Refuses a change to an archived item.
-    func refuseIfArchived(_ item: WorkItem) throws {
+    public func refuseIfArchived(_ item: WorkItem) throws {
         guard item.archivedAt != nil else { return }
         throw BoardError("\(quoted(reference(item))) is archived. Bring it back with restore_item first.")
     }
@@ -85,7 +84,7 @@ extension Library {
 
 /// A name from the board as a refusal holds it, so that one can't pass for the server's own words: on one line, cut,
 /// and in quote marks that nothing inside it can close.
-func quoted(_ name: String) -> String {
+public func quoted(_ name: String) -> String {
     // By scalar, so that a mark with an accent on it is changed too, and no name is long for one drawn character.
     var line = BoardChange.shown(name).unicodeScalars.map { quoteMarks.contains($0) ? "'" : $0 }
     if line.count > 80 { line.replaceSubrange(80..., with: ["…"]) }
