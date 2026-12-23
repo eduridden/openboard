@@ -14,8 +14,8 @@ struct Tools {
     /// The app the agent runs in, as it introduced itself, like `claude-code`. The history shows it.
     /// Never empty and never "the user", which is what the history calls the person. Only `introduce` sets it.
     private(set) var agent = Tools.standIn
-    /// Items this process claimed, each with the name it claimed it under, to tell this agent's claims from those of
-    /// another one in the same app, also after its name changes.
+    /// Items this process claimed, each with the id of that claim, to tell this agent's claims from all others: those of
+    /// another one in the same app too, also after a name changes or a claim ends and another is made.
     private var claimed: [String: String] = [:]
     private var snapshot = Store.Snapshot()
 
@@ -330,26 +330,36 @@ struct Tools {
             let force = try arguments.flag("force"), mine = tools.claimed
             let (id, library) = try tools.write { [agent = tools.agent] library in
                 let item = try library.item(named: arguments.required("id"))
-                if !item.agent.isEmpty, !force, mine[item.id] != item.agent {
-                    let who = item.agent == agent ? "Another \(agent) conversation, or an earlier one," : item.agent
-                    throw BoardError("\(who) has claimed \(library.reference(item)). Work on something else, or ask the user "
-                        + "whether to take it over, and then claim it with force.")
+                if isAnothers(item, mine) {
+                    guard force else {
+                        throw claimRefusal(item, in: library, for: agent,
+                                           or: "Work on something else, or ask the user whether to take it over, and then claim it with force.")
+                    }
+                    // A claim under the same name changes nothing, so the other one ends first. That records the takeover.
+                    if item.agent == agent { library.release(item.id) }
                 }
                 try library.claim(item.id, by: agent)
                 return item.id
             }
-            tools.claimed[id] = tools.agent
+            tools.claimed[id] = library.item(id)!.agentSession
             return describe(library.item(id)!, in: library, full: true)
         },
         Tool(name: "release_item", title: "Release an item",
-             about: "Ends a claim on unfinished work so another agent can take it. The item stays in its lane unless you give one.",
+             about: "Ends a claim on unfinished work so another agent can take it. The item stays in its lane unless you give one. "
+                + "Refused if the claim isn't yours.",
              required: ["id"],
              fields: [
                 "id": text("Item reference, like WEB-12."),
                 "lane": text("Lane name or status to move it to, like todo."),
+                "force": flag("End a claim you didn't make. Only when the user says so."),
              ]) { tools, arguments in
-            let (id, library) = try tools.write { library in
+            let force = try arguments.flag("force"), mine = tools.claimed
+            let (id, library) = try tools.write { [agent = tools.agent] library in
                 let item = try library.item(named: arguments.required("id"))
+                if isAnothers(item, mine), !force {
+                    throw claimRefusal(item, in: library, for: agent,
+                                       or: "Leave it, or ask the user whether to end that claim, and then release it with force.")
+                }
                 library.release(item.id)
                 if let name = try arguments.text("lane"), let project = library.project(item.projectID) {
                     let lane = try library.lane(named: name, in: project, preferring: item.laneID)
@@ -447,6 +457,18 @@ struct Tools {
             return describe(project, in: library)
         },
     ]
+
+    // MARK: Claims
+
+    /// Whether the item has a claim that this process didn't make, whatever name it is under.
+    private static func isAnothers(_ item: WorkItem, _ mine: [String: String]) -> Bool {
+        !item.agent.isEmpty && mine[item.id] != item.agentSession
+    }
+
+    private static func claimRefusal(_ item: WorkItem, in library: Library, for agent: String, or advice: String) -> BoardError {
+        let who = item.agent == agent ? "Another \(agent) conversation, or an earlier one," : item.agent
+        return BoardError("\(who) has claimed \(library.reference(item)). \(advice)")
+    }
 
     // MARK: Reading and writing
 
