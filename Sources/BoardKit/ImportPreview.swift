@@ -24,17 +24,22 @@ public struct ImportPreview: Sendable {
     public let replacedLanes: Int
     public let replacedTags: Int
     public let replacedModules: Int
+    public let replacedPins: Int
+    public let replacedCycles: Int
+    public let replacedLinks: Int
+    /// Projects on the board whose next item number the file raises.
+    public let raisedNumbers: Int
     /// Items the file adds to projects the board already has.
     public let added: Int
 
-    private let incoming: Library
     private let shown: Replaced
+    /// All it adds to those projects, in words.
+    private let additions: [String]
 
     public init(data: Data, board: Library) throws {
         var incoming = try Library(decoding: data)
         let written = incoming.items
         incoming.repair()
-        self.incoming = incoming
         let shown = Replaced(by: incoming, on: board)
         self.shown = shown
 
@@ -55,7 +60,31 @@ public struct ImportPreview: Sendable {
         replacedLanes = shown.lanes.count
         replacedTags = shown.tags.count
         replacedModules = shown.modules.count
-        added = incoming.items.count { board.item($0.id) == nil && board.project($0.projectID) != nil }
+        replacedPins = shown.pins.count
+        replacedCycles = shown.cycles.count
+        replacedLinks = shown.links.count + shown.outsideLinks.count
+        raisedNumbers = shown.retiredNumbers.count
+
+        let file = incoming.limitedToWhatItHolds
+        let onBoard = Set(board.projects.map(\.id))
+        let projectOfItem = Dictionary(file.items.map { ($0.id, $0.projectID) }, uniquingKeysWith: { first, _ in first })
+        func new<T>(_ theirs: [T], _ mine: [T], id: (T) -> String, project: (T) -> String) -> Int {
+            let have = Set(mine.map(id))
+            return theirs.count { !have.contains(id($0)) && onBoard.contains(project($0)) }
+        }
+        func record(_ value: JSONValue) -> String { value["id"] ?? "" }
+        added = new(file.items, board.items, id: \.id, project: \.projectID)
+        additions = [
+            (added, "item"),
+            (new(file.lanes, board.lanes, id: \.id, project: \.projectID), "lane"),
+            (new(file.tags, board.tags, id: \.id, project: \.projectID), "label"),
+            (new(file.modules, board.modules, id: \.id, project: \.projectID), "module"),
+            (new(file.pins, board.pins, id: \.id, project: \.projectID), "pin"),
+            (new(file.cycles, board.cycles, id: record, project: { $0["project_id"] ?? "" }), "cycle"),
+            (new(file.links, board.links, id: record, project: { projectOfItem[$0["source_item"] ?? ""] ?? "" })
+                + new(file.outsideLinks, board.outsideLinks, id: record,
+                      project: { projectOfItem[$0["task_id"] ?? ""] ?? "" }), "link"),
+        ].filter { $0.0 > 0 }.map { Self.count($0.0, $0.1) }
     }
 
     /// A file that replaces and drops nothing is imported without asking.
@@ -67,7 +96,8 @@ public struct ImportPreview: Sendable {
     public var message: String {
         var lines: [String] = []
         let counts = [(replaced.count, "item"), (replacedProjects, "project"), (replacedLanes, "lane"),
-                      (replacedTags, "label"), (replacedModules, "module")]
+                      (replacedTags, "label"), (replacedModules, "module"), (replacedPins, "pin"),
+                      (replacedCycles, "cycle"), (replacedLinks, "link")]
             .filter { $0.0 > 0 }.map { Self.count($0.0, $0.1) }
         if !counts.isEmpty { lines.append("Replaces \(counts.joined(separator: ", ")).") }
         let newer = replaced.count(where: \.isNewer)
@@ -75,7 +105,10 @@ public struct ImportPreview: Sendable {
             lines.append("\(newer) of these items \(newer == 1 ? "is" : "are") newer on your board.")
         }
         lines += Self.listed(replaced.map { $0.isNewer ? "\($0.text) (newer on your board)" : $0.text })
-        if added > 0 { lines.append("Adds \(Self.count(added, "item")) to projects already on the board.") }
+        if !additions.isEmpty { lines.append("Adds \(additions.joined(separator: ", ")) to projects already on the board.") }
+        if raisedNumbers > 0 {
+            lines.append("Raises the next item number in \(Self.count(raisedNumbers, "project")).")
+        }
         if !dropped.isEmpty {
             lines.append("Leaves out \(Self.count(dropped.count, "item")) the file can't keep:")
             lines += Self.listed(dropped.map(\.text))
@@ -83,9 +116,10 @@ public struct ImportPreview: Sendable {
         return lines.joined(separator: "\n")
     }
 
-    /// Throws when `board` has more for the file to replace than was shown, or something shown has changed since.
-    func check(_ board: Library) throws {
-        guard shown.covers(Replaced(by: incoming, on: board)) else { throw Changed() }
+    /// Throws when importing `data` would replace more on `board` than was shown, or something shown has changed since.
+    /// It reads the bytes being imported, so an answer about another file lets nothing through.
+    func check(_ board: Library, importing data: Data) throws {
+        guard shown.covers(Replaced(by: try Library(data: data), on: board)) else { throw Changed() }
     }
 
     private static func count(_ count: Int, _ thing: String) -> String { "\(count) \(thing)\(count == 1 ? "" : "s")" }
@@ -115,8 +149,29 @@ public struct ImportPreview: Sendable {
         var lanes: [String: Lane] = [:]
         var tags: [String: Tag] = [:]
         var modules: [String: Module] = [:]
+        var pins: [String: Pin] = [:]
+        /// These three are kept as written, and `merge` takes every one of an id together.
+        var cycles: [String: [JSONValue]] = [:]
+        var links: [String: [JSONValue]] = [:]
+        var outsideLinks: [String: [JSONValue]] = [:]
+        /// The board's number for each project whose number the file would raise.
+        var retiredNumbers: [String: Int] = [:]
 
-        init(by incoming: Library, on board: Library) {
+        init(by file: Library, on board: Library) {
+            let incoming = file.limitedToWhatItHolds
+            for (project, number) in incoming.retiredNumbers where board.project(project) != nil {
+                let mine = board.retiredNumbers[project] ?? 0
+                if number > mine { retiredNumbers[project] = mine }
+            }
+            func records(_ mine: [JSONValue], _ theirs: [JSONValue]) -> [String: [JSONValue]] {
+                func id(_ record: JSONValue) -> String { record["id"] ?? "" }
+                let ids = Set(theirs.map(id))
+                return Dictionary(grouping: mine.filter { ids.contains(id($0)) }, by: id)
+            }
+            pins = matching(board.pins, incoming.pins)
+            cycles = records(board.cycles, incoming.cycles)
+            links = records(board.links, incoming.links)
+            outsideLinks = records(board.outsideLinks, incoming.outsideLinks)
             func matching<T: Identifiable>(_ mine: [T], _ theirs: [T]) -> [String: T] where T.ID == String {
                 let ids = Set(theirs.map(\.id))
                 return Dictionary(mine.filter { ids.contains($0.id) }.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -129,7 +184,10 @@ public struct ImportPreview: Sendable {
             items = matching(board.items, incoming.items).mapValues { Item(item: $0, history: history[$0.id] ?? []) }
         }
 
-        var isEmpty: Bool { items.isEmpty && projects.isEmpty && lanes.isEmpty && tags.isEmpty && modules.isEmpty }
+        var isEmpty: Bool {
+            items.isEmpty && projects.isEmpty && lanes.isEmpty && tags.isEmpty && modules.isEmpty
+                && pins.isEmpty && cycles.isEmpty && links.isEmpty && outsideLinks.isEmpty && retiredNumbers.isEmpty
+        }
 
         /// Whether everything in `now` is here, unchanged.
         func covers(_ now: Replaced) -> Bool {
@@ -138,6 +196,11 @@ public struct ImportPreview: Sendable {
                 && now.lanes.allSatisfy { lanes[$0.key] == $0.value }
                 && now.tags.allSatisfy { tags[$0.key] == $0.value }
                 && now.modules.allSatisfy { modules[$0.key] == $0.value }
+                && now.pins.allSatisfy { pins[$0.key] == $0.value }
+                && now.cycles.allSatisfy { cycles[$0.key] == $0.value }
+                && now.links.allSatisfy { links[$0.key] == $0.value }
+                && now.outsideLinks.allSatisfy { outsideLinks[$0.key] == $0.value }
+                && now.retiredNumbers.allSatisfy { retiredNumbers[$0.key] == $0.value }
         }
     }
 }

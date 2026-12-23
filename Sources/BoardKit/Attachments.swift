@@ -182,11 +182,11 @@ extension Store {
     /// would be taken for what is left of a lost one. `shown` is what the user was asked about: if the board has changed
     /// since, the change throws `ImportPreview.Changed` before anything is written.
     public func importing(
-        _ data: Data, shown: ImportPreview? = nil, save: (_ change: (inout Library) throws -> Void) -> Bool
+        _ data: Data, shown: ImportPreview, save: (_ change: (inout Library) throws -> Void) -> Bool
     ) -> Library? {
         var incoming = Library(), made: [URL] = []
         let isSaved = save { library in
-            try shown?.check(library)
+            try shown.check(library, importing: data)
             incoming = try read(export: data, made: &made)
             library.merge(incoming)
         }

@@ -27,7 +27,11 @@ private struct NestedDesk {
     /// As the app imports: the file is read, images and all, inside the edit. Throws what the edit threw.
     func importing(_ export: Data, known: Store.Snapshot = Store.Snapshot()) throws {
         var refusal: (any Error)?
-        _ = store.importing(export) { change in
+        // A file or board that can't be read gets the preview of an empty file; the import itself still refuses it.
+        let board = (try? store.load().library) ?? Library()
+        let shown = try (try? ImportPreview(data: export, board: board))
+            ?? ImportPreview(data: Library().data(), board: board)
+        _ = store.importing(export, shown: shown) { change in
             do {
                 try store.edit(known: known, change)
             } catch {

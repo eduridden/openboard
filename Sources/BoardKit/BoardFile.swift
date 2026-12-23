@@ -147,9 +147,27 @@ extension Library {
         return try encoder.encode(file)
     }
 
+    /// What `merge` takes from a file: history, links and item pins only about items the file itself holds, and cycles
+    /// and retired numbers only of projects it holds, so that it can't write them onto what it doesn't bring.
+    var limitedToWhatItHolds: Library {
+        let held = Set(items.map(\.id)), heldProjects = Set(projects.map(\.id))
+        var result = self
+        result.history.removeAll { !held.contains($0.itemID) }
+        result.links.removeAll {
+            !held.contains($0["source_item"] ?? "") || !($0["target_item"].map(held.contains) ?? true)
+        }
+        result.outsideLinks.removeAll { !held.contains($0["task_id"] ?? "") }
+        result.pins.removeAll { $0.kind == "task" && !held.contains($0.itemID) }
+        result.cycles.removeAll { !heldProjects.contains($0["project_id"] ?? "") }
+        result.retiredNumbers = retiredNumbers.filter { heldProjects.contains($0.key) }
+        return result
+    }
+
     /// Adds another library's content. Things with the same id are replaced by the incoming ones. Board history is only
-    /// taken for projects that weren't here yet, so a file can't plant or rewrite a record of one that was.
-    public mutating func merge(_ other: Library) {
+    /// taken for projects that weren't here yet, so a file can't plant or rewrite a record of one that was. The same
+    /// goes for what it says about items it doesn't hold.
+    public mutating func merge(_ file: Library) {
+        let other = file.limitedToWhatItHolds
         func join<T>(_ mine: [T], _ theirs: [T], _ id: (T) -> String) -> [T] {
             let incoming = Set(theirs.map(id))
             return mine.filter { !incoming.contains(id($0)) } + theirs

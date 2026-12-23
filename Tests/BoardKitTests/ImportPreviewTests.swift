@@ -146,6 +146,134 @@ private func rewriting(_ data: Data, _ change: (inout [[String: Any]]) -> Void) 
     }
 }
 
+/// A board item with history, a pin and the lists only a file fills in, and a file of new things that reaches for them.
+private struct Reach {
+    var board: Library
+    var file: Library
+    let itemID: String
+
+    init() throws {
+        let (made, project, ids) = try makeBoard()
+        itemID = ids[0]
+        board = made
+        board.togglePin(itemID)
+        board.cycles = [["id": "cycle", "project_id": .string(project)]]
+        board.links = [["id": "link", "source_item": .string(itemID), "kind": "blocks"]]
+        board.outsideLinks = [["id": "outside", "task_id": .string(itemID)]]
+
+        let (other, otherProject, otherIDs) = try makeBoard(["New"])
+        file = other
+        file.history.append(Change(itemID: itemID, field: "title", old: "planted", new: "planted", actor: "you"))
+        file.links = [["id": "planted", "source_item": .string(itemID), "kind": "blocks"]]
+        file.outsideLinks = [["id": "planted", "task_id": .string(itemID)]]
+        file.pins = [Pin(id: board.pins[0].id, projectID: otherProject, kind: "task", itemID: otherIDs[0], sortOrder: 0),
+                     Pin(id: newID(), projectID: otherProject, kind: "task", itemID: itemID, sortOrder: 1)]
+    }
+}
+
+@Suite struct WhatAFileOfNewThingsCanStillReach {
+    @Test func itsRecordsAboutAnItemItDoesNotHoldAreNotTaken() throws {
+        let reach = try Reach()
+        var after = reach.board
+        after.merge(reach.file)
+
+        #expect(after.history(of: reach.itemID) == reach.board.history(of: reach.itemID))
+        #expect(after.links == reach.board.links)
+        #expect(after.outsideLinks == reach.board.outsideLinks)
+        #expect(after.pins.map(\.itemID) == [reach.file.items[0].id])
+    }
+
+    /// `merge` takes these three by id whatever `data()` would write, so the raw file is what is tested.
+    @Test func aPinWithTheIdOfOneOnTheBoardIsAskedAbout() throws {
+        let reach = try Reach()
+        var file = try makeBoard(["New"]).0
+        file.pins = [Pin(id: reach.board.pins[0].id, projectID: file.projects[0].id, kind: "task",
+                         itemID: file.items[0].id, sortOrder: 0)]
+        let preview = try ImportPreview(data: file.data(version: BoardFile.exported), board: reach.board)
+        #expect(preview.needsConfirmation)
+        #expect(preview.message.hasPrefix("Replaces 1 pin."))
+    }
+
+    @Test(arguments: ["cycles", "links", "outside_links"]) func soIsARecordWithTheIdOfOneOnTheBoard(_ list: String) throws {
+        let reach = try Reach()
+        let other = try makeBoard(["New"])
+        let project = other.0.projects[0].id, item = other.0.items[0].id
+        var json = try #require(try JSONSerialization.jsonObject(with: file(other.0)) as? [String: Any])
+        let id = ["cycles": "cycle", "links": "link", "outside_links": "outside"][list]!
+        json[list] = [["id": id, "project_id": project, "source_item": item, "task_id": item, "kind": "blocks"]]
+        let preview = try ImportPreview(data: JSONSerialization.data(withJSONObject: json), board: reach.board)
+        #expect(preview.needsConfirmation)
+        #expect(preview.message.hasPrefix("Replaces 1 \(list == "cycles" ? "cycle" : "link")."))
+    }
+
+    @Test func cyclesAndRetiredNumbersOfAProjectItDoesNotHoldAreNotTaken() throws {
+        var (board, project, items) = try makeBoard()
+        board.retiredNumbers = [project: 7]
+        var file = try makeBoard(["New"]).0
+        file.retiredNumbers = [project: 900_000_000]
+        file.cycles = [["id": "planted", "project_id": .string(project)]]
+        file.links = [["id": "planted", "source_item": .string(file.items[0].id), "target_item": .string(items[0]),
+                       "kind": "blocks"]]
+        var after = board
+        after.merge(file)
+
+        #expect(after.retiredNumbers == [project: 7])
+        #expect(after.cycles.isEmpty)
+        #expect(after.links.isEmpty)
+    }
+
+    /// The raw file of a new board, with the retired numbers of a project on ours written in.
+    @Test func aCraftedFileCannotChangeRetiredNumbersWithoutAsking() throws {
+        var (board, project, _) = try makeBoard()
+        board.retiredNumbers = [project: 7]
+        var json = try #require(try JSONSerialization.jsonObject(with: file(makeBoard(["New"]).0)) as? [String: Any])
+        json["retired_numbers"] = [project: 900]
+        let crafted = try JSONSerialization.data(withJSONObject: json)
+
+        // It asks nothing, so it must change nothing of ours.
+        #expect(try !ImportPreview(data: crafted, board: board).needsConfirmation)
+        var after = board
+        after.merge(try Library(data: crafted))
+        #expect(after.retiredNumbers == [project: 7])
+
+        // With the project in the file it may raise the number, and says so.
+        var ours = board
+        ours.retiredNumbers = [project: 900]
+        let preview = try ImportPreview(data: file(ours), board: board)
+        #expect(preview.needsConfirmation)
+        #expect(preview.message.contains("Raises the next item number in 1 project."))
+    }
+
+    @Test func aRetiredNumberRaisedSinceTheQuestionIsNotTakenForShown() throws {
+        var (board, project, _) = try makeBoard()
+        var ours = board
+        ours.retiredNumbers = [project: 900]
+        let data = try file(ours)
+        let preview = try ImportPreview(data: data, board: board)
+        board.retiredNumbers = [project: 3]
+        #expect(throws: ImportPreview.Changed.self) { try preview.check(board, importing: data) }
+    }
+
+    @Test func whatIsAddedToAProjectOnTheBoardIsCounted() throws {
+        let (board, project, _) = try makeBoard([])
+        var incoming = board
+        try incoming.addTag(to: project, name: "ui", color: "red")
+        try incoming.addModule(to: project, name: "Launch")
+        try incoming.addLane(to: project, name: "Review")
+        let message = try ImportPreview(data: file(incoming), board: board).message
+        #expect(message.contains("Adds 1 lane, 1 label, 1 module to projects already on the board."))
+    }
+
+    /// A check made from another file, or from none, lets nothing through.
+    @Test func theAnswerCountsOnlyForTheFileThatIsImported() throws {
+        let desk = try Desk()
+        defer { desk.remove() }
+        let harmless = try ImportPreview(data: Library().data(), board: Library())
+        let data = try desk.export()
+        #expect(throws: ImportPreview.Changed.self) { _ = try desk.importing(data, shown: harmless) }
+    }
+}
+
 /// One item on a saved board, and a file that holds an older copy of it.
 private struct Desk {
     let store: Store
