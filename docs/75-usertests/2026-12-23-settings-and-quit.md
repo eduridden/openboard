@@ -51,7 +51,7 @@ The inspector saves by itself one second after typing stops. A step that says "w
 ### A name not yet submitted is saved on quit
 
 7. Open Project Settings for "Learning Japanese" again. Add ` one` to the end of the name. Do not press Return. Press ⌘Q at once.
-   **Expect:** the app quits. If ⌘Q does not quit, the test has **failed** (AC-10 and AC-21): record FAIL in the result. Do not click "Done" to get round it, because "Done" saves the name and hides the fault. To go on, run `kill %1` in the terminal (`jobs` shows the number if it is not 1), skip step 8's check, and read "Learning Japanese" for "Learning Japanese one" from step 9.
+   **Expect:** the app quits. If ⌘Q does not quit, the test has **failed** (AC-10 and AC-21): record FAIL in the result. Do not click "Done" to get round it, because "Done" saves the name and hides the fault. To go on, run `kill %1` in the terminal (`jobs` shows the number if it is not 1), still run `open_app` in step 8 but skip its check, and read "Learning Japanese" for "Learning Japanese one" from step 9.
 8. Run `open_app`.
    **Expect:** the project is called "Learning Japanese one".
 

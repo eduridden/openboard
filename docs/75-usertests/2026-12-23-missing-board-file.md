@@ -25,7 +25,7 @@ Run every command below in the same Terminal window. Keep `OPENBOARD_DATA` in ev
    **Expect:** within a few seconds the app shows "Can't Open Your Data".
 3. Read the text on the screen.
    **Expect:** it says OpenBoard can't find its board file, how to put a backup back and how to start afresh.
-4. Press ⌘N, then run `ls "$data"`.
+4. Click the OpenBoard window, press ⌘N, then run `ls "$data"`.
    **Expect:** no new item sheet opens, and there is no `Library.json`.
 
 ## An agent on the missing board

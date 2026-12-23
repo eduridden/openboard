@@ -47,9 +47,9 @@ struct AppCommands: Commands {
     @FocusedValue(\.agentChangesInFront) private var agentChangesInFront
 
     /// Every command here acts on the main window or its selection, so from Settings, Agent Changes or any other
-    /// window it does nothing.
+    /// window it does nothing. Nor while the data can't be read: the window then shows that in place of the board.
     private func onMainWindow(_ action: () -> Void) {
-        guard MainWindow.isInFront else { return }
+        guard model.loadFailure == nil, MainWindow.isInFront else { return }
         action()
     }
 
