@@ -18,6 +18,6 @@ Manual test scripts, one per feature. A person follows the steps by hand on the 
 | [2026-12-23-settings-and-quit.md](2026-12-23-settings-and-quit.md) | Project Settings and quitting keep what an agent saved (not yet run) |
 | [2026-12-23-settings-tabs.md](2026-12-23-settings-tabs.md) | The Lanes, Labels and Modules tabs keep what an agent saved (not yet run) |
 | [2026-12-23-custom-icons.md](2026-12-23-custom-icons.md) | Your own project icons from a private folder (not yet run) |
-| [2026-12-23-import-confirm.md](2026-12-23-import-confirm.md) | An import asks before it writes, and cancel changes nothing (not yet run) |
-| [2026-12-23-archived-and-blank-names.md](2026-12-23-archived-and-blank-names.md) | Archived items refuse link and image changes; board names are quoted; blank names (not yet run) |
-| [2026-12-23-agent-changes-1000.md](2026-12-23-agent-changes-1000.md) | The Agent Changes window on 1,000 records (not yet run) |
+| [2026-12-23-import-confirm.md](2026-12-23-import-confirm.md) | An import asks before it writes, and cancel changes nothing (reported passed by Julian, 2026-12-23; result table blank) |
+| [2026-12-23-archived-and-blank-names.md](2026-12-23-archived-and-blank-names.md) | Archived items refuse link and image changes; board names are quoted; blank names (reported passed by Julian, 2026-12-23; result table blank) |
+| [2026-12-23-agent-changes-1000.md](2026-12-23-agent-changes-1000.md) | The Agent Changes window on 1,000 records (reported passed by Julian, 2026-12-23; result table blank) |

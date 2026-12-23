@@ -1,6 +1,6 @@
 # Make it solid, wave 4: import, refusals, names, history window
 
-2026-12-23 · Status: built on `fix/solid-wave-4`, not yet merged to main (his go was "Start fixes for: OBD-5, 28, 21, 35, 31 and the no-number parts of OBD-23", 2026-12-23) · Follows the [wave 3 brief](2026-12-23-solid-wave-3-brief.md) and the [codebase scan](../10-research/2026-12-22-codebase-scan.md)
+2026-12-23 · Status: merged to main (42c8ef7), testing reported passed by Julian (2026-12-23) (his go was "Start fixes for: OBD-5, 28, 21, 35, 31 and the no-number parts of OBD-23", 2026-12-23) · Follows the [wave 3 brief](2026-12-23-solid-wave-3-brief.md) and the [codebase scan](../10-research/2026-12-22-codebase-scan.md)
 
 ## Outcome and why
 
@@ -106,7 +106,7 @@ PROPOSAL (julian): wave 5 candidates seen here and not built: names in imported 
 
 ## As built (docs engineer, 2026-12-23)
 
-The code is on `fix/solid-wave-4`, not yet merged to main. Tests were written for each acceptance criterion (see `Tests/BoardKitTests` and `Tests/AgentTests`). No hand script has been run: [import-confirm](../75-usertests/2026-12-23-import-confirm.md), [archived and blank names](../75-usertests/2026-12-23-archived-and-blank-names.md) and [agent changes at 1,000](../75-usertests/2026-12-23-agent-changes-1000.md) are all unrun. The 1,000-record timing (AC-12, AC-15) has not been judged by eye.
+The code is merged to main (42c8ef7). Julian reported testing passed (2026-12-23); the result tables are not filled in. The rest of this section is as it stood before that. Tests were written for each acceptance criterion (see `Tests/BoardKitTests` and `Tests/AgentTests`). No hand script has been run: [import-confirm](../75-usertests/2026-12-23-import-confirm.md), [archived and blank names](../75-usertests/2026-12-23-archived-and-blank-names.md) and [agent changes at 1,000](../75-usertests/2026-12-23-agent-changes-1000.md) are all unrun. The 1,000-record timing (AC-12, AC-15) has not been judged by eye.
 
 **Residual, not fixed:**
 

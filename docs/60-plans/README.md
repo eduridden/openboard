@@ -19,6 +19,6 @@ Date · Status: proposed | accepted <date> | shipped <commit> | superseded by <f
 |---|---|---|
 | 2026-12-22 | [Make it solid: clear the backlog in waves](2026-12-22-make-it-solid.md) | accepted 2026-12-22; wave 1 merged (69883c3), hand checks reported done; wave 2 merged (ee9547d), testing reported passed and app rebuilt 2026-12-23; wave 3, the bug wave, merged (d75c3e1) |
 | 2026-12-23 | [Make it solid, wave 3: the backlog bugs](2026-12-23-solid-wave-3-brief.md) | approved by Julian (2026-12-23); merged (d75c3e1); hand scripts not run (Julian, 2026-12-23) |
-| 2026-12-23 | [Make it solid, wave 4: import, refusals, names, history window](2026-12-23-solid-wave-4-brief.md) | Julian asked for the items (2026-12-23); built on `fix/solid-wave-4`, not yet merged to main; hand scripts not run |
+| 2026-12-23 | [Make it solid, wave 4: import, refusals, names, history window](2026-12-23-solid-wave-4-brief.md) | Julian asked for the items (2026-12-23); merged (42c8ef7); testing reported passed by Julian (2026-12-23) |
 | 2026-12-22 | [Make it solid, wave 1: scope brief](2026-12-22-solid-wave-1-brief.md) | proposed; built, merged (69883c3); hand checks reported done by Julian (2026-12-22), result tables blank; app rebuilt 2026-12-23 |
 | 2026-12-22 | [Make it solid, wave 2: scope brief](2026-12-22-solid-wave-2-brief.md) | proposed; built, merged (ee9547d); testing reported passed by Julian (2026-12-23) |
