@@ -73,7 +73,7 @@ These are must-haves. Where one differs from the text above, it wins.
 - **A, the dialog** also counts replaced projects, lanes, labels and modules, and items added to projects already on the board. Cancel is the default button. Names are shown as plain text (`Text(verbatim:)`).
 - **A, clean-up.** Keep the one-day grace and the stop on an unreadable backup. A test runs the clean-up and `Store.edit` at the same time and both finish.
 - **B.** The "Projects:/Lanes:/…" lists are capped at 20 names, then "and N more". A link title that tries to close its quote and add a command comes back as one quoted value.
-- **OBD-37 was built in this wave** (item history planted by an import file): without it the import warning could be bypassed, because a file could bring records about items it did not hold. An import now takes history, links and pins only for items the file holds, and cycles and retired numbers only for projects it holds. Julian has not yet confirmed this.
+- **OBD-37 was built in this wave** (item history planted by an import file): without it the import warning could be bypassed, because a file could bring records about items it did not hold. An import now takes history, links and pins only for items the file holds, and cycles and retired numbers only for projects it holds. Julian confirmed it stays (2026-12-23).
 - **After review (lead):** a file time later than now is treated as newer. A file that dates its copy in the future could otherwise hide that the board's copy is newer. Fixed in f14ed9e.
 
 ## File ownership and waves

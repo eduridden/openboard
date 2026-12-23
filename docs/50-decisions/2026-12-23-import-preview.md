@@ -2,7 +2,7 @@
 
 2026-12-23 · Status: accepted in part — Julian's go was to start the fixes in the [wave 4 scope brief](../60-plans/2026-12-23-solid-wave-4-brief.md). OBD-5, OBD-28, OBD-37 and the no-number part of OBD-23
 
-Julian was not asked about these choices. The build took them:
+OBD-37 (the limit on what a file may bring) was added during the build, and Julian confirmed it stays (2026-12-23). Julian was not asked about these choices. The build took them:
 
 - the dialog is shown when the file replaces or drops anything (the brief's default for its question 2);
 - "newer" is judged as below (question 4);
