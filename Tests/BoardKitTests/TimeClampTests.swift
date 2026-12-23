@@ -81,6 +81,36 @@ private let extremes: [(Int64, Int64)] = [(.min, 0), (-1, 0), (.max, last), (las
         #expect(library.item(id)?.title == "Two" && library.item(id)?.notes == "Notes")
     }
 
+    @Test(arguments: [(Int64.min, Int64(0)), (Int64.max, last)])
+    func putBackWorksOnARecordWithAnExtremeCompletionTime(time: Int64, kept: Int64) throws {
+        var library = Library()
+        let project = try library.addProject(name: "Site")
+        let shipped = try library.addLane(to: project.id, name: "Shipped", status: .done)
+        let id = try library.add(WorkItem(projectID: project.id, laneID: shipped.id, title: "One")).id
+        // Removing one of two Done lanes moves the item and keeps its completion time.
+        try library.acting(as: "claude-code") { try $0.deleteLane(shipped.id) }
+
+        library.items[0].completedAt = time
+        guard case .lanes(let old, let new, var changes) = library.boardHistory[0].content else {
+            Issue.record("Not a lanes record.")
+            return
+        }
+        changes[0].before.completedAt = time
+        changes[0].after.completedAt = time
+        library.boardHistory[0].content = .lanes(old: old, new: new, items: changes)
+
+        var loaded = try Library(data: library.data())
+        #expect(loaded.item(id)?.completedAt == kept)
+        let start = now()
+        try loaded.putBack(loaded.boardHistory[0])
+
+        // Back in its old lane, so it was still seen as the change left it. A time to come becomes now.
+        let item = try #require(loaded.item(id))
+        #expect(item.laneID == shipped.id && item.status == .done)
+        let completed = try #require(item.completedAt)
+        if kept == 0 { #expect(completed == 0) } else { #expect((start...now()).contains(completed)) }
+    }
+
     @Test func aTimeThatIsNotThereStaysThatWay() throws {
         var library = Library()
         let project = try library.addProject(name: "Site")

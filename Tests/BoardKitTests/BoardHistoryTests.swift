@@ -393,7 +393,17 @@ private func spoil(_ value: JSONValue, _ path: ArraySlice<String>, _ new: JSONVa
             }
         }
         let loaded = try Library(data: library.data())
-        #expect(loaded == library)
+        // Loading brings a time out of range to the nearer end of it.
+        let bound: Int64 = date < 0 ? 0 : 253_402_000_000_000
+        var expected = library
+        for index in expected.boardHistory.indices {
+            expected.boardHistory[index].at = bound
+            if case .lanes(let old, let new, var items) = expected.boardHistory[index].content {
+                items[0].before.completedAt = bound
+                expected.boardHistory[index].content = .lanes(old: old, new: new, items: items)
+            }
+        }
+        #expect(loaded == expected)
         _ = try loaded.data()
     }
 
