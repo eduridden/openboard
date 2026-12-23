@@ -10,7 +10,7 @@ A study of Apple's ways to keep OpenBoard's data the same on a person's devices 
 
 ## Where OpenBoard is today
 
-- macOS only (`Package.swift`). There is no iOS app.
+- macOS only (`Package.swift`). There is no iOS app. Sync between two Macs needs no new app; iPhone or iPad needs an iOS app first.
 - One file, `Library.json`, saved only through `Store.edit`, which holds a lock on one Mac.
 - Two programs write it: the app and the `openboard-mcp` server.
 - `./build.sh` signs ad hoc, with no developer identity, and uses no Xcode.
@@ -63,8 +63,9 @@ Apple lists them in [Deciding whether CloudKit is right for your app](https://de
 ## Signing and accounts
 
 - CloudKit, iCloud Documents, key-value storage and push are available to a paid Apple Developer Program member and to Developer ID signing, per [Supported capabilities (macOS)](https://developer.apple.com/help/account/reference/supported-capabilities-macos). A free account has none of them. The key-value store page says App Store distribution only, which disagrees; it does not matter if that option is dropped.
-- The app needs an App ID, an iCloud container and a provisioning profile ([TN3125](https://developer.apple.com/documentation/technotes/tn3125-inside-code-signing-provisioning-profiles)).
-- An iOS app needs Xcode to build.
+- The app needs an App ID and an iCloud container ([Configuring iCloud services](https://developer.apple.com/documentation/xcode/configuring-icloud-services)).
+- A Mac app with restricted entitlements needs a provisioning profile, embedded at `Contents/embedded.provisionprofile` ([TN3125](https://developer.apple.com/documentation/technotes/tn3125-inside-code-signing-provisioning-profiles)). Taking the iCloud entitlements to be restricted is our reading; the signing test below proves it.
+- To be proven: that an iOS app cannot be built without Xcode. Apple's pages above assume Xcode.
 - To be proven: that `./build.sh` can embed the profile and sign with the entitlements without Xcode. Prove it with a throwaway app that saves one record.
 
 ## Proposal
