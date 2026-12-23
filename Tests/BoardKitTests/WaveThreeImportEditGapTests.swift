@@ -79,12 +79,35 @@ private func export(pictureID: String = newID()) throws -> Data {
         #expect(try desk.store.load().library.items.map(\.images) == [[]])
     }
 
-    @Test(arguments: ["{ not json", #"{"version": 14, "projects": 3}"#, ""]) func aFileThatIsNoExportWritesNothing(text: String) throws {
+    /// An id that is no UUID is not kept even when a file by that name is already among the images.
+    @Test func anImageIdThatIsNotAUUIDIsNotTakenFromAFileThatIsThere() throws {
+        let desk = try NestedDesk()
+        defer { desk.remove() }
+        try desk.store.edit { _ = try $0.addProject(name: "Mine") }
+        try FileManager.default.createDirectory(at: desk.store.images, withIntermediateDirectories: true)
+        try pixel.write(to: desk.store.images.appending(path: "planted.png"))
+        try desk.importing(export(pictureID: "planted"))
+        #expect(try desk.store.load().library.items.map(\.images) == [[]])
+    }
+
+    /// The app words the "couldn't be read" message from this type of error.
+    @Test(arguments: ["{ not json", ""]) func aFileThatCannotBeReadWritesNothing(text: String) throws {
         let desk = try NestedDesk()
         defer { desk.remove() }
         try desk.store.edit { _ = try $0.addProject(name: "Mine") }
         let before = try desk.tree()
-        #expect(throws: (any Error).self) { try desk.importing(Data(text.utf8)) }
+        #expect(throws: DecodingError.self) { try desk.importing(Data(text.utf8)) }
+        #expect(try desk.tree() == before)
+    }
+
+    /// Readable, but not the shape of an export: it has a message of its own.
+    @Test func aFileThatIsNoExportWritesNothing() throws {
+        let desk = try NestedDesk()
+        defer { desk.remove() }
+        try desk.store.edit { _ = try $0.addProject(name: "Mine") }
+        let before = try desk.tree()
+        let error = #expect(throws: BoardError.self) { try desk.importing(Data(#"{"version": 14, "projects": 3}"#.utf8)) }
+        #expect(error?.message == "This isn't an OpenBoard file.")
         #expect(try desk.tree() == before)
     }
 

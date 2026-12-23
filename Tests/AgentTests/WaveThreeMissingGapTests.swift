@@ -21,6 +21,15 @@ struct OnceSavedBoard {
 
     func remove() { try? FileManager.default.removeItem(at: home) }
 
+    /// Every file and folder of the board, with what each file holds.
+    func tree() throws -> [String: Data] {
+        var found: [String: Data] = [:]
+        for name in try FileManager.default.subpathsOfDirectory(atPath: store.folder.path) {
+            found[name] = (try? Data(contentsOf: store.folder.appending(path: name))) ?? Data()
+        }
+        return found
+    }
+
     func call(_ tools: inout Tools, _ name: String, _ arguments: JSONValue) throws {
         let tool = try #require(Tools.all.first { $0.name == name })
         _ = try tools.call(tool, arguments)
@@ -49,16 +58,23 @@ struct OnceSavedBoard {
         // The first write of a day makes a backup, which would be a trace of its own.
         try? FileManager.default.removeItem(at: board.store.backups)
         try FileManager.default.removeItem(at: board.store.file)
+        let picture = board.home.appending(path: "shot.png")
+        try Data([0x89, 0x50, 0x4E, 0x47]).write(to: picture)
+        let before = try board.tree()
 
         for _ in 1...2 {
-            for (tool, arguments): (String, JSONValue) in [("list_projects", [:]), ("create_project", ["name": "Fresh"])] {
+            // `attach_image` is the one tool that writes a file outside the edit.
+            for (tool, arguments): (String, JSONValue) in [
+                ("list_projects", [:]), ("create_project", ["name": "Fresh"]),
+                ("attach_image", ["id": "GAP-1", "path": .string(picture.path)]),
+            ] {
                 let error = try #require(board.refusal(&agent, tool, arguments), "\(tool) went through")
                 #expect(error.kind == .missingFile)
                 #expect(error.message.contains("~/data/Library.json"), "\(error.message)")
                 #expect(!error.message.contains(board.home.path), "\(error.message)")
             }
         }
-        #expect(!FileManager.default.fileExists(atPath: board.store.file.path))
+        #expect(try board.tree() == before)
 
         try bytes.write(to: board.store.file)
         #expect(board.refusal(&agent, "list_projects", [:]) == nil)

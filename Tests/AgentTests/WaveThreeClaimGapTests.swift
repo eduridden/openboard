@@ -184,8 +184,10 @@ private struct GapBoard {
         let secondClaim = try board.item.agentSession
         #expect(secondClaim != firstClaim)
 
+        #expect(try board.item.status == .todo)
         try board.userPutsBack()
 
+        #expect(try board.item.status == .doing)
         #expect(try board.item.agentSession == secondClaim)
         #expect(board.refused(&first, "release_item", ["id": "GAP-1"]))
         #expect(board.refused(&first, "claim_item", ["id": "GAP-1"]))
