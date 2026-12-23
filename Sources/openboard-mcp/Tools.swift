@@ -29,7 +29,14 @@ struct Tools {
                 || !(properties.generalCategory == .control || properties.generalCategory == .format
                     || properties.isDefaultIgnorableCodePoint)
         }
-        let clean = visible.split(whereSeparator: \.properties.isWhitespace).map { String($0) }.joined(separator: " ")
+        // What draws blank parts words as a space does, or it could push the rest of a name out of view. No property
+        // says that a character draws blank, so these are listed: U+FFFC, the braille blank, and two categories.
+        let words = visible.split { scalar in
+            let properties = scalar.properties
+            return properties.isWhitespace || scalar == "\u{FFFC}" || scalar == "\u{2800}"
+                || properties.generalCategory == .privateUse || properties.generalCategory == .unassigned
+        }
+        let clean = words.map { String($0) }.joined(separator: " ")
         // The same rule as for a record, so a claim and the history never name the agent differently.
         if let name = Library.usableName(clean) { agent = name }
     }
@@ -205,7 +212,10 @@ struct Tools {
                     if let name = try draft.text("lane") { item.laneID = try library.lane(named: name, in: project).id }
                     try fill(&item, from: draft, in: library)
                     let id = try library.add(item, at: draft.flag("top") ? .top : .bottom).id
-                    for link in try draft.links("links") { try library.add(link, to: id) }
+                    for link in try draft.links("links") {
+                        try library.refuseSecondLink(to: link.url, on: id)
+                        try library.add(link, to: id)
+                    }
                     return id
                 }
             }
@@ -225,9 +235,7 @@ struct Tools {
             let (id, library) = try tools.write { library in
                 var item = try library.item(named: arguments.required("id"))
                 guard let project = library.project(item.projectID) else { throw BoardError("That project is gone.") }
-                guard item.archivedAt == nil else {
-                    throw BoardError("\(library.reference(item)) is archived. Bring it back with restore_item first.")
-                }
+                if let refusal = archivedRefusal(for: item, in: library) { throw refusal }
                 if let title = try arguments.text("title") { item.title = title }
                 try fill(&item, from: arguments, in: library)
                 if let more = try arguments.text("append_notes")?.trimmed, !more.isEmpty {
@@ -242,7 +250,10 @@ struct Tools {
                     item.tagIDs.removeAll { $0 == id }
                 }
                 try library.update(item)
-                for link in try arguments.links("add_links") { try library.add(link, to: item.id) }
+                for link in try arguments.links("add_links") {
+                    try library.refuseSecondLink(to: link.url, on: item.id)
+                    try library.add(link, to: item.id)
+                }
                 if let name = try arguments.text("lane") {
                     let lane = try library.lane(named: name, in: project, preferring: item.laneID)
                     if lane.id != item.laneID { library.moveToTop(item.id, ofLane: lane.id) }
@@ -261,9 +272,11 @@ struct Tools {
              ]) { tools, arguments in
             let (id, library) = try tools.write { library in
                 let item = try library.item(named: arguments.required("id"))
+                if let refusal = archivedRefusal(for: item, in: library) { throw refusal }
                 var link = try library.link(named: arguments.required("link"), on: item)
                 if let address = try arguments.text("url") { link.url = try WebLink(address).url }
                 if let title = try arguments.text("title") { link.title = title.trimmed }
+                try library.refuseSecondLink(to: link.url, on: item.id, except: link.id)
                 try library.update(link, on: item.id)
                 return item.id
             }
@@ -277,7 +290,7 @@ struct Tools {
             let item = try library.item(named: arguments.required("id"))
             let picture = try library.picture(named: arguments.required("image"), on: item)
             guard let image = shown(tools.store.file(of: picture), as: picture.format) else {
-                throw BoardError("\(picture.name) can't be read.")
+                throw BoardError("\(quoted(picture.name)) can't be read.")
             }
             return [["type": "image", "data": .string(image.data.base64EncodedString()), "mimeType": .string(image.type)]]
         }),
@@ -291,15 +304,25 @@ struct Tools {
              ]) { tools, arguments in
             let file = URL(filePath: (try arguments.required("path") as NSString).expandingTildeInPath).resolvingSymlinksInPath()
             // Checked before anything is read or saved, so a refusal leaves nothing behind.
-            _ = try tools.read().item(named: arguments.required("id"))
+            let before = try tools.read()
+            if let refusal = archivedRefusal(for: try before.item(named: arguments.required("id")), in: before) { throw refusal }
             let found = try? FileManager.default.attributesOfItem(atPath: file.path)
             guard found?[.type] as? FileAttributeType == .typeRegular else { throw BoardError("There is no file at \(file.path).") }
             guard ((found?[.size] as? NSNumber)?.intValue ?? 0) <= Store.largestImage else { throw BoardError("That file is larger than 25 MB.") }
             let picture = try tools.store.save(image: Data(contentsOf: file), name: arguments.text("name") ?? file.lastPathComponent)
-            let (id, library) = try tools.write { library in
-                let item = try library.item(named: arguments.required("id"))
-                try library.add(picture, to: item.id)
-                return item.id
+            let id: String, library: Library
+            do {
+                (id, library) = try tools.write { library in
+                    let item = try library.item(named: arguments.required("id"))
+                    // Again, under the lock: it may have been archived since.
+                    if let refusal = archivedRefusal(for: item, in: library) { throw refusal }
+                    try library.add(picture, to: item.id)
+                    return item.id
+                }
+            } catch {
+                // Nothing was saved, so no item has the file.
+                try? FileManager.default.removeItem(at: tools.store.file(of: picture))
+                throw error
             }
             return describe(library.item(id)!, in: library, full: true)
         },
@@ -311,6 +334,7 @@ struct Tools {
              ]) { tools, arguments in
             let (id, library) = try tools.write { library in
                 var item = try library.item(named: arguments.required("id"))
+                if let refusal = archivedRefusal(for: item, in: library) { throw refusal }
                 let picture = try library.picture(named: arguments.required("image"), on: item)
                 let name = try arguments.required("name").trimmed
                 guard !name.isEmpty else { throw BoardError("Give the image a name.") }
@@ -337,6 +361,11 @@ struct Tools {
                     }
                     // A claim under the same name changes nothing, so the other one ends first. That records the takeover.
                     if item.agent == agent { library.release(item.id) }
+                }
+                // The library refuses these too, but with the reference as it is stored.
+                if item.archivedAt != nil { throw BoardError("\(quoted(library.reference(item))) is archived. Restore it first.") }
+                if item.status == .done {
+                    throw BoardError("\(quoted(library.reference(item))) is done. Move it to another lane first.")
                 }
                 try library.claim(item.id, by: agent)
                 return item.id
@@ -394,7 +423,12 @@ struct Tools {
              ]) { tools, arguments in
             let specs = try arguments.optionalList("lanes").map(parseLanes)
             let (id, library) = try tools.write { library in
-                let project = try library.addProject(name: arguments.required("name"), key: arguments.text("key") ?? "")
+                // The library refuses a taken key too, but with the other project's name as it is stored.
+                let key = try arguments.text("key")?.trimmed.uppercased() ?? ""
+                if !key.isEmpty, let other = library.projects.first(where: { $0.key == key }) {
+                    throw BoardError("\(quoted(other.name)) already uses the key \(key).")
+                }
+                let project = try library.addProject(name: arguments.required("name"), key: key)
                 if let specs { try applyLanes(specs, to: project, in: &library) }
                 return project.id
             }
@@ -466,8 +500,9 @@ struct Tools {
     }
 
     private static func claimRefusal(_ item: WorkItem, in library: Library, for agent: String, or advice: String) -> BoardError {
-        let who = item.agent == agent ? "Another \(agent) conversation, or an earlier one," : item.agent
-        return BoardError("\(who) has claimed \(library.reference(item)). \(advice)")
+        // Its own name is what the agent itself sent, so only another's is quoted.
+        let who = item.agent == agent ? "Another \(agent) conversation, or an earlier one," : quoted(item.agent)
+        return BoardError("\(who) has claimed \(quoted(library.reference(item))). \(advice)")
     }
 
     // MARK: Reading and writing
