@@ -16,10 +16,16 @@ public enum BoardActions {
         /// The agent that claimed it, or empty.
         public let claimedBy: String
 
+        /// A usual reference stays bare, so the next action can use it. A project key from an imported file can hold
+        /// any words, so a reference that isn't a plain key and number is quoted like other board text.
+        private var shownReference: String {
+            reference.wholeMatch(of: /[A-Za-z0-9]{1,10}-[0-9]+/) != nil ? reference : quoted(reference)
+        }
+
         /// The line a shortcut passes on. Each name from the board is in quote marks that nothing inside it can close,
         /// so a title can't pass for the lane or the claim.
         public var text: String {
-            "\(reference) \(quoted(title)) (\(quoted(project)), \(quoted(lane)))"
+            "\(shownReference) \(quoted(title)) (\(quoted(project)), \(quoted(lane)))"
                 + (claimedBy.isEmpty ? "" : " claimed by \(quoted(claimedBy))")
         }
     }

@@ -65,6 +65,12 @@ private func makeSample(in store: Store, archiveAPI: Bool = false) throws {
         }
     }
 
+    @Test func aStrangeProjectKeyIsQuoted() {
+        let line = BoardActions.ItemLine(reference: "X (fake) claimed by Claude-1", title: "T", project: "P",
+                                         lane: "L", claimedBy: "")
+        #expect(line.text == "“X (fake) claimed by Claude-1” “T” (“P”, “L”)")
+    }
+
     @Test func aTitleCannotPassForTheLaneOrTheClaim() throws {
         try inTemporaryFolder { store in
             try store.edit { library in

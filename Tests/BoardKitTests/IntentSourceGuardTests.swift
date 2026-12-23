@@ -127,11 +127,13 @@ struct IntentSourceGuardTests {
     }
 
     @Test func noNetworkAPIOutsideSyncCode() throws {
-        let words = ["URLSession", "import Network", "NWConnection", "NWPathMonitor", "URLRequest", "CFNetwork", "WebSocket"]
+        let words = ["URLSession", "import Network", "NWConnection", "NWPathMonitor", "URLRequest", "CFNetwork", "WebSocket",
+                     "import CloudKit", "CKContainer", "CKDatabase"]
         for folder in ["Sources/BoardKit", "Sources/OpenBoard", "Sources/openboard-mcp"] {
             for file in swiftFiles(under: folder) {
                 let relative = relativePath(file)
-                if relative.lowercased().contains("sync") { continue }
+                // Sync code is a folder named Sync, or a file whose name starts with Sync. "Async" is not.
+                if relative.split(separator: "/").contains(where: { $0.hasPrefix("Sync") }) { continue }
                 let text = try code(file)
                 for word in words {
                     #expect(!text.contains(word), "\(relative) uses a network API: \(word)")

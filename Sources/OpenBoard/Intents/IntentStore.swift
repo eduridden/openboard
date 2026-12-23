@@ -1,5 +1,11 @@
+import AppIntents
 import BoardKit
 import Foundation
+
+// A refusal thrown by an action is shown in its own words. Without this the system shows only a general failure.
+nonisolated extension BoardError: CustomLocalizedStringResourceConvertible {
+    public var localizedStringResource: LocalizedStringResource { "\(errorDescription ?? localizedDescription)" }
+}
 
 /// The one place an action reads the board's store. Every action asks here, so the sample app's safety check
 /// (rule S1) runs before anything is read, and a source guard can look for `Store.standard` in this file only.

@@ -78,5 +78,6 @@ The index. Every doc is listed here with one line; update this file in the same 
 - [2026-12-23-settings-and-quit.md](75-usertests/2026-12-23-settings-and-quit.md) — test script: Project Settings and quitting keep what an agent saved
 - [2026-12-23-settings-tabs.md](75-usertests/2026-12-23-settings-tabs.md) — test script: the Lanes, Labels and Modules tabs keep what an agent saved
 - [2026-12-23-import-confirm.md](75-usertests/2026-12-23-import-confirm.md) — test script: an import asks before it writes
+- [2026-12-23-app-intents-read.md](75-usertests/2026-12-23-app-intents-read.md) — test script: the sample app and the list action
 - [2026-12-23-archived-and-blank-names.md](75-usertests/2026-12-23-archived-and-blank-names.md) — test script: archived items refuse link and image changes, quoted names, blank names
 - [2026-12-23-agent-changes-1000.md](75-usertests/2026-12-23-agent-changes-1000.md) — test script: the Agent Changes window on 1,000 records
