@@ -88,6 +88,8 @@ final class AppModel {
     @ObservationIgnored private var snapshot = Store.Snapshot()
 
     init() {
+        // Rule S1, before anything is read: the sample app never opens the real board.
+        Self.refuseUnsafeSample()
         refresh()
         if let first = library.activeProjects.first { destination = .project(first.id) }
         Task.detached(priority: .background) { [store] in store.removeUnusedImages() }
@@ -98,6 +100,22 @@ final class AppModel {
                 refresh()
             }
         }
+    }
+
+    /// Quits with a plain message if this is the sample app and its data folder is unsafe. The real app is unchanged.
+    private static func refuseUnsafeSample() {
+        let verdict = SampleGuard.check(bundleID: Bundle.main.bundleIdentifier,
+                                        dataFolder: ProcessInfo.processInfo.environment["OPENBOARD_DATA"],
+                                        realFolder: SampleGuard.realFolder)
+        guard case .refused(let message) = verdict else { return }
+        let alert = NSAlert()
+        alert.messageText = "OpenBoard Sample cannot start"
+        alert.informativeText = message
+        // This runs before the app has finished starting, so it is brought forward, and the words are also logged.
+        FileHandle.standardError.write(Data("OpenBoard Sample cannot start: \(message)\n".utf8))
+        NSApplication.shared.activate()
+        alert.runModal()
+        exit(1)
     }
 
     var project: Project? {

@@ -19,5 +19,7 @@ Manual test scripts, one per feature. A person follows the steps by hand on the 
 | [2026-12-23-settings-tabs.md](2026-12-23-settings-tabs.md) | The Lanes, Labels and Modules tabs keep what an agent saved (not yet run) |
 | [2026-12-23-custom-icons.md](2026-12-23-custom-icons.md) | Your own project icons from a private folder (not yet run) |
 | [2026-12-23-import-confirm.md](2026-12-23-import-confirm.md) | An import asks before it writes, and cancel changes nothing (reported passed by Julian, 2026-12-23; result table blank) |
+| [2026-12-23-app-intents-read.md](2026-12-23-app-intents-read.md) | The sample app and the list action in Spotlight and Shortcuts (Julian ran the list, fail-closed and project-filter steps, 2026-12-24; not every step) |
+| [2026-12-23-app-intents-write.md](2026-12-23-app-intents-write.md) | Add, move and archive from Shortcuts, on the sample app (not run yet) |
 | [2026-12-23-archived-and-blank-names.md](2026-12-23-archived-and-blank-names.md) | Archived items refuse link and image changes; board names are quoted; blank names (reported passed by Julian, 2026-12-23; result table blank) |
 | [2026-12-23-agent-changes-1000.md](2026-12-23-agent-changes-1000.md) | The Agent Changes window on 1,000 records (reported passed by Julian, 2026-12-23; result table blank) |

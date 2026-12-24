@@ -12,6 +12,7 @@ OpenBoard is a personal tool with one user on one Mac. It has no sign-in, no ser
 
 - **The app** (`Sources/OpenBoard`) is a native macOS app. It reads and writes one library file on the Mac.
 - **The MCP server** (`Sources/openboard-mcp`) is a small program that an AI agent's app starts on the same Mac. It talks to that app over stdin and stdout only. It opens no network port.
+- **Actions in Spotlight and Shortcuts** (`Sources/OpenBoard/Intents`, `Sources/BoardKit/BoardActions.swift`): a second write path beside the app and the server. They add, move, archive and list, through `Store.edit` and `Library.acting(as:)`. A normal build puts them in the app; `--no-actions` leaves them out ([component doc](30-components/app-intents.md)).
 - **The data rules** (`Sources/BoardKit`) are shared by both. The code has no outside dependencies.
 - **The data** is one `Library.json`, daily copies in `Backups`, and image files in `Images`, all in the user's Application Support folder. The app also reads the user's own SVG icons from `Icons` there; a `custom:` icon name, which can arrive in an imported file, is only compared with the names in that folder.
 
@@ -33,10 +34,12 @@ There is one user and no tenants. The boundary that matters is between the user 
 - `claim_item` and `release_item` refuse a claim that this server process did not make, also under its own name, unless `force` is given. Each claim has its own id, so a later claim under the same name is not taken for the earlier one. `force` and names are what the agent says they are, so this stops accidents, not a hostile agent. `update_item` or `set_lanes` moving an item to Done still ends another agent's claim.
 - Agents cannot remove a link or an image today. The north star allows it after the current phase, with each removal in the history and reversible.
 - A tool call with an argument the tool does not know is refused.
+- A change made by an action is recorded as `Shortcuts`. An agent cannot take that name (`Sources/openboard-mcp/Tools.swift`), and the server's instructions tell agents not to run shortcuts to change the board ([decision](50-decisions/2026-12-23-app-intents.md)). Nothing in an action can delete.
+- An action asks no question. Whoever can use Spotlight or the Shortcuts app on the Mac can run it, and a saved shortcut can be run by any caller, a shell included.
 
 ### 3.3 Data residency
 
-All data stays on the Mac. The code makes no network calls.
+All data stays on the Mac. The code makes no network calls. An action's answer holds item titles and project and lane names, and it goes where the user sends it: a shortcut can pass it to a web or AI action, and what Siri or the system does with it is Apple's.
 
 ### 3.4 AI safety
 
@@ -72,7 +75,7 @@ Agents' changes to projects, lanes, labels and modules are kept in a second list
 
 - OpenBoard uses no keys, tokens or passwords.
 - `scripts/check-secrets.mjs` scans a commit for secrets, once `scripts/install-hooks.mjs` has installed its Git hook in the clone.
-- There is no build pipeline. `./build.sh` builds the app on the Mac with an ad hoc signature. It runs the tests first, makes no app if one fails, and replaces the old app last.
+- There is no build pipeline. `./build.sh` signs the app with the user's Apple Development identity so the actions work (ad hoc with `--no-actions`, or if Xcode or the certificate is missing). The identity which is never printed or committed. When macOS asks for the signing key, "Always Allow" lets every later `codesign` run, agents' builds included, sign with it without asking; choose "Allow". It runs the tests first, makes no app if one fails, and replaces the old app last.
 
 ### 3.9 Source code and documentation
 
@@ -108,7 +111,7 @@ Not applicable in the usual sense: there is no go-live. Tests and live checks us
 | No. | Weakness | Severity | Status |
 |---|---|---|---|
 | W1 | `attach_image` copies any image file the Mac user can read onto the board, at an agent's request. The agent's app asks the user to approve the call; OpenBoard itself does not limit the folder. | Medium | Accepted by Julian, 2026-12-22. |
-| W2 | The app has an ad hoc signature: no developer identity, no hardened runtime, not notarised by Apple. Another Mac will warn before opening a copy. | Low | Open. Fits a personal tool. |
+| W2 | A plain build has an ad hoc signature, and a build with actions an Apple Development one. Neither has the hardened runtime or is notarised by Apple. Another Mac will warn before opening a copy. | Low | Open. Fits a personal tool. |
 | W3 | No outside security review has been done. | Low | Open. |
 | W4 | The data files are not encrypted by OpenBoard. | Low | Open. Relies on the Mac's disk encryption. |
 | W5 | A thing the user deletes cannot be brought back once an agent saves (scan H1). | High | Accepted by Julian, 2026-12-22: the user's delete is final. |
@@ -119,6 +122,8 @@ Not applicable in the usual sense: there is no go-live. Tests and live checks us
 | W10 | An agent's input has no size limit (scan M10, M11). A long heading or fence line no longer slows the reading of notes. | Medium | Partly closed (wave 1, 69883c3). The size limits wait for Julian's numbers. `board_history` has no cap either, and one lanes record holds every item it altered. |
 | W11 | Import replaces newer work without a preview (scan M8). The known crash from a hostile file, an extreme time (scan M12), is closed by clamping. The preview, and the check that the answer still fits the board, are built (wave 4, 42c8ef7). An import file has no size limit. A project with a bad imported key cannot be archived by an agent. | Medium | Partly closed (wave 3, d75c3e1); preview built (wave 4, 42c8ef7). |
 | W12 | The secret scan's Git hook is not installed in the working clone, and the scan can miss some secrets (scan M15). | Medium | Open. The check by eye before each commit is the control. |
+| W13 | An agent with a shell can run a saved shortcut, so it writes outside the MCP server and is recorded as `Shortcuts`, not under its own name. | Medium | Accepted by Julian, 2026-12-23 ("Yes, build it"): archive is the most it can do, and it is recorded and reversible. |
+| W14 | No limit on how many changes a script can make through actions. The daily backup is the way back. | Low | Open. The limits wait for Julian's numbers. |
 
 W1 is scan gap M6. The full list, with file paths and the gaps that are not about security, is in the [codebase scan](10-research/2026-12-22-codebase-scan.md).
 

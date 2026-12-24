@@ -23,3 +23,4 @@ OpenBoard is a personal tool with no outside review (Julian, 2026-12-22), so the
 
 | Area | Where |
 |---|---|
+| Actions in Spotlight and Shortcuts | `Tests/BoardKitTests/IntentSourceGuardTests.swift`, `BoardActionsReadTests.swift`, `BoardActionsWriteTests.swift`, `SampleGuardTests.swift`; `Tests/AgentTests/BoardActionsParityTests.swift`, `ShortcutsNameTests.swift` |

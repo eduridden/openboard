@@ -20,4 +20,4 @@ No north star change.
 - A shortcut becomes a third way to write the board, beside the app and the MCP server. All three save through `Store.edit`.
 - Whether board text leaves the Mac through system features stays unproven.
 - Nothing limits how many changes a script makes. The daily backup is the way back.
-- The build needs Xcode's intent data tool and an Apple Development signature. Without them the app still builds, with no actions.
+- The build needs Xcode's intent data tool and an Apple Development signature. Without them the app still builds, with no actions. So does a source tree with no action in it, because the tool then writes nothing.

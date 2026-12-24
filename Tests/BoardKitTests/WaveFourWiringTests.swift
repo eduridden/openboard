@@ -130,8 +130,10 @@ private func body(of start: String, in text: String) throws -> String {
         let acting = tools.components(separatedBy: ".acting(as:").count - 1
         #expect(edits == 1, "the server edits the board in \(edits) places")
         #expect(acting >= 1)
-        for name in ["Server.swift", "Names.swift", "main.swift", "ShownImage.swift"] {
+        for name in ["Server.swift", "main.swift", "ShownImage.swift"] {
             #expect(!(try source("Sources/openboard-mcp/\(name)")).contains("store.edit"), "\(name) writes to the board")
         }
+        // The name lookups the tools use are in BoardKit, and only look things up.
+        #expect(!(try source("Sources/BoardKit/Names.swift")).contains("store.edit"), "Names.swift writes to the board")
     }
 }

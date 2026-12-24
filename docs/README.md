@@ -32,6 +32,7 @@ The index. Every doc is listed here with one line; update this file in the same 
 
 - [2026-12-22-codebase-scan.md](10-research/2026-12-22-codebase-scan.md) — read-only scan of the whole codebase before the north star: the gaps found, graded, and what has no test
 - [2026-12-22-app-intents.md](10-research/2026-12-22-app-intents.md) — study of Apple's App Intents (Siri, Shortcuts, Spotlight) with a build test: an app built without Xcode cannot offer an action today; ideas proposed, none decided
+- [2026-12-23-app-intents-proofs.md](10-research/2026-12-23-app-intents-proofs.md) — the build recipe for actions, and the hand checks that passed
 - [2026-12-23-icloud-sync.md](10-research/2026-12-23-icloud-sync.md) — study of Apple's ways to sync through iCloud: CKSyncEngine fits best and needs a paid membership; sync accepted as a goal, design still proposed
 - [2026-12-23-icloud-signing-proof.md](10-research/2026-12-23-icloud-signing-proof.md) — signing test results: a script-signed Mac app saves to iCloud and an iPhone reads it; the profile must come from Xcode (OBD-36)
 
@@ -59,6 +60,7 @@ The index. Every doc is listed here with one line; update this file in the same 
 ## 30-components
 
 - [TEMPLATE.md](30-components/TEMPLATE.md) — the shape of a component doc
+- [app-intents.md](30-components/app-intents.md) — the actions in Spotlight and Shortcuts
 
 ## 70-guides
 
@@ -81,5 +83,7 @@ The index. Every doc is listed here with one line; update this file in the same 
 - [2026-12-23-settings-and-quit.md](75-usertests/2026-12-23-settings-and-quit.md) — test script: Project Settings and quitting keep what an agent saved
 - [2026-12-23-settings-tabs.md](75-usertests/2026-12-23-settings-tabs.md) — test script: the Lanes, Labels and Modules tabs keep what an agent saved
 - [2026-12-23-import-confirm.md](75-usertests/2026-12-23-import-confirm.md) — test script: an import asks before it writes
+- [2026-12-23-app-intents-read.md](75-usertests/2026-12-23-app-intents-read.md) — test script: the sample app and the list action
+- [2026-12-23-app-intents-write.md](75-usertests/2026-12-23-app-intents-write.md) — test script: add, move and archive from Shortcuts
 - [2026-12-23-archived-and-blank-names.md](75-usertests/2026-12-23-archived-and-blank-names.md) — test script: archived items refuse link and image changes, quoted names, blank names
 - [2026-12-23-agent-changes-1000.md](75-usertests/2026-12-23-agent-changes-1000.md) — test script: the Agent Changes window on 1,000 records
