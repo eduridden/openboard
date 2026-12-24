@@ -54,8 +54,8 @@ Facts the proofs found ([proofs note](../10-research/2026-12-23-app-intents-proo
 
 Skip this part if the only checkout you have is one that agents run the server from: it replaces `dist/OpenBoard.app`. It does not touch the board.
 
-18. Run `./build.sh`, then `./build.sh --no-actions`.
-    **Expect:** the tests pass. The plain build ends with `Built without actions: not asked for, use --actions.` The second ends with `Built without actions: turned off with --no-actions.`
+18. Run `./build.sh --no-actions`. (Since 2026-12-24 a plain build has actions.)
+    **Expect:** the tests pass, and it ends with `Built without actions: turned off with --no-actions.`
 19. Run `ls "dist/OpenBoard.app/Contents/Resources/Metadata.appintents"`.
     **Expect:** `No such file or directory`.
 20. Open `dist/OpenBoard.app`, quit it, and search Spotlight for `List Items in Progress`.

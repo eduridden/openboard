@@ -1,9 +1,10 @@
 #!/bin/zsh
 # Builds dist/OpenBoard.app. Needs macOS 27 and its Command Line Tools; Xcode is needed only for the intent data step.
 # The tests run first. If they or any later step fail, the app already in dist/ is left as it was.
-#   ./build.sh              build, without actions in Spotlight and Shortcuts (until their hand checks pass)
+#   ./build.sh              build, with actions in Spotlight and Shortcuts: the intent data step, signed with an
+#                           Apple Development identity
 #   ./build.sh --open       build, then open it
-#   ./build.sh --actions    build with actions: the intent data step, signed with an Apple Development identity (proofs only)
+#   ./build.sh --actions    the same as no flag (kept for older notes)
 #   ./build.sh --no-actions build without actions on purpose (ad hoc signature)
 #   ./build.sh --sample     build dist/"OpenBoard Sample.app": another bundle id, its own seeded data folder, no helper, with actions
 # Without Xcode's intent data tool, or without an Apple Development certificate, the app is built without actions and the
@@ -100,8 +101,6 @@ actions=0
 why=
 if (( no_actions )); then
   why="turned off with --no-actions"
-elif (( ! want_actions )); then
-  why="not asked for, use --actions"
 else
   missing=()
   processor=$(xcrun -f appintentsmetadataprocessor 2>/dev/null) || processor=

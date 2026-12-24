@@ -129,7 +129,7 @@ The plan leaves this open (decision b): an agent with a shell could run a saved 
 
 | Date | Tester | Pass or fail | Notes |
 |---|---|---|---|
-| | | | |
+| 2026-12-24 | Julian | Pass | Seen: Add Item, "by Shortcuts" in history, Move Item, the unknown-lane message, Archive Item and the second archive. Julian said all tests pass and skipped the rest (restore, at-once change, link runs, Siri setting, real board date). |
 
 ---
 

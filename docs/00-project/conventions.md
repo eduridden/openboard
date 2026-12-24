@@ -30,7 +30,7 @@ OpenBoard uses no keys, tokens or passwords, and none may live in a file inside 
 | `swift test` | Runs the tests: `BoardKitTests` for the data and `AgentTests` for the MCP server |
 | `./build.sh` | Runs the tests first and makes no app if one fails. Then builds `dist/OpenBoard.app` with an ad hoc signature (no developer identity, not notarised). If a later step fails, the app already there is left as it was |
 | `./build.sh --open` | Builds it, then opens it |
-| `./build.sh --actions` | Builds it with Spotlight and Shortcuts actions, signed with the Mac's Apple Development certificate. Needs Xcode. Off by default until the write actions pass their hand checks |
+| `./build.sh --no-actions` | Builds it without Spotlight and Shortcuts actions (ad hoc signature). A normal build has them: that needs Xcode and the Mac's Apple Development certificate, and without either it builds without actions and says why |
 | `./build.sh --sample` | Builds `dist/OpenBoard Sample.app`, a second app with actions that uses only sample data in `dist/sample-data`. For hand checks |
 
 - `swift build`, `swift test` and `./build.sh` start a sandbox of their own, so they fail inside another command sandbox. Run them outside it.

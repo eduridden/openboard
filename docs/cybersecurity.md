@@ -12,7 +12,7 @@ OpenBoard is a personal tool with one user on one Mac. It has no sign-in, no ser
 
 - **The app** (`Sources/OpenBoard`) is a native macOS app. It reads and writes one library file on the Mac.
 - **The MCP server** (`Sources/openboard-mcp`) is a small program that an AI agent's app starts on the same Mac. It talks to that app over stdin and stdout only. It opens no network port.
-- **Actions in Spotlight and Shortcuts** (`Sources/OpenBoard/Intents`, `Sources/BoardKit/BoardActions.swift`): a second write path beside the app and the server. They add, move, archive and list, through `Store.edit` and `Library.acting(as:)`. They are in the app only when it is built with `./build.sh --actions` or as the sample app ([component doc](30-components/app-intents.md)).
+- **Actions in Spotlight and Shortcuts** (`Sources/OpenBoard/Intents`, `Sources/BoardKit/BoardActions.swift`): a second write path beside the app and the server. They add, move, archive and list, through `Store.edit` and `Library.acting(as:)`. A normal build puts them in the app; `--no-actions` leaves them out ([component doc](30-components/app-intents.md)).
 - **The data rules** (`Sources/BoardKit`) are shared by both. The code has no outside dependencies.
 - **The data** is one `Library.json`, daily copies in `Backups`, and image files in `Images`, all in the user's Application Support folder. The app also reads the user's own SVG icons from `Icons` there; a `custom:` icon name, which can arrive in an imported file, is only compared with the names in that folder.
 
@@ -75,7 +75,7 @@ Agents' changes to projects, lanes, labels and modules are kept in a second list
 
 - OpenBoard uses no keys, tokens or passwords.
 - `scripts/check-secrets.mjs` scans a commit for secrets, once `scripts/install-hooks.mjs` has installed its Git hook in the clone.
-- There is no build pipeline. `./build.sh` builds the app on the Mac with an ad hoc signature; with `--actions` or `--sample` it signs with the user's Apple Development identity, which is never printed or committed. When macOS asks for the signing key, "Always Allow" lets every later `codesign` run, agents' builds included, sign with it without asking; choose "Allow". It runs the tests first, makes no app if one fails, and replaces the old app last.
+- There is no build pipeline. `./build.sh` signs the app with the user's Apple Development identity so the actions work (ad hoc with `--no-actions`, or if Xcode or the certificate is missing). The identity which is never printed or committed. When macOS asks for the signing key, "Always Allow" lets every later `codesign` run, agents' builds included, sign with it without asking; choose "Allow". It runs the tests first, makes no app if one fails, and replaces the old app last.
 
 ### 3.9 Source code and documentation
 
