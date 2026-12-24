@@ -51,6 +51,10 @@ The proof changes Julian's Apple account: it registers an app ID, an iCloud cont
 | 5 | Run the iPhone app; read the record | 5 | throwaway folder | 4 | to do | |
 | 6 | Write the findings note | 6 | `docs/10-research/` | 5 | to do | |
 
+## Outcome
+
+Done 2026-12-23; all tasks finished and both checks passed. See the [results](../10-research/2026-12-23-icloud-signing-proof.md). The table above is as planned.
+
 ## Open questions
 
 - For the full feature, not this proof: a TestFlight build is expected to use the production environment (not checked against Apple's pages). If it does, the Mac app must use production too, or the two will not see the same board.

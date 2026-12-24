@@ -33,7 +33,7 @@ History: an item change records the actor "Shortcuts". The name is refused for a
 
 ## The sample app
 
-Hand checks run on a second app, `dist/OpenBoard Sample.app`, built by `./build.sh --sample`. It has its own bundle id and an `LSEnvironment` that points `OPENBOARD_DATA` at `dist/sample-data/`, seeded from `Tests/BoardKitTests/Fixtures/sample-data.json`. It holds no MCP helper. The real app gets actions only after the hand checks pass and Julian says yes (rule S3, task T11). Hand scripts: [read](../75-usertests/2026-12-23-app-intents-read.md), [write](../75-usertests/2026-12-23-app-intents-write.md).
+Hand checks run on a second app, `dist/OpenBoard Sample.app`, built by `./build.sh --sample`. It has its own bundle id and an `LSEnvironment` that points `OPENBOARD_DATA` at `dist/sample-data/`, seeded from `Tests/BoardKitTests/Fixtures/sample-data.json`. It holds no MCP helper. Since 2026-12-24 a normal build puts the actions in the real app (task T11, Julian). Hand scripts: [read](../75-usertests/2026-12-23-app-intents-read.md), [write](../75-usertests/2026-12-23-app-intents-write.md).
 
 ## Gotchas
 
@@ -57,6 +57,6 @@ These are also in [cybersecurity](../cybersecurity.md) rows (rule S8). Plain wor
 
 ## Follow-ups
 
-- Task T11: actions on by default, only after the write hand checks pass and Julian says yes.
+- Not checked: whether third-party tools can run the actions with no saved shortcut. If they can, a change they make is recorded as "Shortcuts".
 - PROPOSAL (julian): let the MCP tools call `BoardActions` for add, move and archive, so the rules live in one place.
 - PROPOSAL (julian): Spotlight search of items (`IndexedEntity`), after Siri's behaviour with board text is known.
